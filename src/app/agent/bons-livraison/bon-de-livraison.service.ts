@@ -50,7 +50,7 @@ export interface BonDeLivraisonOrdreContext {
 export class BonDeLivraisonService {
   private http = inject(HttpClient);
   private api = `${environment.apiUrl}/api/bons-de-livraison`;
-  list(params?: { page?: number; size?: number; keyword?: string; search?: string }): Observable<any> {
+  list(params?: { page?: number; size?: number; keyword?: string; search?: string; conversionStatus?: string }): Observable<any> {
     const query: Record<string, string> = {};
     const page = params?.page !== undefined ? params.page : 0;
     const size = params?.size !== undefined ? params.size : 10;
@@ -61,9 +61,10 @@ export class BonDeLivraisonService {
       query['keyword'] = searchVal;
       query['search'] = searchVal;
     }
+    if (params?.conversionStatus) query['conversionStatus'] = params.conversionStatus;
     return this.http.get<any>(this.api, { params: query });
   }
-  getAll(params?: { page?: number; size?: number; keyword?: string; search?: string }): Observable<any> {
+  getAll(params?: { page?: number; size?: number; keyword?: string; search?: string; conversionStatus?: string }): Observable<any> {
     return this.list(params);
   }
   create(data: { ordreReparationId: number; appliquerTVA?: boolean; remarque?: string }): Observable<BonDeLivraison> {

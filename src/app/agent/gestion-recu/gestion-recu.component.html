@@ -82,7 +82,8 @@
                         [ngClass]="{
                           'bg-blue-100 text-blue-800': r.modePaiement === 'VIREMENT',
                           'bg-amber-100 text-amber-800': r.modePaiement === 'CHEQUE',
-                          'bg-green-100 text-green-800': r.modePaiement === 'ESPECE'
+                          'bg-green-100 text-green-800': r.modePaiement === 'ESPECE',
+                          'bg-emerald-100 text-emerald-800': r.modePaiement === 'SOLDE_PREPAYE'
                         }">
                     {{ modePaiementLabel(r.modePaiement) }}
                   </span>

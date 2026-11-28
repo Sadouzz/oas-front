@@ -82,7 +82,11 @@ export class GestionRecuComponent implements OnInit {
   fmt(n: number): string { return new Intl.NumberFormat('fr-FR').format(n ?? 0); }
   
   modePaiementLabel(mp: string | null | undefined): string {
-    const m: Record<string, string> = { CHEQUE: 'Chèque', ESPECE: 'Espèces', VIREMENT: 'Virement' };
+    const m: Record<string, string> = {
+      CHEQUE: 'Chèque', ESPECE: 'Espèces', VIREMENT: 'Virement',
+      SOLDE_PREPAYE: 'Solde prépayé', WAVE: 'Wave', ORANGE_MONEY: 'Orange Money',
+      CARTE_BANCAIRE: 'Carte bancaire', CARTE: 'Carte', AUTRE: 'Autre',
+    };
     return m[mp ?? ''] ?? mp ?? '—';
   }
 }

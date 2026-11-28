@@ -16,7 +16,24 @@
   <app-alert [success]="successMessage" [error]="errorMessage" />
 
   <div class="bg-white rounded-lg border border-oas-line p-3 mb-4 shadow-sm space-y-3">
-    <div class="flex flex-col sm:flex-row gap-3">
+    <div class="flex flex-col sm:flex-row items-stretch gap-3">
+      <div class="flex items-center gap-1.5 bg-oas-bg p-1 rounded-lg border border-oas-line overflow-x-auto whitespace-nowrap">
+        <button type="button" (click)="setConversionFilter('')" [attr.aria-pressed]="conversionFilter === ''"
+          class="px-3 py-1.5 rounded-md text-xs font-bold transition cursor-pointer"
+          [ngClass]="conversionFilter === '' ? 'bg-white text-oas-accent shadow-sm' : 'text-oas-muted hover:text-oas-ink'">
+          Tous
+        </button>
+        <button type="button" (click)="setConversionFilter('A_CONVERTIR')" [attr.aria-pressed]="conversionFilter === 'A_CONVERTIR'"
+          class="px-3 py-1.5 rounded-md text-xs font-bold transition cursor-pointer"
+          [ngClass]="conversionFilter === 'A_CONVERTIR' ? 'bg-white text-amber-700 shadow-sm' : 'text-oas-muted hover:text-oas-ink'">
+          À convertir
+        </button>
+        <button type="button" (click)="setConversionFilter('CONVERTI')" [attr.aria-pressed]="conversionFilter === 'CONVERTI'"
+          class="px-3 py-1.5 rounded-md text-xs font-bold transition cursor-pointer"
+          [ngClass]="conversionFilter === 'CONVERTI' ? 'bg-white text-emerald-700 shadow-sm' : 'text-oas-muted hover:text-oas-ink'">
+          Convertis
+        </button>
+      </div>
       <div class="relative flex-1">
         <span class="absolute left-3 top-1/2 -translate-y-1/2 text-oas-muted"><svg lucideSearch class="w-4 h-4"></svg></span>
         <input type="text" (input)="onSearch($event)" placeholder="Référence BL, OR, client ou immatriculation..."

@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { NoteDePrixModel, NoteDePrixCreateRequest, PageParams } from '../../shared/models';
+import { NoteDePrixModel, NoteDePrixCreateRequest, PageParams, PaiementNoteDePrixModel } from '../../shared/models';
 
 @Injectable({ providedIn: 'root' })
 export class NoteDePrixService {
@@ -27,6 +27,14 @@ export class NoteDePrixService {
 
   update(id: number, data: NoteDePrixCreateRequest): Observable<NoteDePrixModel> {
     return this.http.put<NoteDePrixModel>(`${this.api}/${id}`, data);
+  }
+
+  getPaiements(id: number): Observable<PaiementNoteDePrixModel[]> {
+    return this.http.get<PaiementNoteDePrixModel[]>(`${this.api}/${id}/paiements`);
+  }
+
+  enregistrerPaiement(id: number, montant: number, modePaiement: string): Observable<PaiementNoteDePrixModel> {
+    return this.http.post<PaiementNoteDePrixModel>(`${this.api}/${id}/paiements`, { montant, modePaiement });
   }
 
   delete(id: number): Observable<void> {

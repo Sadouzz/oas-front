@@ -745,6 +745,35 @@
       </div>
 
       <div class="space-y-4 text-xs">
+        <div class="rounded-xl border border-oas-line overflow-hidden">
+          <div class="px-3.5 py-2.5 bg-oas-bg/60 font-bold text-oas-ink">Paiements déjà enregistrés</div>
+          @if (factureRecusLoading) {
+            <p class="p-3 text-oas-muted">Chargement de l’historique…</p>
+          } @else if (factureRecusError) {
+            <p class="p-3 border-t border-oas-line text-oas-bad">Impossible de charger l’historique. Ferme puis rouvre la fiche pour réessayer.</p>
+          } @else if (factureRecus.length === 0) {
+            <p class="p-3 border-t border-oas-line text-oas-muted">Aucun paiement antérieur.</p>
+          } @else {
+            @for (recu of factureRecus; track recu.id) {
+              <div class="px-3.5 py-2.5 border-t border-oas-line">
+                <div class="flex justify-between gap-2"><strong>{{ recu.numero }} · {{ formatPaymentDate(recu.datePaiement) }}</strong><span class="font-bold">{{ (recu.montantEncaisse ?? recu.montant) | number:'1.0-2' }} F CFA</span></div>
+                @if ((recu.montantTimbre || 0) > 0) {
+                  <div class="mt-1 text-oas-muted">Imputé sur facture : {{ recu.montant | number:'1.0-2' }} F CFA · Timbre : {{ recu.montantTimbre | number:'1.0-2' }} F CFA</div>
+                }
+                <div class="mt-1 text-oas-muted">{{ recu.modePaiement === 'SOLDE_PREPAYE' ? 'Solde prépayé' : recu.modePaiement }}</div>
+              </div>
+            }
+          }
+        </div>
+
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5">
+          <div class="flex justify-between"><span>Solde prépayé disponible</span><strong>{{ walletLoadError ? 'Indisponible' : walletBalance === null ? 'Chargement…' : (walletBalance | number:'1.0-2') + ' F CFA' }}</strong></div>
+          <button type="button" (click)="payerFactureAvecSoldePrepay()" [disabled]="paying || walletBalance === null || prepaidInvoiceAmount <= 0"
+            class="mt-3 w-full px-3 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold disabled:opacity-50 disabled:cursor-not-allowed">
+            Payer avec le solde prépayé · {{ prepaidInvoiceAmount | number:'1.0-2' }} F CFA
+          </button>
+        </div>
+
         <div>
           <label class="block font-semibold text-oas-muted uppercase tracking-wider mb-1">
             Montant imputé à la facture (F CFA) *
@@ -760,12 +789,13 @@
           <label class="block font-semibold text-oas-muted uppercase tracking-wider mb-1">
             Moyen de Paiement *
           </label>
-          <select [(ngModel)]="payMethode"
+          <select [(ngModel)]="payMethode" (ngModelChange)="onMethodePaiementChange($event)"
             class="w-full px-3 py-2 rounded-xl border border-oas-line bg-white text-sm text-oas-ink focus:outline-hidden focus:ring-2 focus:ring-emerald-500 shadow-2xs">
             <option value="ESPECE">Espèces</option>
             <option value="WAVE">Wave</option>
             <option value="ORANGE_MONEY">Orange Money</option>
             <option value="VIREMENT">Virement bancaire</option>
+            <option value="SOLDE_PREPAYE">Solde prépayé</option>
             <option value="CHEQUE">Chèque</option>
             <option value="CARTE_BANCAIRE">Carte bancaire</option>
             <option value="AUTRE">Autre</option>
@@ -819,6 +849,39 @@
       </div>
 
       <div class="space-y-4 text-xs">
+        <div class="rounded-xl border border-oas-line overflow-hidden">
+          <div class="px-3.5 py-2.5 bg-oas-bg/60 font-bold text-oas-ink">Paiements déjà enregistrés</div>
+          @if (notePaiementsLoading) {
+            <p class="p-3 text-oas-muted">Chargement de l’historique…</p>
+          } @else if (notePaiementsError) {
+            <p class="p-3 border-t border-oas-line text-oas-bad">Impossible de charger l’historique. Ferme puis rouvre la fiche pour réessayer.</p>
+          } @else {
+            @if (notePaidBeforeDetailedHistory > 0) {
+              <div class="px-3.5 py-2.5 border-t border-oas-line">
+                <div class="flex justify-between gap-2"><strong>Montant payé antérieurement</strong><span class="font-bold">{{ notePaidBeforeDetailedHistory | number:'1.0-2' }} F CFA</span></div>
+                <p class="mt-1 text-oas-muted">La date et le mode de ce paiement ne sont pas disponibles dans l’ancien historique.</p>
+              </div>
+            }
+            @for (paiement of notePaiements; track paiement.id) {
+              <div class="px-3.5 py-2.5 border-t border-oas-line">
+                <div class="flex justify-between gap-2"><strong>{{ formatPaymentDate(paiement.datePaiement) }}</strong><span class="font-bold">{{ paiement.montant | number:'1.0-2' }} F CFA</span></div>
+                <div class="mt-1 text-oas-muted">{{ paiement.modePaiement === 'SOLDE_PREPAYE' ? 'Solde prépayé' : paiement.modePaiement }}</div>
+              </div>
+            }
+            @if (notePaidBeforeDetailedHistory <= 0 && notePaiements.length === 0) {
+              <p class="p-3 border-t border-oas-line text-oas-muted">Aucun paiement antérieur.</p>
+            }
+          }
+        </div>
+
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5">
+          <div class="flex justify-between"><span>Solde prépayé disponible</span><strong>{{ noteWalletLoadError ? 'Indisponible' : noteWalletBalance === null ? 'Chargement…' : (noteWalletBalance | number:'1.0-2') + ' F CFA' }}</strong></div>
+          <button type="button" (click)="payerNoteAvecSoldePrepay()" [disabled]="payingNote || noteWalletBalance === null || prepaidNoteAmount <= 0"
+            class="mt-3 w-full px-3 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold disabled:opacity-50 disabled:cursor-not-allowed">
+            Payer avec le solde prépayé · {{ prepaidNoteAmount | number:'1.0-2' }} F CFA
+          </button>
+        </div>
+
         <div>
           <label class="block font-semibold text-oas-muted uppercase tracking-wider mb-1" for="montant-paiement-note">
             Montant imputé à la note (F CFA) *
@@ -835,7 +898,7 @@
           <label class="block font-semibold text-oas-muted uppercase tracking-wider mb-1" for="mode-paiement-note">
             Moyen de paiement *
           </label>
-          <select id="mode-paiement-note" [(ngModel)]="payNoteMethode"
+          <select id="mode-paiement-note" [(ngModel)]="payNoteMethode" (ngModelChange)="onMethodePaiementNoteChange($event)"
             class="w-full px-3 py-2 rounded-xl border border-oas-line bg-white text-sm text-oas-ink focus:outline-hidden focus:ring-2 focus:ring-emerald-500 shadow-2xs">
             <option value="ESPECE">Espèces</option>
             <option value="WAVE">Wave</option>

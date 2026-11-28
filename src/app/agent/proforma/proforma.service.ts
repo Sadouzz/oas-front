@@ -59,6 +59,10 @@ export class ProformaService {
     return this.http.post<Proforma>(`${this.api}/${id}/valider-envoi`, {});
   }
 
+  envoyerParEmailAvecDecision(id: number, email: string): Observable<{ email: string; visibleClient: boolean }> {
+    return this.http.post<{ email: string; visibleClient: boolean }>(`${this.api}/${id}/email-decision`, { email });
+  }
+
   convertToFacture(id: number): Observable<any> {
     return this.http.post<any>(`${this.api}/${id}/convert`, {});
   }

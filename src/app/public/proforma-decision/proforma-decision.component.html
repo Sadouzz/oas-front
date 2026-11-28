@@ -1,0 +1,47 @@
+<main class="min-h-screen bg-slate-100 px-4 py-12 flex items-center justify-center">
+  <section class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+    <div class="h-1.5 bg-red-600"></div>
+    <header class="bg-[#0c2742] px-7 py-6 text-white flex items-center gap-4">
+      <div class="h-12 w-12 rounded-full border border-red-500 bg-white flex items-center justify-center text-sm font-black text-[#0c2742]">OAS</div>
+      <div>
+        <p class="font-bold tracking-[0.14em]">ORIENT AUTO SERVICE</p>
+        <p class="mt-1 text-xs text-slate-300">Réponse à votre proposition de travaux</p>
+      </div>
+    </header>
+
+    <div class="p-7 sm:p-9">
+      @if (loading) {
+        <p class="text-sm text-slate-600">Vérification du lien…</p>
+      } @else if (successMessage) {
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900" role="status">
+          <h1 class="text-xl font-bold">Choix enregistré</h1>
+          <p class="mt-2 text-sm">{{ successMessage }} Un e-mail de confirmation vous sera envoyé.</p>
+        </div>
+      } @else if (info) {
+        <p class="text-xs font-bold uppercase tracking-widest text-red-700">Décision client</p>
+        <h1 class="mt-2 text-2xl font-black text-slate-900">
+          {{ accepts ? 'Confirmer l’acceptation ?' : 'Confirmer le refus ?' }}
+        </h1>
+        <p class="mt-3 text-sm leading-6 text-slate-600">
+          Vous allez {{ accepts ? 'accepter' : 'refuser' }} le proforma <strong class="text-slate-900">{{ info.numero }}</strong>.
+          @if (accepts) { Votre atelier pourra alors poursuivre le traitement de votre dossier. }
+        </p>
+        <div class="mt-5 rounded-xl bg-slate-50 p-4 flex items-center justify-between">
+          <span class="text-sm text-slate-600">Total du proforma</span>
+          <strong class="text-lg text-slate-900">{{ formatMontant(info.montantTotal) }} FCFA</strong>
+        </div>
+        <button type="button" (click)="confirmerChoix()" [disabled]="submitting"
+          class="mt-6 w-full rounded-xl px-5 py-3 font-bold text-white transition disabled:opacity-60"
+          [class.bg-emerald-700]="accepts" [class.hover:bg-emerald-800]="accepts"
+          [class.bg-red-700]="!accepts" [class.hover:bg-red-800]="!accepts">
+          {{ submitting ? 'Enregistrement…' : (accepts ? 'Confirmer mon acceptation' : 'Confirmer mon refus') }}
+        </button>
+        <p class="mt-3 text-center text-xs text-slate-500">Cette action ne sera enregistrée qu’après votre confirmation.</p>
+      }
+
+      @if (errorMessage) {
+        <div class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">{{ errorMessage }}</div>
+      }
+    </div>
+  </section>
+</main>

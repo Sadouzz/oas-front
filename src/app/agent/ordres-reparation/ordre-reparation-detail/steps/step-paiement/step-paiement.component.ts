@@ -9,6 +9,8 @@ import { LignePieceBLDto, LigneMainDoeuvreBLDto, NoteDePrixSummaryDto } from '..
 import { FactureService } from '../../../../factures/facture.service';
 import { BonDeLivraisonService, BonDeLivraisonOrdreContext } from '../../../../bons-livraison/bon-de-livraison.service';
 import { NoteDePrixService } from '../../../../notes-prix/note-de-prix.service';
+import { PaiementNoteDePrixModel } from '../../../../notes-prix/models/note-de-prix.model';
+import { ClientService } from '../../../../clients/client.service';
 import { AlertComponent } from '../../../../../shared/components/alert/alert.component';
 import { FACTURE_MODES_PAIEMENT, FactureModePaiement, modePaiementRecu, isModeHt } from '../../../../factures/models/facture-mode-paiement';
 
@@ -25,6 +27,7 @@ export class StepPaiementComponent implements OnInit {
   private factureService = inject(FactureService);
   private bonDeLivraisonService = inject(BonDeLivraisonService);
   private noteDePrixService = inject(NoteDePrixService);
+  private clientService = inject(ClientService);
   private cdr = inject(ChangeDetectorRef);
   private ngZone = inject(NgZone);
   selectedFilter: 'TOUS' | 'PDP' | 'PDG' | 'PDS' | 'MO' = 'TOUS';
@@ -120,10 +123,43 @@ export class StepPaiementComponent implements OnInit {
   showPayModal = false;
   payMontant = 0;
   payMethode = 'ESPECE';
+  walletBalance: number | null = null;
+  walletLoadError = false;
+  factureRecus: any[] = [];
+  factureRecusLoading = false;
+  factureRecusError = false;
   showPayNoteModal = false;
   payingNote = false;
   payNoteMontant = 0;
   payNoteMethode = 'ESPECE';
+  noteWalletBalance: number | null = null;
+  noteWalletLoadError = false;
+  notePaiements: PaiementNoteDePrixModel[] = [];
+  notePaiementsLoading = false;
+  notePaiementsError = false;
+
+  get prepaidInvoiceAmount(): number {
+    return Math.min(Number(this.factureCourante?.montantRestant) || 0, this.walletBalance ?? 0);
+  }
+
+  get prepaidNoteAmount(): number {
+    return Math.min(Number(this.noteDePrixInfo?.resteAPayer) || 0, this.noteWalletBalance ?? 0);
+  }
+
+  get notePaidBeforeDetailedHistory(): number {
+    const recorded = this.notePaiements.reduce((sum, paiement) => sum + Number(paiement.montant || 0), 0);
+    return Math.max(0, Number(this.noteDePrixInfo?.montantPaye || 0) - recorded);
+  }
+
+  formatPaymentDate(value: string | number[] | null | undefined): string {
+    if (!value) return '—';
+    if (Array.isArray(value)) {
+      const [year, month, day, hour, minute] = value;
+      return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year} ${String(hour ?? 0).padStart(2, '0')}:${String(minute ?? 0).padStart(2, '0')}`;
+    }
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('fr-FR');
+  }
 
   errorMessage = '';
   successMessage = '';
@@ -394,7 +430,29 @@ export class StepPaiementComponent implements OnInit {
     const f = this.factureCourante;
     this.payMontant = f?.montantRestant || 0;
     this.payMethode = modePaiementRecu(f?.modePaiement);
+    this.walletBalance = null;
+    this.walletLoadError = false;
+    this.factureRecus = [];
+    this.factureRecusLoading = true;
+    this.factureRecusError = false;
     this.showPayModal = true;
+    if (f?.id) {
+      this.factureService.getById(f.id).subscribe({
+        next: facture => { this.factureRecus = facture.recus ?? []; this.factureRecusLoading = false; this.cdr.markForCheck(); },
+        error: () => { this.factureRecus = []; this.factureRecusLoading = false; this.factureRecusError = true; this.cdr.markForCheck(); },
+      });
+    } else this.factureRecusLoading = false;
+    if (this.data?.clientId) {
+      this.clientService.getPortefeuille(this.data.clientId).subscribe({
+        next: wallet => {
+          this.walletBalance = Number(wallet.solde) || 0;
+          this.walletLoadError = false;
+          if (this.payMethode === 'SOLDE_PREPAYE') this.payMontant = this.prepaidInvoiceAmount;
+          this.cdr.markForCheck();
+        },
+        error: () => { this.walletBalance = null; this.walletLoadError = true; this.cdr.markForCheck(); },
+      });
+    } else this.walletBalance = 0;
     this.cdr.detectChanges();
   }
 
@@ -406,7 +464,14 @@ export class StepPaiementComponent implements OnInit {
 
   enregistrerPaiement(): void {
     const factureId = this.factureCourante?.id;
-    if (!factureId || this.payMontant <= 0) return;
+    if (!factureId || this.payMontant <= 0 || this.payMontant > (this.factureCourante?.montantRestant || 0)) return;
+    if (this.payMethode === 'SOLDE_PREPAYE'
+        && (this.walletBalance === null || this.payMontant > this.walletBalance)) {
+      this.errorMessage = this.walletBalance === null
+        ? (this.walletLoadError ? 'Impossible de charger le solde prépayé.' : 'Le solde prépayé est en cours de chargement.')
+        : 'Le montant dépasse le solde prépayé disponible.';
+      return;
+    }
 
     this.paying = true;
     this.errorMessage = '';
@@ -433,19 +498,66 @@ export class StepPaiementComponent implements OnInit {
     });
   }
 
+  payerFactureAvecSoldePrepay(): void {
+    if (this.walletBalance === null || this.prepaidInvoiceAmount <= 0) return;
+    this.payMethode = 'SOLDE_PREPAYE';
+    this.payMontant = this.prepaidInvoiceAmount;
+    this.enregistrerPaiement();
+  }
+
+  onMethodePaiementChange(mode: string): void {
+    if (mode === 'SOLDE_PREPAYE' && this.walletBalance !== null) this.payMontant = this.prepaidInvoiceAmount;
+  }
+
   ouvrirModalPaiementNote(): void {
     const note = this.noteDePrixInfo;
     if (!note?.id || Number(note.resteAPayer || 0) <= 0) return;
     this.payNoteMontant = Number(note.resteAPayer) || 0;
     this.payNoteMethode = 'ESPECE';
+    this.noteWalletBalance = null;
+    this.noteWalletLoadError = false;
+    this.notePaiements = [];
+    this.notePaiementsLoading = true;
+    this.notePaiementsError = false;
     this.showPayNoteModal = true;
+    this.noteDePrixService.getPaiements(note.id).subscribe({
+      next: paiements => { this.notePaiements = paiements; this.notePaiementsLoading = false; this.cdr.markForCheck(); },
+      error: () => { this.notePaiements = []; this.notePaiementsLoading = false; this.notePaiementsError = true; this.cdr.markForCheck(); },
+    });
+    if (this.data?.clientId) {
+      this.clientService.getPortefeuille(this.data.clientId).subscribe({
+        next: wallet => {
+          this.noteWalletBalance = Number(wallet.solde) || 0;
+          this.noteWalletLoadError = false;
+          if (this.payNoteMethode === 'SOLDE_PREPAYE') this.payNoteMontant = this.prepaidNoteAmount;
+          this.cdr.markForCheck();
+        },
+        error: () => { this.noteWalletBalance = null; this.noteWalletLoadError = true; this.cdr.markForCheck(); },
+      });
+    } else this.noteWalletBalance = 0;
     this.cdr.detectChanges();
   }
 
   fermerModalPaiementNote(): void {
     if (this.payingNote) return;
     this.showPayNoteModal = false;
+    this.noteWalletBalance = null;
+    this.noteWalletLoadError = false;
+    this.notePaiements = [];
+    this.notePaiementsLoading = false;
+    this.notePaiementsError = false;
     this.cdr.detectChanges();
+  }
+
+  payerNoteAvecSoldePrepay(): void {
+    if (this.noteWalletBalance === null || this.prepaidNoteAmount <= 0) return;
+    this.payNoteMethode = 'SOLDE_PREPAYE';
+    this.payNoteMontant = this.prepaidNoteAmount;
+    this.enregistrerPaiementNote();
+  }
+
+  onMethodePaiementNoteChange(mode: string): void {
+    if (mode === 'SOLDE_PREPAYE' && this.noteWalletBalance !== null) this.payNoteMontant = this.prepaidNoteAmount;
   }
 
   enregistrerPaiementNote(): void {
@@ -453,18 +565,19 @@ export class StepPaiementComponent implements OnInit {
     const montant = Number(this.payNoteMontant) || 0;
     const reste = Number(note?.resteAPayer) || 0;
     if (!note?.id || montant <= 0 || montant > reste || this.payingNote) return;
+    if (this.payNoteMethode === 'SOLDE_PREPAYE'
+        && (this.noteWalletBalance === null || montant > this.noteWalletBalance)) {
+      this.errorMessage = this.noteWalletBalance === null
+        ? (this.noteWalletLoadError ? 'Impossible de charger le solde prépayé.' : 'Le solde prépayé est en cours de chargement.')
+        : 'Le montant dépasse le solde prépayé disponible.';
+      return;
+    }
 
     this.payingNote = true;
     this.errorMessage = '';
     this.successMessage = '';
     this.cdr.detectChanges();
-    this.noteDePrixService.update(note.id, {
-      clientId: this.data?.clientId ?? null,
-      vehiculeId: this.data?.vehiculeId ?? null,
-      ordreReparationId: this.ordreId,
-      montantPaye: (Number(note.montantPaye) || 0) + montant,
-      modePaiement: this.payNoteMethode,
-    } as any).subscribe({
+    this.noteDePrixService.enregistrerPaiement(note.id, montant, this.payNoteMethode).subscribe({
       next: () => {
         this.ngZone.run(() => {
           this.payingNote = false;
