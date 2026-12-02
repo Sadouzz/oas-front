@@ -9,11 +9,11 @@ export const TECHNICIEN_PORTAL_ROUTES: Routes = [
     children: [
       { path: '', redirectTo: 'ordres-reparation', pathMatch: 'full' },
       {
-        path: 'ordres-reparation',
+        path: 'ordres-reparation', title: 'Mes ordres de réparation',
         loadComponent: () => import('./ordres/technicien-ordres-list.component').then(m => m.TechnicienOrdresListComponent),
       },
       {
-        path: 'ordres-reparation/:id',
+        path: 'ordres-reparation/:id', title: 'Ordre de réparation',
         loadComponent: () => import('./ordres/technicien-ordre-detail.component').then(m => m.TechnicienOrdreDetailComponent),
       },
     ],
