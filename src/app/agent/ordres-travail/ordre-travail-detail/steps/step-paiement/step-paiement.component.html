@@ -281,6 +281,7 @@
             <label class="block text-xs font-semibold text-oas-ink mb-1.5">
               Montant imputé à la facture (F CFA) <span class="text-red-500">*</span>
             </label>
+            <p class="mb-2 text-xs text-oas-muted">Ce versement couvre d’abord les impayés les plus anciens du client.</p>
             <input type="number" [(ngModel)]="payMontant" [max]="data.facture.montantRestant" min="1"
               class="w-full px-3 py-2 text-sm font-mono font-bold rounded-xl border border-oas-line bg-white text-oas-ink focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>

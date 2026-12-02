@@ -747,6 +747,7 @@
       <div class="space-y-4 text-xs">
         <div class="rounded-xl border border-oas-line overflow-hidden">
           <div class="px-3.5 py-2.5 bg-oas-bg/60 font-bold text-oas-ink">Paiements déjà enregistrés</div>
+          <p class="px-3.5 py-2 text-oas-muted">Ce versement couvre d’abord les impayés les plus anciens du client.</p>
           @if (factureRecusLoading) {
             <p class="p-3 text-oas-muted">Chargement de l’historique…</p>
           } @else if (factureRecusError) {

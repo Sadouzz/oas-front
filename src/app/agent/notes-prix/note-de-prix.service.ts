@@ -37,6 +37,11 @@ export class NoteDePrixService {
     return this.http.post<PaiementNoteDePrixModel>(`${this.api}/${id}/paiements`, { montant, modePaiement });
   }
 
+  /** Valide une note de prix entièrement payée : elle passe de « À valider » à « Payé ». */
+  valider(id: number): Observable<NoteDePrixModel> {
+    return this.http.post<NoteDePrixModel>(`${this.api}/${id}/valider`, null);
+  }
+
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.api}/${id}`);
   }
