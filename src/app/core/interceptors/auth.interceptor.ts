@@ -73,6 +73,14 @@ function handle401Error(
   router: Router,
   garageContextService: GarageContextService
 ) {
+  // Si le jeton en mémoire a déjà été renouvelé entre-temps (ex. par AuthService),
+  // réessayer directement la requête sans relancer un appel /refresh concurrent.
+  const latestToken = authService.getToken();
+  const sentAuth = req.headers.get('Authorization');
+  if (latestToken && !authService.isTokenExpired() && sentAuth !== `Bearer ${latestToken}`) {
+    return next(buildRetryRequest(req, latestToken, garageContextService));
+  }
+
   if (!isRefreshing) {
     isRefreshing = true;
     refreshTokenSubject.next(null);

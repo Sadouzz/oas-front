@@ -16,6 +16,7 @@ export class AuthService {
   private cookieService = inject(CookieService);
   private api = `${environment.apiUrl}/api/auth`;
   private expirationTimer: any;
+  private keepAliveInterval: any;
   private accessToken: string | null = null;
   private refreshInFlight?: Observable<AuthResponse>;
 
@@ -67,9 +68,18 @@ export class AuthService {
       }
     });
 
+    window.addEventListener('focus', () => {
+      this.checkAndRefreshIfNecessary();
+    });
+
     window.addEventListener('online', () => {
       this.checkAndRefreshIfNecessary();
     });
+
+    // Vérification régulière (toutes les 60 s) pour pallier les setTimeout longs ralentis par le navigateur
+    this.keepAliveInterval = setInterval(() => {
+      this.checkAndRefreshIfNecessary();
+    }, 60_000);
   }
 
   private checkAndRefreshIfNecessary(): void {

@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Client, IMessage } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
-import { Observable, Subject } from 'rxjs';
+import { Observable, Subject, firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AgentNotification } from '../../shared/models/agent-notification.model';
 import { AuthService } from './auth.service';
@@ -49,7 +49,15 @@ export class NotificationWsService {
     this.client = new Client({
       webSocketFactory: () => new SockJS(wsUrl),
       beforeConnect: async client => {
-        const token = this.authService.getToken();
+        let token = this.authService.getToken();
+        if (!token || this.authService.isTokenExpired()) {
+          try {
+            const refreshed = await firstValueFrom(this.authService.refreshToken());
+            token = refreshed?.token || this.authService.getToken();
+          } catch {
+            token = this.authService.getToken();
+          }
+        }
         client.connectHeaders = token ? { Authorization: `Bearer ${token}` } : {};
       },
       reconnectDelay: 5000,

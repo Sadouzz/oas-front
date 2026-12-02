@@ -31,9 +31,14 @@ export const staffGuard: CanActivateFn = () => {
   if (!authService.getToken() || authService.isTokenExpired()) {
     return authService.refreshToken().pipe(
       map(response => !!response?.token || !!authService.getToken()),
-      catchError(() => {
-        router.navigate(['/login'], { replaceUrl: true });
-        return of(false);
+      catchError(err => {
+        if (err?.status === 401 || err?.status === 403) {
+          authService.logout();
+          router.navigate(['/login'], { replaceUrl: true });
+          return of(false);
+        }
+        // Erreur réseau transitoire (ex. sortie de veille) : laisser l'écran chargé, l'intercepteur renouvellera ensuite.
+        return of(true);
       })
     );
   }

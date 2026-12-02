@@ -14,10 +14,15 @@ export const AGENT_PORTAL_ROUTES: Routes = [
     loadComponent: () => import('./layout/layout.component').then(m => m.LayoutComponent),
     canActivate: [staffGuard],
     children: [
-        { 
-          path: '', 
-          redirectTo: 'tableau-de-bord', 
-          pathMatch: 'full' 
+        {
+          path: '',
+          redirectTo: 'dashboard',
+          pathMatch: 'full'
+        },
+        {
+          path: 'tableau-de-bord',
+          redirectTo: 'dashboard',
+          pathMatch: 'full'
         },
         {
           path: 'profil',
@@ -444,6 +449,10 @@ export const AGENT_PORTAL_ROUTES: Routes = [
           canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER', 'ROLE_AGENT'])],
           loadComponent: () =>
             import('./admin/fiches-atelier/fiches-atelier').then(m => m.FichesAtelier),
+        },
+        {
+          path: '**',
+          redirectTo: 'dashboard',
         },
       ],
     },

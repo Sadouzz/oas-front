@@ -16,6 +16,7 @@ export * from '../../agent/bons-de-sortie/models/bon-de-sortie.model';
 export * from '../../agent/bons-commande/models/bon-de-commande.model';
 export * from '../../agent/bons-reception/models/bon-de-reception.model';
 export * from '../../agent/proforma/models/proforma.model';
+export * from './avoir-retournable.model';
 export * from '../../agent/avoirs-ht/models/avoir-ht.model';
 export * from '../../agent/avoirs-ttc/models/avoit-ttc.model';
 export * from '../../agent/devis-previsionnels/models/devis-previsionnel.model';
