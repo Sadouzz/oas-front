@@ -9,6 +9,7 @@ export interface RecuModel {
   montant: number;
   montantTimbre?: number;
   montantEncaisse?: number;
+  modePaiement?: string | null;
   remarque?: string | null;
   datePaiement: string;
   /** Vrai si le versement qui a créé ce reçu RC a été annulé. */

@@ -81,6 +81,7 @@ export class StepProformaComponent implements OnInit {
       next: ({ stepProforma, stepPiecesMo }) => {
         this.loadedOrdre = stepProforma;
         this.proformaChargee = stepProforma.proforma || null;
+        this.destinataireEmail = (stepProforma.vehicule?.client?.email || (stepProforma.proforma as any)?.clientEmail || '').trim();
         this.ordrePiecesMoLines = stepPiecesMo?.lignesOrdreReparationPieces || (stepPiecesMo as any)?.lignesPieces || [];
 
         this.associerDatesSaisieAuxPieces();
@@ -542,37 +543,24 @@ export class StepProformaComponent implements OnInit {
       this.cdr.detectChanges();
       return;
     }
-
-    const vehiculeInfo = [
-      this.loadedOrdre?.vehicule?.marque,
-      this.loadedOrdre?.vehicule?.modele,
-      this.loadedOrdre?.vehicule?.immatriculation ? `(${this.loadedOrdre?.vehicule?.immatriculation})` : ''
-    ].filter(Boolean).join(' ');
-
-    const montantHtStr = new Intl.NumberFormat('fr-FR').format(this.proformaChargee.montantHT || this.totalHTCalcule);
-    const montantTvaStr = new Intl.NumberFormat('fr-FR').format(this.proformaChargee.montantTVA || this.totalTVACalcule);
-    const montantTtcStr = new Intl.NumberFormat('fr-FR').format(this.totalTTCCalcule);
-
-    const subject = `Orient Auto Service - Devis Proforma ${this.proformaChargee.numero || ''} - ${this.loadedOrdre?.vehicule?.immatriculation || ''}`;
-
-    const body = `Bonjour ${this.clientNom},
-
-Veuillez trouver ci-dessous le récapitulatif de votre devis proforma N° ${this.proformaChargee.numero || 'N/A'} concernant votre véhicule ${vehiculeInfo} :
-
-- Montant Total Net HT : ${montantHtStr} FCFA
-- TVA : ${montantTvaStr} FCFA
-- Net à Payer (TTC) : ${montantTtcStr} FCFA
-
-Vous pouvez également consulter votre devis directement depuis votre espace client.
-Merci de bien vouloir nous donner votre accord pour le démarrage des travaux.
-
-Cordialement,
-Orient Auto Service`;
-
-    const mailtoUrl = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.open(mailtoUrl, '_self');
-
-    this.confirmerEnvoiAuClient('Email');
+    this.envoiEnCours = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.proformaService.envoyerParEmailAvecDecision(this.proformaChargee.id, email).subscribe({
+      next: (result) => {
+        this.envoiEnCours = false;
+        this.showModalEnvoi = false;
+        if (this.proformaChargee) this.proformaChargee.visibleClient = result.visibleClient;
+        this.successMessage = `Proforma envoyé à ${result.email} avec les options d'acceptation et de refus.`;
+        this.loadData();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.envoiEnCours = false;
+        this.errorMessage = err.error?.message || err.message || "Impossible d'envoyer la proforma par e-mail.";
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   confirmerEnvoiAuClient(canal: string = 'Portail'): void {

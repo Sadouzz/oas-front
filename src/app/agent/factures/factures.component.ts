@@ -55,6 +55,10 @@ export class FacturesComponent extends BasePaginatedComponent implements OnInit,
   payMethode = 'ESPECE';
   paySaving = false;
   walletBalance: number | null = null;
+  walletLoadError = false;
+  paymentHistory: FactureModel['recus'] = [];
+  paymentHistoryLoading = false;
+  paymentHistoryError = false;
 
 
   get payMaxMontant(): number {
@@ -66,6 +70,12 @@ export class FacturesComponent extends BasePaginatedComponent implements OnInit,
 
   get payTotalEncaisse(): number {
     return Number(this.payMontant) || 0;
+  }
+
+  get prepaidPaymentAmount(): number {
+    return this.factureToPay && this.walletBalance !== null
+      ? Math.min(this.factureToPay.resteAPayer, this.walletBalance)
+      : 0;
   }
 
   searchNumero = '';
@@ -464,10 +474,34 @@ export class FacturesComponent extends BasePaginatedComponent implements OnInit,
     this.payMontant = f.resteAPayer;
     this.payMethode = modePaiementRecu(f.modePaiement);
     this.walletBalance = null;
+    this.walletLoadError = false;
+    this.paymentHistory = [];
+    this.paymentHistoryLoading = true;
+    this.paymentHistoryError = false;
     this.showPayModal = true;
+    this.service.getById(f.id).subscribe({
+      next: facture => {
+        if (this.factureToPay?.id !== f.id) return;
+        this.paymentHistory = facture.recus ?? [];
+        this.paymentHistoryLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        if (this.factureToPay?.id !== f.id) return;
+        this.paymentHistory = [];
+        this.paymentHistoryLoading = false;
+        this.paymentHistoryError = true;
+        this.cdr.markForCheck();
+      },
+    });
     this.clientService.getPortefeuille(f.clientId).subscribe({
-      next: wallet => { this.walletBalance = wallet.solde; this.cdr.markForCheck(); },
-      error: () => { this.walletBalance = 0; this.cdr.markForCheck(); },
+      next: wallet => {
+        this.walletBalance = wallet.solde;
+        this.walletLoadError = false;
+        if (this.payMethode === 'SOLDE_PREPAYE') this.payMontant = this.prepaidPaymentAmount;
+        this.cdr.markForCheck();
+      },
+      error: () => { this.walletBalance = null; this.walletLoadError = true; this.cdr.markForCheck(); },
     });
   }
 
@@ -476,6 +510,25 @@ export class FacturesComponent extends BasePaginatedComponent implements OnInit,
     this.factureToPay = null;
     this.paySaving = false;
     this.walletBalance = null;
+    this.walletLoadError = false;
+    this.paymentHistory = [];
+    this.paymentHistoryLoading = false;
+    this.paymentHistoryError = false;
+  }
+
+  payerAvecSoldePrepay() {
+    if (!this.factureToPay || this.walletBalance === null) return;
+    const montant = Math.min(this.factureToPay.resteAPayer, this.walletBalance);
+    if (montant <= 0) return;
+    this.payMethode = 'SOLDE_PREPAYE';
+    this.payMontant = montant;
+    this.submitPayment();
+  }
+
+  onPayMethodChange(mode: string) {
+    if (mode === 'SOLDE_PREPAYE' && this.factureToPay && this.walletBalance !== null) {
+      this.payMontant = this.prepaidPaymentAmount;
+    }
   }
 
   submitPayment() {
@@ -485,7 +538,9 @@ export class FacturesComponent extends BasePaginatedComponent implements OnInit,
       return;
     }
     if (this.payMethode === 'SOLDE_PREPAYE' && (this.walletBalance === null || this.payMontant > this.walletBalance)) {
-      this.notifyError(this.walletBalance === null ? 'Le solde prépayé est en cours de chargement.' : 'Le montant dépasse le solde prépayé disponible.');
+      this.notifyError(this.walletBalance === null
+        ? (this.walletLoadError ? 'Impossible de charger le solde prépayé.' : 'Le solde prépayé est en cours de chargement.')
+        : 'Le montant dépasse le solde prépayé disponible.');
       return;
     }
 

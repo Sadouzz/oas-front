@@ -30,6 +30,7 @@ export class BonsLivraisonComponent extends BasePaginatedComponent implements On
   private cdr = inject(ChangeDetectorRef);
   private ngZone = inject(NgZone);
   bons: BonDeLivraison[] = [];
+  conversionFilter: '' | 'A_CONVERTIR' | 'CONVERTI' = '';
   ordres: any[] = [];
   ordresPage = 0;
   ordresTotal = 0;
@@ -85,7 +86,7 @@ export class BonsLivraisonComponent extends BasePaginatedComponent implements On
     this.loading = true;
     this.errorMessage = '';
     this.cdr.markForCheck();
-    this.api.list(this.getPageParams()).subscribe({
+    this.api.list({ ...this.getPageParams(), conversionStatus: this.conversionFilter || undefined }).subscribe({
       next: (response: any) => {
         this.ngZone.run(() => {
           try {
@@ -112,6 +113,13 @@ export class BonsLivraisonComponent extends BasePaginatedComponent implements On
         });
       }
     });
+  }
+
+  setConversionFilter(filter: '' | 'A_CONVERTIR' | 'CONVERTI'): void {
+    if (this.conversionFilter === filter) return;
+    this.conversionFilter = filter;
+    this.page = 1;
+    this.loadData();
   }
 
   formatOrdre = (ordre: any): string => `${ordre.numero || 'OR'} · ${ordre.vehicule?.immatriculation || ordre.vehiculeImmatriculation || 'Véhicule'}`;

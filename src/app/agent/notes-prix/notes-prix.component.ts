@@ -5,8 +5,9 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, finalize, of, Subscription } from 'rxjs';
 import { CommonModule, NgClass } from '@angular/common';
 import { NoteDePrixService } from './note-de-prix.service';
-import { NoteDePrixModel, NoteDePrixCreateRequest } from './models/note-de-prix.model';
+
 import { AvoirHT, AvoirHTService } from '../avoirs-ht/avoir-ht.service';
+import { NoteDePrixModel, NoteDePrixCreateRequest, PaiementNoteDePrixModel } from './models/note-de-prix.model';
 import { ClientService } from '../clients/client.service';
 import { VehiculeService } from '../vehicules/vehicule.service';
 import { OrdreReparationService } from '../ordres-reparation/ordre-reparation.service';
@@ -58,6 +59,26 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
   payMontant = 0;
   payMethode = 'ESPECE';
   paySaving = false;
+  walletBalance: number | null = null;
+  walletLoadError = false;
+  paiementsNote: PaiementNoteDePrixModel[] = [];
+  paiementsNoteLoading = false;
+  paiementsNoteError = false;
+
+  get payMaxMontant(): number {
+    if (!this.noteToPay) return 0;
+    return Math.min(this.noteToPay.resteAPayer, this.walletBalance ?? 0);
+  }
+
+  get prepaidPaymentAmount(): number {
+    return this.payMaxMontant;
+  }
+
+  get montantPayeAvantHistorique(): number {
+    if (!this.noteToPay) return 0;
+    const detaille = this.paiementsNote.reduce((sum, paiement) => sum + Number(paiement.montant || 0), 0);
+    return Math.max(0, Number(this.noteToPay.montantPaye || 0) - detaille);
+  }
 
   clients: UserModel[] = [];
   vehiculesFiltres: VehiculeModel[] = [];
@@ -616,13 +637,54 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
     this.noteToPay = f;
     this.payMontant = f.resteAPayer;
     this.payMethode = 'ESPECE';
+    this.walletBalance = null;
+    this.walletLoadError = false;
+    this.paiementsNote = [];
+    this.paiementsNoteLoading = true;
+    this.paiementsNoteError = false;
     this.showPayModal = true;
+    this.service.getPaiements(f.id).subscribe({
+      next: paiements => { this.paiementsNote = paiements; this.paiementsNoteLoading = false; this.cdr.markForCheck(); },
+      error: () => { this.paiementsNote = []; this.paiementsNoteLoading = false; this.paiementsNoteError = true; this.cdr.markForCheck(); },
+    });
+    if (f.clientId) {
+      this.clientService.getPortefeuille(f.clientId).subscribe({
+        next: wallet => {
+          this.walletBalance = Number(wallet.solde) || 0;
+          this.walletLoadError = false;
+          if (this.payMethode === 'SOLDE_PREPAYE') this.payMontant = this.payMaxMontant;
+          this.cdr.markForCheck();
+        },
+        error: () => { this.walletBalance = null; this.walletLoadError = true; this.cdr.markForCheck(); },
+      });
+    } else {
+      this.walletBalance = 0;
+      this.walletLoadError = false;
+    }
   }
 
   closePayModal() {
     this.showPayModal = false;
     this.noteToPay = null;
     this.paySaving = false;
+    this.walletBalance = null;
+    this.walletLoadError = false;
+    this.paiementsNote = [];
+    this.paiementsNoteLoading = false;
+    this.paiementsNoteError = false;
+  }
+
+  payerAvecSoldePrepay() {
+    if (!this.noteToPay || this.payMaxMontant <= 0 || this.walletBalance === null) return;
+    this.payMethode = 'SOLDE_PREPAYE';
+    this.payMontant = this.payMaxMontant;
+    this.submitPayment();
+  }
+
+  onPayMethodChange(mode: string) {
+    if (mode === 'SOLDE_PREPAYE' && this.walletBalance !== null) {
+      this.payMontant = this.payMaxMontant;
+    }
   }
 
   submitPayment() {
@@ -631,21 +693,26 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
       this.notifyError('Montant invalide');
       return;
     }
+    if (this.payMethode === 'SOLDE_PREPAYE'
+        && (this.walletBalance === null || this.payMontant > this.walletBalance)) {
+      this.notifyError(this.walletBalance === null
+        ? (this.walletLoadError ? 'Impossible de charger le solde prépayé.' : 'Le solde prépayé est en cours de chargement.')
+        : 'Le montant dépasse le solde prépayé disponible.');
+      return;
+    }
 
     this.paySaving = true;
-    const newPaye = (this.noteToPay.montantPaye || 0) + this.payMontant;
-
-    this.service.update(this.noteToPay.id, {
-      clientId: this.noteToPay.clientId,
-      vehiculeId: this.noteToPay.vehiculeId,
-      ordreReparationId: this.noteToPay.ordreReparationId,
-      montantPaye: newPaye,
-      modePaiement: this.payMethode,
-    } as any).subscribe({
+    const noteId = this.noteToPay.id;
+    this.service.enregistrerPaiement(noteId, this.payMontant, this.payMethode).subscribe({
       next: () => {
         this.paySaving = false;
         this.closePayModal();
         this.load();
+        if (this.selectedNote?.id === noteId) {
+          this.service.getById(noteId).subscribe(updated => {
+            if (this.selectedNote?.id === noteId) this.selectedNote = updated;
+          });
+        }
         this.notify('Paiement enregistré avec succès !');
       },
       error: (err: any) => {
@@ -681,6 +748,7 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
       CHEQUE_TTC: 'Chèque',
       ESPECE_HT: 'Espèce HT',
       CHEQUE_HT: 'Chèque HT',
+      SOLDE_PREPAYE: 'Solde prépayé',
       HORS_TAXE: 'Hors taxe'
     };
     return m[mp ?? ''] ?? mp ?? '—';

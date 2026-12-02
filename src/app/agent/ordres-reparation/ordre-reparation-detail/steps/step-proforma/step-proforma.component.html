@@ -487,11 +487,11 @@
             </div>
             <div>
               @if (isProformaVisibleClient) {
-                <p class="font-bold text-emerald-900 flex items-center gap-1.5">
+                  <p class="font-bold text-emerald-900 flex items-center gap-1.5">
                   <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  Proforma envoyée au client (WhatsApp / Email / Espace client)
+                  Proforma disponible dans l'espace client
                 </p>
-                <p class="text-[11px] text-emerald-700">Le devis a été transmis au client. Vous pouvez maintenant valider la proforma pour lancer l'ordre de travail.</p>
+                <p class="text-[11px] text-emerald-700">Le client peut consulter le document dans son espace. Envoyez-le par e-mail ou WhatsApp avec les boutons ci-dessous.</p>
               } @else {
                 <p class="font-bold text-amber-900">En attente de validation</p>
                 <p class="text-[11px] text-amber-700">Vous pouvez partager la proforma au client par WhatsApp ou Email, ou la valider directement.</p>
@@ -521,7 +521,7 @@
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
-              <span>{{ isProformaVisibleClient ? 'Renvoyer Email' : 'Email' }}</span>
+              <span>Envoyer par Email</span>
             </button>
             <button type="button" (click)="validerProforma()" [disabled]="validationEnCours"
               title="Valider la proforma et créer l'ordre de travail"
@@ -785,18 +785,23 @@
                 </div>
                 <div>
                   <span class="font-extrabold text-xs text-blue-950 block">Envoyer par Email</span>
-                  <span class="text-[10px] text-blue-700 block">Détail du devis et récapitulatif financier</span>
+                  <span class="text-[10px] text-blue-700 block">PDF joint avec les choix accepter ou refuser</span>
                 </div>
               </div>
               <label class="block text-[10px] uppercase font-bold text-oas-muted mb-1">Adresse Email du client</label>
               <div class="relative">
-                <input type="email" [(ngModel)]="destinataireEmail"
-                  placeholder="Ex: client@exemple.com"
+                <input type="email" [ngModel]="destinataireEmail" readonly
+                  [placeholder]="destinataireEmail ? '' : 'Aucun e-mail enregistré pour le client'"
                   class="w-full pl-8 pr-3 py-2 rounded-lg border border-blue-200 bg-blue-50/40 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-400 text-oas-ink" />
                 <svg class="w-4 h-4 text-blue-600 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
                 </svg>
               </div>
+              @if (destinataireEmail) {
+                <p class="text-[10px] text-blue-700 mt-1">Le lien de décision sera envoyé à l'adresse e-mail enregistrée sur la fiche client.</p>
+              } @else {
+                <p class="text-[10px] text-red-700 mt-1">Renseignez une adresse e-mail dans la fiche du client pour pouvoir envoyer le proforma.</p>
+              }
             </div>
             <button type="button" (click)="envoyerParEmail()" [disabled]="!destinataireEmail || envoiEnCours"
               class="w-full py-2.5 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition cursor-pointer disabled:opacity-50">
@@ -817,7 +822,7 @@
         <div class="space-y-1">
           <p class="font-bold text-blue-900">Visibilité espace client web</p>
           <p class="text-blue-800 leading-relaxed">
-            L'envoi par WhatsApp ou Email rend automatiquement la facture proforma consultable par le client dans son espace dédié en ligne.
+            L'envoi par WhatsApp ou e-mail rend le proforma consultable dans l'espace client. L'e-mail propose aussi l'acceptation ou le refus et le client reçoit une confirmation de son choix.
           </p>
         </div>
       </div>

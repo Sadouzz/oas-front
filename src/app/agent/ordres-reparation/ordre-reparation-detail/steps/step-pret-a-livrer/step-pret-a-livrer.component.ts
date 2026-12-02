@@ -350,7 +350,7 @@ export class StepPretALivrerComponent implements OnInit {
 
   confirmerPaiementIntegral(): void {
     if (!this.facture?.id || !this.canConfirmFullPayment) return;
-    const clientId = this.facture.clientId;
+    const { id: factureId, clientId } = this.facture;
     if (!clientId) {
       this.fullPaymentErrorMessage = 'Client de la facture introuvable : impossible d’ouvrir son reçu.';
       return;
@@ -366,9 +366,13 @@ export class StepPretALivrerComponent implements OnInit {
       next: recu => {
         this.fullPaymentSaving = false;
         this.showFullPaymentModal = false;
-        this.successMessage = `Paiement intégral enregistré${recu?.numeroRecu ? ` · reçu n° ${recu.numeroRecu}` : ''}.`;
+        if (recu.factures.some(document => document.id === factureId && document.resteAPayer === 0)) {
+          void this.router.navigate(['/app/ordres-reparation', this.ordreId, 'livraison']);
+          return;
+        }
+        this.successMessage = 'Versement enregistré. Cette facture reste à solder.';
+        this.loadData();
         this.cdr.markForCheck();
-        this.router.navigate(['/app/ordres-reparation', this.ordreId, 'livraison']);
       },
       error: (err: any) => {
         this.fullPaymentSaving = false;

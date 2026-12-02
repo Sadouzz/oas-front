@@ -150,7 +150,7 @@ export interface PortefeuilleClientResponse {
 
 export interface MouvementPortefeuilleResponse {
   id: number;
-  type: 'ALIMENTATION' | 'PAIEMENT_FACTURE';
+  type: 'ALIMENTATION' | 'PAIEMENT_FACTURE' | 'PAIEMENT_NOTE_DE_PRIX';
   montant: number;
   modePaiement: string | null;
   commentaire: string | null;
@@ -158,6 +158,9 @@ export interface MouvementPortefeuilleResponse {
   factureNumero: string | null;
   recuId: number | null;
   recuNumero: string | null;
+  noteDePrixId: number | null;
+  noteDePrixNumero: string | null;
+  paiementNoteDePrixId: number | null;
   acteurId: number | null;
   dateCreation: string;
 }

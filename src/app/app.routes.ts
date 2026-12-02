@@ -95,9 +95,15 @@ export const routes: Routes = [
       import('./shared/document-print/viewer/document-viewer.component').then(m => m.DocumentViewerComponent),
   },
 
-  { path: 'login', title: 'Connexion', component: LoginComponent, canActivate: [noAuthGuard] },
-  { path: 'register', title: 'Inscription', component: RegisterComponent, canActivate: [noAuthGuard] },
-  { path: 'forbidden', title: 'Accès refusé', component: ForbiddenComponent },
+  {
+    path: 'proforma-decision',
+    loadComponent: () =>
+      import('./public/proforma-decision/proforma-decision.component').then(m => m.ProformaDecisionComponent),
+  },
+
+  { path: 'login', component: LoginComponent, canActivate: [noAuthGuard] },
+  { path: 'register', component: RegisterComponent, canActivate: [noAuthGuard] },
+  { path: 'forbidden', component: ForbiddenComponent },
 
   {
     path: 'mon-compte',

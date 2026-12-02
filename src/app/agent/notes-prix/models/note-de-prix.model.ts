@@ -52,6 +52,14 @@ export interface NoteDePrixModel {
   lignesMainDoeuvres: { id: number; mainDoeuvreId: number; descriptionMainDoeuvre: string; nbreHeure: number; tarifHoraire: number; montantTotal: number; dateHeureSaisie?: string | null }[];
 }
 
+export interface PaiementNoteDePrixModel {
+  id: number;
+  montant: number;
+  modePaiement: string;
+  datePaiement: string;
+  acteurId: number | null;
+}
+
 export interface NoteDePrixCreateRequest {
   clientId?: number | null;
   vehiculeId?: number | null;

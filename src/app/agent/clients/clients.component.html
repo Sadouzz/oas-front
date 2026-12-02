@@ -1313,8 +1313,8 @@
             <p class="bg-oas-bg px-3 py-2 text-xs font-bold text-oas-ink">Historique récent</p>
             @for (mouvement of portefeuille!.mouvements; track mouvement.id) {
               <div class="flex items-center justify-between gap-3 px-3 py-2 border-t border-oas-line text-xs">
-                <span class="text-oas-muted">{{ mouvement.dateCreation | date:'short' }} · {{ mouvement.type === 'ALIMENTATION' ? 'Versement' : 'Paiement facture' }}{{ mouvement.factureNumero ? ' · ' + mouvement.factureNumero : '' }}{{ mouvement.commentaire ? ' · ' + mouvement.commentaire : '' }}</span>
-                <span class="font-bold whitespace-nowrap" [class.text-emerald-700]="mouvement.type === 'ALIMENTATION'" [class.text-oas-bad]="mouvement.type === 'PAIEMENT_FACTURE'">{{ mouvement.type === 'ALIMENTATION' ? '+' : '−' }}{{ mouvement.montant | number:'1.0-2' }} F</span>
+                <span class="text-oas-muted">{{ mouvement.dateCreation | date:'short' }} · {{ mouvement.type === 'ALIMENTATION' ? 'Versement' : mouvement.type === 'PAIEMENT_NOTE_DE_PRIX' ? 'Paiement note de prix' : 'Paiement facture' }}{{ mouvement.factureNumero ? ' · ' + mouvement.factureNumero : '' }}{{ mouvement.noteDePrixNumero ? ' · ' + mouvement.noteDePrixNumero : '' }}{{ mouvement.commentaire ? ' · ' + mouvement.commentaire : '' }}</span>
+                <span class="font-bold whitespace-nowrap" [class.text-emerald-700]="mouvement.type === 'ALIMENTATION'" [class.text-oas-bad]="mouvement.type !== 'ALIMENTATION'">{{ mouvement.type === 'ALIMENTATION' ? '+' : '−' }}{{ mouvement.montant | number:'1.0-2' }} F</span>
               </div>
             }
           </div>
