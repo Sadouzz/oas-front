@@ -2,11 +2,10 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AvoirTTC, AvoirTTCCreateRequest } from './models/avoit-ttc.model';
-import { PageParams } from '../../shared/models';
+import { AvoirTTC, AvoirTTCCreateRequest, AvoirTTCResponse } from './models/avoit-ttc.model';
+import { AvoirUpdateRequest, DocumentRetournableResponseDto, PageParams } from '../../shared/models';
 
-export type { AvoirTTC, AvoirTTCCreateRequest };
-
+export type { AvoirTTC, AvoirTTCResponse, AvoirTTCCreateRequest, DocumentRetournableResponseDto };
 
 @Injectable({ providedIn: 'root' })
 export class AvoirTTCService {
@@ -23,6 +22,21 @@ export class AvoirTTCService {
 
   getById(id: number): Observable<AvoirTTC> {
     return this.http.get<AvoirTTC>(`${this.api}/${id}`);
+  }
+
+  /** @param exclureAvoirId en modification : l'avoir édité n'est pas décompté des quantités déjà retournées. */
+  getRetournables(factureId: number, exclureAvoirId?: number): Observable<DocumentRetournableResponseDto> {
+    const params: Record<string, string> = {};
+    if (exclureAvoirId) params['exclureAvoirId'] = exclureAvoirId.toString();
+    return this.http.get<DocumentRetournableResponseDto>(`${this.api}/facture/${factureId}/retournables`, { params });
+  }
+
+  update(id: number, data: AvoirUpdateRequest): Observable<AvoirTTC> {
+    return this.http.put<AvoirTTC>(`${this.api}/${id}`, data);
+  }
+
+  getByFacture(factureId: number): Observable<AvoirTTC[]> {
+    return this.http.get<AvoirTTC[]>(`${this.api}/facture/${factureId}`);
   }
 
   create(data: AvoirTTCCreateRequest): Observable<AvoirTTC> {

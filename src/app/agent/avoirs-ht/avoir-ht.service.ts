@@ -2,10 +2,10 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AvoirHT, AvoirHTCreateRequest } from './models/avoir-ht.model';
-import { PageParams } from '../../shared/models';
+import { AvoirHT, AvoirHTCreateRequest, AvoirHTResponse } from './models/avoir-ht.model';
+import { AvoirUpdateRequest, DocumentRetournableResponseDto, PageParams } from '../../shared/models';
 
-export type { AvoirHT, AvoirHTCreateRequest };
+export type { AvoirHT, AvoirHTResponse, AvoirHTCreateRequest, DocumentRetournableResponseDto };
 
 @Injectable({ providedIn: 'root' })
 export class AvoirHTService {
@@ -22,6 +22,21 @@ export class AvoirHTService {
 
   getById(id: number): Observable<AvoirHT> {
     return this.http.get<AvoirHT>(`${this.api}/${id}`);
+  }
+
+  /** @param exclureAvoirId en modification : l'avoir édité n'est pas décompté des quantités déjà retournées. */
+  getRetournables(noteDePrixId: number, exclureAvoirId?: number): Observable<DocumentRetournableResponseDto> {
+    const params: Record<string, string> = {};
+    if (exclureAvoirId) params['exclureAvoirId'] = exclureAvoirId.toString();
+    return this.http.get<DocumentRetournableResponseDto>(`${this.api}/note-de-prix/${noteDePrixId}/retournables`, { params });
+  }
+
+  update(id: number, data: AvoirUpdateRequest): Observable<AvoirHT> {
+    return this.http.put<AvoirHT>(`${this.api}/${id}`, data);
+  }
+
+  getByNoteDePrix(noteDePrixId: number): Observable<AvoirHT[]> {
+    return this.http.get<AvoirHT[]>(`${this.api}/note-de-prix/${noteDePrixId}`);
   }
 
   create(data: AvoirHTCreateRequest): Observable<AvoirHT> {

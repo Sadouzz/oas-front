@@ -412,6 +412,12 @@ export const AGENT_PORTAL_ROUTES: Routes = [
                 import('./admin/history/history.component').then(m => m.HistoryComponent),
             },
             {
+              path: 'activity-logs',
+              canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER'])],
+              loadComponent: () =>
+                import('./admin/activity-logs/activity-logs.component').then(m => m.ActivityLogsComponent),
+            },
+            {
               path: 'main-doeuvre',
               canActivate: [permissionGuard('LABOR_READ')],
               loadComponent: () =>

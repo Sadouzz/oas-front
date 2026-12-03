@@ -2,11 +2,12 @@ import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule, NgClass } from '@angular/common';
 import { catchError, finalize, of, Subscription } from 'rxjs';
 import { FactureService } from './facture.service';
 import { RecuService } from '../gestion-recu/recu.service';
+import { AvoirTTC, AvoirTTCService } from '../avoirs-ttc/avoir-ttc.service';
 import { FactureDetailsViewModel, FactureListModel, FactureModel } from './models/facture.model';
 import { ClientService } from '../clients/client.service';
 import { LucideSearch, LucidePlus, LucideX, LucideDownload, LucideEye, LucideBadgeCheck } from '@lucide/angular';
@@ -26,7 +27,7 @@ import {
 @Component({
   selector: 'app-factures',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgClass, PaginationComponent, LucideSearch, LucidePlus, LucideX, LucideDownload, LucideEye, LucideBadgeCheck],
+  imports: [CommonModule, FormsModule, RouterLink, NgClass, PaginationComponent, LucideSearch, LucidePlus, LucideX, LucideDownload, LucideEye, LucideBadgeCheck],
   templateUrl: './factures.component.html',
 })
 export class FacturesComponent extends BasePaginatedComponent implements OnInit, OnDestroy {
@@ -43,6 +44,7 @@ export class FacturesComponent extends BasePaginatedComponent implements OnInit,
   private router = inject(Router);
   private clientService = inject(ClientService);
   private recuService = inject(RecuService);
+  private avoirTtcService = inject(AvoirTTCService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
 
   factures: FactureListModel[] = [];
@@ -50,6 +52,8 @@ export class FacturesComponent extends BasePaginatedComponent implements OnInit,
   loading = true;
   selectedFacture: FactureDetailsViewModel | null = null;
   selectedFactureLoading = false;
+  factureAvoirs: AvoirTTC[] = [];
+  loadingFactureAvoirs = false;
 
   showPayModal = false;
   factureToPay: FactureListModel | null = null;
@@ -408,6 +412,8 @@ export class FacturesComponent extends BasePaginatedComponent implements OnInit,
 
   private fetchDetail(id: number) {
     this.selectedFactureLoading = true;
+    this.factureAvoirs = [];
+    this.loadingFactureAvoirs = true;
     this.cdr.markForCheck();
     this.service.getById(id).subscribe({
       next: detail => {
@@ -421,6 +427,17 @@ export class FacturesComponent extends BasePaginatedComponent implements OnInit,
         this.errorMessage = err?.error?.message || 'Impossible de charger le détail de cette facture.';
         this.cdr.markForCheck();
       },
+    });
+    this.avoirTtcService.getByFacture(id).pipe(
+      catchError(() => of([])),
+      finalize(() => {
+        this.loadingFactureAvoirs = false;
+        if (!this.destroyed) this.cdr.markForCheck();
+      })
+    ).subscribe(avoirs => {
+      if (this.selectedFacture?.id !== id) return;
+      this.factureAvoirs = Array.isArray(avoirs) ? avoirs : [];
+      this.cdr.markForCheck();
     });
   }
 
@@ -446,7 +463,7 @@ export class FacturesComponent extends BasePaginatedComponent implements OnInit,
   pieceTypeClass(l: EnrichableLignePiece): string {
     return pieceTypeBadgeClass(this.pieceType(l));
   }
-  closeDetail() { this.selectedFacture = null; this.selectedFactureLoading = false; }
+  closeDetail() { this.selectedFacture = null; this.selectedFactureLoading = false; this.factureAvoirs = []; }
 
   async delete(id: number) {
     if (!await this.confirmation.confirm('Supprimer cette facture ?')) return;

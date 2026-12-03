@@ -13,47 +13,47 @@ export const CLIENT_PORTAL_ROUTES: Routes = [
     children: [
       { path: '', redirectTo: 'tableau-de-bord', pathMatch: 'full' },
       {
-        path: 'tableau-de-bord',
+        path: 'tableau-de-bord', title: 'Mon tableau de bord',
         loadComponent: () => import('./dashboard-home/dashboard-home.component').then(m => m.DashboardHomeComponent),
       },
       {
-        path: 'vehicules',
+        path: 'vehicules', title: 'Mes véhicules',
         loadComponent: () => import('./vehicules/client-vehicules.component').then(m => m.ClientVehiculesComponent),
       },
       {
-        path: 'rendez-vous',
+        path: 'rendez-vous', title: 'Mes rendez-vous',
         loadComponent: () => import('./rendezvous/client-rendezvous.component').then(m => m.ClientRendezVousComponent),
       },
       {
-        path: 'marketplace',
+        path: 'marketplace', title: 'Marketplace',
         loadComponent: () => import('./marketplace/client-marketplace.component').then(m => m.ClientMarketplaceComponent),
       },
       {
-        path: 'proformas',
+        path: 'proformas', title: 'Mes proformas',
         loadComponent: () => import('./proformas/client-proformas.component').then(m => m.ClientProformasComponent),
       },
       {
-        path: 'devis',
+        path: 'devis', title: 'Mes devis',
         loadComponent: () => import('./devis/client-devis.component').then(m => m.ClientDevisComponent),
       },
       {
-        path: 'factures',
+        path: 'factures', title: 'Mes factures',
         loadComponent: () => import('./factures/client-factures.component').then(m => m.ClientFacturesComponent),
       },
       {
-        path: 'interventions',
+        path: 'interventions', title: 'Mes interventions',
         loadComponent: () => import('./interventions/client-interventions.component').then(m => m.ClientInterventionsComponent),
       },
       {
-        path: 'notifications',
+        path: 'notifications', title: 'Notifications',
         loadComponent: () => import('./notifications/client-notifications.component').then(m => m.ClientNotificationsComponent),
       },
       {
-        path: 'profil',
+        path: 'profil', title: 'Mon profil',
         loadComponent: () => import('./profile/client-profile.component').then(m => m.ClientProfileComponent),
       },
       {
-        path: 'parametres',
+        path: 'parametres', title: 'Paramètres',
         loadComponent: () => import('./settings/client-settings.component').then(m => m.ClientSettingsComponent),
       },
     ],

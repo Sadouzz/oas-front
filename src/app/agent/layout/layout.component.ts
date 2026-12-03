@@ -130,6 +130,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     '/admin/users': { label: 'Utilisateurs', section: 'Administration' },
     '/admin/pdf-templates': { label: 'Modèles PDF', section: 'Administration' },
     '/admin/history': { label: 'Historique connexions', section: 'Administration' },
+    '/admin/activity-logs': { label: "Journal d'activité", section: 'Administration' },
   };
 
   private getRelativeUrl(url: string): string {

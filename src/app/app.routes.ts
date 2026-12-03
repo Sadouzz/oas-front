@@ -22,75 +22,75 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./public/layout/public-layout/public-layout').then(m => m.PublicLayout),
     children: [
-      { 
-        path: '', 
-        loadComponent: () => import('./public/home/home').then(m => m.Home) 
-      },
-      { 
-        path: 'services', 
-        loadComponent: () => import('./public/services/services').then(m => m.Services) 
-      },
-      { 
-        path: 'services/:slug', 
-        loadComponent: () => import('./public/services/service-detail').then(m => m.ServiceDetail) 
-      },
-      { 
-        path: 'realisations', 
-        loadComponent: () => import('./public/realisations/realisations').then(m => m.Realisations) 
-      },
-      { 
-        path: 'blog', 
-        loadComponent: () => import('./public/blog/blog').then(m => m.Blog) 
-      },
-      { 
-        path: 'blog/:id', 
-        loadComponent: () => import('./public/blog/blog-detail').then(m => m.BlogDetailComponent) 
-      },
-      { path: 'a-propos', 
-        loadComponent: () => import('./public/about/about').then(m => m.About) 
-      },
-      // { path: 'devis', loadComponent: () => import('. /public/devis/devis').then(m => m.Devis) },
-      { 
-        path: 'marketplace', 
-        loadComponent: () => import('./public/marketplace/marketplace').then(m => m.Marketplace) 
+      {
+        path: '', title: 'Accueil',
+        loadComponent: () => import('./public/home/home').then(m => m.Home)
       },
       {
-        path: 'contact',
+        path: 'services', title: 'Services',
+        loadComponent: () => import('./public/services/services').then(m => m.Services)
+      },
+      {
+        path: 'services/:slug', title: 'Service',
+        loadComponent: () => import('./public/services/service-detail').then(m => m.ServiceDetail)
+      },
+      {
+        path: 'realisations', title: 'Réalisations',
+        loadComponent: () => import('./public/realisations/realisations').then(m => m.Realisations)
+      },
+      {
+        path: 'blog', title: 'Blog',
+        loadComponent: () => import('./public/blog/blog').then(m => m.Blog)
+      },
+      {
+        path: 'blog/:id', title: 'Article',
+        loadComponent: () => import('./public/blog/blog-detail').then(m => m.BlogDetailComponent)
+      },
+      { path: 'a-propos', title: 'À propos',
+        loadComponent: () => import('./public/about/about').then(m => m.About)
+      },
+      // { path: 'devis', loadComponent: () => import('. /public/devis/devis').then(m => m.Devis) },
+      {
+        path: 'marketplace', title: 'Marketplace',
+        loadComponent: () => import('./public/marketplace/marketplace').then(m => m.Marketplace)
+      },
+      {
+        path: 'contact', title: 'Contact',
         loadComponent: () =>
           import('./public/contact/contact').then(m => m.ContactComponent),
       },
       {
-        path: 'rdv',
+        path: 'rdv', title: 'Prendre rendez-vous',
         loadComponent: () =>
           import('./public/rdv/rdv').then(m => m.RdvComponent),
       },
-      { 
-        path: 'partenaires', 
-        loadComponent: () => import('./public/partenaires/partenaires').then(m => m.Partenaires) 
+      {
+        path: 'partenaires', title: 'Partenaires',
+        loadComponent: () => import('./public/partenaires/partenaires').then(m => m.Partenaires)
       },
-      { 
-        path: 'mentions-legales', 
-        loadComponent: () => import('./public/legal/mentions-legales').then(m => m.MentionsLegalesComponent) 
+      {
+        path: 'mentions-legales', title: 'Mentions légales',
+        loadComponent: () => import('./public/legal/mentions-legales').then(m => m.MentionsLegalesComponent)
       },
-      { 
-        path: 'confidentialite', 
-        loadComponent: () => import('./public/legal/confidentialite').then(m => m.ConfidentialiteComponent) 
+      {
+        path: 'confidentialite', title: 'Confidentialité',
+        loadComponent: () => import('./public/legal/confidentialite').then(m => m.ConfidentialiteComponent)
       },
-      { 
-        path: 'cookies', 
-        loadComponent: () => import('./public/legal/cookies').then(m => m.CookiesComponent) 
+      {
+        path: 'cookies', title: 'Cookies',
+        loadComponent: () => import('./public/legal/cookies').then(m => m.CookiesComponent)
       },
     ]
   },
 
   {
-    path: 'pourajouterlesimages',
+    path: 'pourajouterlesimages', title: 'Images',
     loadComponent: () =>
       import('./temp-media-upload/temp-media-upload.component').then(m => m.TempMediaUploadComponent),
   },
 
   {
-    path: 'document-viewer/:type/:id',
+    path: 'document-viewer/:type/:id', title: 'Document',
     loadComponent: () =>
       import('./shared/document-print/viewer/document-viewer.component').then(m => m.DocumentViewerComponent),
   },
@@ -109,7 +109,7 @@ export const routes: Routes = [
     path: 'mon-compte',
     loadChildren: () => import('./client/client-portal.routes').then(m => m.CLIENT_PORTAL_ROUTES),
   },
-  
+
   {
     path: 'technicien',
     loadChildren: () => import('./technicien/technicien-portal.routes').then(m => m.TECHNICIEN_PORTAL_ROUTES),

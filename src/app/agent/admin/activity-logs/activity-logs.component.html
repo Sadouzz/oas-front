@@ -1,0 +1,291 @@
+<div>
+
+  @if (accessDenied) {
+    <div class="bg-white/80 backdrop-blur-md border border-oas-line rounded-xl shadow-sm px-6 py-16 text-center">
+      <svg lucideShieldAlert class="w-12 h-12 mx-auto mb-4 text-oas-bad"></svg>
+      <h1 class="text-xl font-bold text-oas-ink">Accès refusé</h1>
+      <p class="text-sm text-oas-muted mt-2">Le journal d'activité est réservé aux super agents et aux masters.</p>
+    </div>
+  } @else {
+
+  <!-- Header -->
+  <div class="bg-white/80 backdrop-blur-md border border-oas-line rounded-xl shadow-sm px-5 py-5 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-oas-ink">Journal d'activité</h1>
+      <p class="text-sm text-oas-muted mt-1">{{ totalElements }} action(s) enregistrée(s)</p>
+    </div>
+    <button type="button" (click)="refresh()" [disabled]="loading"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-oas-accent text-white text-sm font-semibold hover:opacity-90 disabled:opacity-50 transition cursor-pointer">
+      <svg lucideRefreshCw class="w-4 h-4" [class.animate-spin]="loading"></svg>
+      Actualiser
+    </button>
+  </div>
+
+  <!-- Filtres -->
+  <div class="bg-white/80 backdrop-blur-md rounded-xl border border-oas-line p-3 mb-4 shadow-sm space-y-3">
+    <div class="relative">
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-oas-muted">
+        <svg lucideSearch class="w-4 h-4"></svg>
+      </span>
+      <input #searchInput type="text" (input)="onSearch($event)"
+             placeholder="Rechercher : login, nom, email, IP, URL, description..."
+             class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-oas-line bg-oas-bg/50 text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40 focus:border-oas-accent transition"/>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-2" [class.xl:grid-cols-7]="isSuperAgent" [class.xl:grid-cols-6]="!isSuperAgent">
+      <label class="flex flex-col gap-1">
+        <span class="text-[11px] font-medium text-oas-muted">Du</span>
+        <input type="date" [(ngModel)]="dateFrom" (change)="onFilterChange()" [max]="dateTo || null"
+               class="px-3 py-2 rounded-lg border border-oas-line bg-white text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40"/>
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="text-[11px] font-medium text-oas-muted">Au</span>
+        <input type="date" [(ngModel)]="dateTo" (change)="onFilterChange()" [min]="dateFrom || null"
+               class="px-3 py-2 rounded-lg border border-oas-line bg-white text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40"/>
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="text-[11px] font-medium text-oas-muted">Type d'action</span>
+        <select [(ngModel)]="actionType" (ngModelChange)="onFilterChange()"
+                class="px-3 py-2 rounded-lg border border-oas-line bg-white text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40">
+          <option value="">Tous</option>
+          @for (t of actionTypes; track t) {
+            <option [value]="t">{{ actionLabel(t) }}</option>
+          }
+        </select>
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="text-[11px] font-medium text-oas-muted">Module</span>
+        <select [(ngModel)]="module" (ngModelChange)="onFilterChange()"
+                class="px-3 py-2 rounded-lg border border-oas-line bg-white text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40">
+          <option value="">Tous</option>
+          @for (m of modules; track m) {
+            <option [value]="m">{{ m }}</option>
+          }
+        </select>
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="text-[11px] font-medium text-oas-muted">Rôle</span>
+        <select [(ngModel)]="role" (ngModelChange)="onFilterChange()"
+                class="px-3 py-2 rounded-lg border border-oas-line bg-white text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40">
+          <option value="">Tous</option>
+          @for (r of roles; track r) {
+            <option [value]="r">{{ roleLabel(r) }}</option>
+          }
+        </select>
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="text-[11px] font-medium text-oas-muted">Résultat</span>
+        <select [(ngModel)]="successFilter" (ngModelChange)="onFilterChange()"
+                class="px-3 py-2 rounded-lg border border-oas-line bg-white text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40">
+          <option value="">Tous</option>
+          <option value="true">Réussies</option>
+          <option value="false">Erreurs</option>
+        </select>
+      </label>
+      @if (isSuperAgent) {
+        <label class="flex flex-col gap-1">
+          <span class="text-[11px] font-medium text-oas-muted">Garage</span>
+          <select [(ngModel)]="garageId" (ngModelChange)="onFilterChange()"
+                  class="px-3 py-2 rounded-lg border border-oas-line bg-white text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40">
+            <option [ngValue]="null">Tous</option>
+            @for (g of garages; track g.id) {
+              <option [ngValue]="g.id">{{ g.nom || g.libelle }}</option>
+            }
+          </select>
+        </label>
+      }
+    </div>
+
+    @if (hasActiveFilters) {
+      <div class="flex flex-wrap items-center gap-2">
+        @if (userFilter) {
+          <span class="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-full bg-oas-info-bg text-oas-info text-xs font-medium">
+            Utilisateur : {{ userFilter.label }}
+            <button type="button" (click)="clearUserFilter()" class="p-0.5 rounded-full hover:bg-white/60 cursor-pointer" title="Retirer">
+              <svg lucideX class="w-3 h-3"></svg>
+            </button>
+          </span>
+        }
+        @if (ipFilter) {
+          <span class="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-full bg-oas-info-bg text-oas-info text-xs font-medium font-mono">
+            IP : {{ ipFilter }}
+            <button type="button" (click)="clearIpFilter()" class="p-0.5 rounded-full hover:bg-white/60 cursor-pointer" title="Retirer">
+              <svg lucideX class="w-3 h-3"></svg>
+            </button>
+          </span>
+        }
+        @if (hasActiveFilters) {
+          <button type="button" (click)="resetFilters(searchInput)"
+                  class="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs text-oas-muted hover:text-oas-ink hover:bg-oas-bg transition cursor-pointer">
+            <svg lucideFilterX class="w-3.5 h-3.5"></svg>
+            Réinitialiser les filtres
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  @if (errorMessage) {
+    <div class="mb-4 px-4 py-3 rounded-lg bg-oas-bad-bg text-oas-bad text-sm">{{ errorMessage }}</div>
+  }
+
+  <!-- Tableau -->
+  <div class="bg-white/80 backdrop-blur-md rounded-xl border border-oas-line shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-oas-line">
+            <th class="text-left text-xs text-oas-muted px-4 py-3 whitespace-nowrap">Date</th>
+            <th class="text-left text-xs text-oas-muted px-4 py-3">Utilisateur</th>
+            <th class="text-left text-xs text-oas-muted px-4 py-3">Rôle</th>
+            <th class="text-left text-xs text-oas-muted px-4 py-3">Action</th>
+            <th class="text-left text-xs text-oas-muted px-4 py-3">Description</th>
+            <th class="text-left text-xs text-oas-muted px-4 py-3">IP</th>
+            <th class="text-left text-xs text-oas-muted px-4 py-3">Résultat</th>
+            @if (isSuperAgent) {
+              <th class="text-left text-xs text-oas-muted px-4 py-3">Garage</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading && logs.length === 0) {
+            <tr>
+              <td [attr.colspan]="isSuperAgent ? 8 : 7" class="text-center py-14 text-oas-muted">
+                <svg lucideLoader2 class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent"></svg>
+                Chargement...
+              </td>
+            </tr>
+          } @else {
+            @for (log of logs; track log.id) {
+              <tr (click)="openDetail(log)"
+                  class="hover:bg-oas-bg transition border-b border-oas-line cursor-pointer"
+                  [class.bg-oas-bg]="selected?.id === log.id"
+                  [class.opacity-60]="loading">
+                <td class="px-4 py-3 text-oas-muted text-xs whitespace-nowrap font-mono">{{ formatDate(log.timestamp) }}</td>
+                <td class="px-4 py-3">
+                  <button type="button" (click)="filterByUser(log, $event)" title="Filtrer sur cet utilisateur"
+                          class="flex items-center gap-2.5 text-left group cursor-pointer">
+                    <div class="w-7 h-7 rounded-full bg-oas-info-bg text-oas-info flex items-center justify-center text-xs font-bold flex-shrink-0">
+                      {{ initials(log) }}
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-semibold text-oas-ink group-hover:underline truncate">{{ fullName(log) || log.login }}</p>
+                      <p class="text-[11px] text-oas-muted truncate">{{ log.login }}</p>
+                    </div>
+                  </button>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="inline-flex px-2 py-0.5 rounded-md bg-oas-bg border border-oas-line text-[11px] font-medium text-oas-ink2 whitespace-nowrap">
+                    {{ roleLabel(log.role) }}
+                  </span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap {{ actionClass(log.actionType) }}">
+                    {{ actionLabel(log.actionType) }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-oas-ink2 max-w-xs truncate" [title]="log.description">{{ log.description }}</td>
+                <td class="px-4 py-3">
+                  <button type="button" (click)="filterByIp(log, $event)" title="Filtrer sur cette IP"
+                          class="font-mono text-xs text-oas-ink2 hover:underline cursor-pointer whitespace-nowrap">
+                    {{ log.ipAddress || '–' }}
+                  </button>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-mono"
+                        [class.text-oas-ok]="log.success" [class.text-oas-bad]="!log.success">
+                    <span class="w-2 h-2 rounded-full" [class.bg-oas-ok]="log.success" [class.bg-oas-bad]="!log.success"></span>
+                    {{ log.statusCode }}
+                  </span>
+                </td>
+                @if (isSuperAgent) {
+                  <td class="px-4 py-3 text-xs text-oas-ink2 whitespace-nowrap">{{ garageName(log.garageId) }}</td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td [attr.colspan]="isSuperAgent ? 8 : 7" class="text-center py-14">
+                  <svg lucideActivity class="w-10 h-10 text-oas-line mx-auto mb-3"></svg>
+                  <p class="text-oas-muted text-sm">Aucune activité trouvée</p>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page" [totalPages]="totalPages" [total]="totalElements" [pageSize]="pageSize" (prev)="prevPage()" (next)="nextPage()" />
+  </div>
+
+  }
+
+  <!-- Panneau de détail -->
+  @if (selected; as s) {
+    <div class="fixed inset-0 z-40 bg-black/30" (click)="closeDetail()"></div>
+    <aside class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl border-l border-oas-line flex flex-col">
+      <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-oas-line">
+        <div class="min-w-0">
+          <p class="text-xs text-oas-muted font-mono">#{{ s.id }} · {{ formatDate(s.timestamp) }}</p>
+          <h2 class="text-base font-bold text-oas-ink mt-1">{{ s.description }}</h2>
+        </div>
+        <button type="button" (click)="closeDetail()" class="p-1.5 rounded-lg text-oas-muted hover:bg-oas-bg hover:text-oas-ink transition cursor-pointer" title="Fermer">
+          <svg lucideX class="w-5 h-5"></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-5 py-4 space-y-5 text-sm">
+        <div class="flex flex-wrap gap-2">
+          <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium {{ actionClass(s.actionType) }}">{{ actionLabel(s.actionType) }}</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium"
+                [class.bg-oas-ok-bg]="s.success" [class.text-oas-ok]="s.success"
+                [class.bg-oas-bad-bg]="!s.success" [class.text-oas-bad]="!s.success">
+            {{ s.success ? 'Réussie' : 'Erreur' }} · {{ s.statusCode }}
+          </span>
+        </div>
+
+        <section>
+          <h3 class="text-[11px] font-semibold uppercase tracking-wide text-oas-muted mb-2">Utilisateur</h3>
+          <dl class="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1.5">
+            <dt class="text-oas-muted">Nom</dt><dd class="text-oas-ink">{{ fullName(s) || '–' }}</dd>
+            <dt class="text-oas-muted">Login</dt><dd class="text-oas-ink">{{ s.login }}</dd>
+            <dt class="text-oas-muted">Email</dt><dd class="text-oas-ink break-all">{{ s.email || '–' }}</dd>
+            <dt class="text-oas-muted">Rôle</dt><dd class="text-oas-ink">{{ roleLabel(s.role) }}</dd>
+            @if (isSuperAgent) {
+              <dt class="text-oas-muted">Garage</dt><dd class="text-oas-ink">{{ garageName(s.garageId) }}</dd>
+            }
+            <dt class="text-oas-muted">Adresse IP</dt><dd class="text-oas-ink font-mono">{{ s.ipAddress }}</dd>
+          </dl>
+        </section>
+
+        <section>
+          <h3 class="text-[11px] font-semibold uppercase tracking-wide text-oas-muted mb-2">Requête</h3>
+          <dl class="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1.5">
+            <dt class="text-oas-muted">Méthode</dt><dd class="text-oas-ink font-mono">{{ s.httpMethod }}</dd>
+            <dt class="text-oas-muted">URI</dt><dd class="text-oas-ink font-mono break-all">{{ s.uri }}</dd>
+            <dt class="text-oas-muted">Paramètres</dt><dd class="text-oas-ink font-mono break-all">{{ s.queryString || '–' }}</dd>
+            <dt class="text-oas-muted">Module</dt><dd class="text-oas-ink">{{ s.module || '–' }}</dd>
+            <dt class="text-oas-muted">Ressource</dt><dd class="text-oas-ink font-mono">{{ s.resourceId ?? '–' }}</dd>
+            <dt class="text-oas-muted">Durée</dt><dd class="text-oas-ink">{{ s.durationMs }} ms</dd>
+          </dl>
+        </section>
+
+        <section>
+          <h3 class="text-[11px] font-semibold uppercase tracking-wide text-oas-muted mb-2">Navigateur</h3>
+          <p class="text-xs text-oas-ink2 font-mono break-all bg-oas-bg rounded-lg p-3 border border-oas-line">{{ s.userAgent || '–' }}</p>
+        </section>
+      </div>
+
+      <div class="px-5 py-3 border-t border-oas-line flex gap-2">
+        <button type="button" (click)="filterByUser(s); closeDetail()" [disabled]="s.userId == null"
+                class="flex-1 px-3 py-2 rounded-lg border border-oas-line text-xs font-medium text-oas-ink hover:bg-oas-bg disabled:opacity-40 transition cursor-pointer">
+          Voir ses actions
+        </button>
+        <button type="button" (click)="filterByIp(s); closeDetail()"
+                class="flex-1 px-3 py-2 rounded-lg border border-oas-line text-xs font-medium text-oas-ink hover:bg-oas-bg transition cursor-pointer">
+          Filtrer sur cette IP
+        </button>
+      </div>
+    </aside>
+  }
+
+</div>

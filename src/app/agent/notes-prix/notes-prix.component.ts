@@ -2,10 +2,12 @@ import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, finalize, of, Subscription } from 'rxjs';
 import { CommonModule, NgClass } from '@angular/common';
 import { NoteDePrixService } from './note-de-prix.service';
+
+import { AvoirHT, AvoirHTService } from '../avoirs-ht/avoir-ht.service';
 import { NoteDePrixModel, NoteDePrixCreateRequest, PaiementNoteDePrixModel } from './models/note-de-prix.model';
 import { ClientService } from '../clients/client.service';
 import { VehiculeService } from '../vehicules/vehicule.service';
@@ -26,7 +28,7 @@ import {
 @Component({
   selector: 'app-notes-prix',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, NgClass, PaginationComponent, LucideSearch, LucidePlus, LucideX, LucideDownload, LucideEye, LucideBadgeCheck],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, NgClass, PaginationComponent, LucideSearch, LucidePlus, LucideX, LucideDownload, LucideEye, LucideBadgeCheck],
   templateUrl: './notes-prix.component.html',
 })
 export class NotesPrixComponent extends BasePaginatedComponent implements OnInit, OnDestroy {
@@ -44,6 +46,7 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
   private clientService = inject(ClientService);
   private vehiculeService = inject(VehiculeService);
   private ordreReparationService = inject(OrdreReparationService);
+  private avoirHtService = inject(AvoirHTService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
 
   notes: NoteDePrixModel[] = [];
@@ -52,6 +55,8 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
   saving = false;
   selectedNote: NoteDePrixModel | null = null;
   selectedNoteLoading = false;
+  noteAvoirs: AvoirHT[] = [];
+  loadingNoteAvoirs = false;
   showCreateModal = false;
   createStep = 1;
 
@@ -569,6 +574,8 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
 
   private fetchDetail(id: number, clearOnError: boolean) {
     this.selectedNoteLoading = true;
+    this.noteAvoirs = [];
+    this.loadingNoteAvoirs = true;
     this.cdr.markForCheck();
     this.service.getById(id).subscribe({
       next: detail => {
@@ -591,6 +598,17 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
         this.cdr.markForCheck();
       },
     });
+    this.avoirHtService.getByNoteDePrix(id).pipe(
+      catchError(() => of([])),
+      finalize(() => {
+        this.loadingNoteAvoirs = false;
+        if (!this.destroyed) this.cdr.markForCheck();
+      })
+    ).subscribe(avoirs => {
+      if (this.selectedNote?.id !== id) return;
+      this.noteAvoirs = Array.isArray(avoirs) ? avoirs : [];
+      this.cdr.markForCheck();
+    });
   }
 
   pieceDesignation(l: EnrichableLignePiece): string {
@@ -608,6 +626,7 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
   closeDetail() {
     this.selectedNote = null;
     this.selectedNoteLoading = false;
+    this.noteAvoirs = [];
   }
 
   async delete(id: number) {

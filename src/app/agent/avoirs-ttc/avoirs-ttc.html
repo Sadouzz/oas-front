@@ -6,13 +6,11 @@
       <h1 class="text-2xl font-bold text-oas-ink">Avoirs TTC</h1>
       <p class="text-sm text-oas-muted mt-1">{{ paged.length }} avoir(s) affiché(s) sur {{ totalElements }}</p>
     </div>
-    @if (canUse('CREATE')) {
-      <button (click)="openCreate()"
+    <button (click)="openCreate()"
       class="inline-flex items-center gap-2 px-4 py-2.5 bg-oas-accent hover:bg-oas-accent-dark text-white rounded-lg text-sm font-semibold transition shadow-sm cursor-pointer">
       <svg lucidePlus class="w-4 h-4"></svg>
       Nouvel avoir TTC
     </button>
-    }
   </div>
 
   <!-- Messages d'alerte -->
@@ -23,7 +21,7 @@
     <div class="relative flex-1 w-full">
       <svg lucideSearch class="w-4 h-4 text-oas-muted absolute left-3 top-1/2 -translate-y-1/2"></svg>
       <input type="text" (input)="onSearch($event)"
-        placeholder="Rechercher par numéro d'avoir, client, immatriculation..."
+        placeholder="Rechercher par numéro d'avoir, numéro de facture, client, immatriculation..."
         class="w-full pl-9 pr-4 py-2 text-sm bg-oas-bg rounded-lg border border-oas-line focus:outline-none focus:ring-2 focus:ring-oas-accent/20 focus:border-oas-accent transition" />
     </div>
   </div>
@@ -34,20 +32,21 @@
       <table class="w-full text-sm">
         <thead>
           <tr class="bg-sky-700 text-white text-xs font-semibold">
-            <th class="text-left px-5 py-3.5">Numéro Avoir ttc</th>
-            <th class="text-left px-5 py-3.5">Im. automobile</th>
-            <th class="text-left px-5 py-3.5">Num client</th>
-            <th class="text-left px-5 py-3.5">Nom client</th>
-            <th class="text-left px-5 py-3.5">Date</th>
-            <th class="text-right px-5 py-3.5">Total HT</th>
-            <th class="text-right px-5 py-3.5">Total TTC</th>
-            <th class="text-center px-5 py-3.5">Action</th>
+            <th class="text-left px-4 py-3.5">Numéro Avoir ttc</th>
+            <th class="text-left px-4 py-3.5">Réf. Facture</th>
+            <th class="text-left px-4 py-3.5">Im. automobile</th>
+            <th class="text-left px-4 py-3.5">Num client</th>
+            <th class="text-left px-4 py-3.5">Nom client</th>
+            <th class="text-left px-4 py-3.5">Date</th>
+            <th class="text-right px-4 py-3.5">Total HT</th>
+            <th class="text-right px-4 py-3.5">Total TTC</th>
+            <th class="text-center px-4 py-3.5">Action</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-oas-line">
           @if (loading) {
           <tr>
-            <td colspan="8" class="text-center py-12 text-oas-muted">
+            <td colspan="9" class="text-center py-12 text-oas-muted">
               <svg lucideLoader2 class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent"></svg>
               Chargement des avoirs...
             </td>
@@ -55,15 +54,22 @@
           } @else {
           @for (avoir of paged; track avoir.id) {
           <tr class="hover:bg-oas-bg/60 transition">
-            <td class="px-5 py-4 font-mono font-bold text-oas-accent">{{ avoir.numero }}</td>
-            <td class="px-5 py-4 font-mono text-oas-ink">{{ avoir.immatriculation || '—' }}</td>
-            <td class="px-5 py-4 text-oas-muted">{{ avoir.clientId || '—' }}</td>
-            <td class="px-5 py-4 font-medium text-oas-ink">{{ avoir.clientNom || '—' }}</td>
-            <td class="px-5 py-4 text-oas-muted text-xs">{{ avoir.dateCreation | date:'dd-MM-yyyy HH:mm:ss' }}</td>
-            <td class="px-5 py-4 text-right font-mono text-oas-ink">{{ (avoir.montantHT || 0) | number:'1.0-0' }} F</td>
-            <td class="px-5 py-4 text-right font-mono font-bold text-oas-ok">{{ (avoir.montantTTC || avoir.montantTotal
-              || 0) | number:'1.0-0' }} F</td>
-            <td class="px-5 py-4">
+            <td class="px-4 py-4 font-mono font-bold text-oas-accent">{{ avoir.numero }}</td>
+            <td class="px-4 py-4 font-mono text-xs">
+              @if (avoir.factureId && avoir.factureNumero) {
+                <a [routerLink]="['/app/factures']" [queryParams]="{ detailId: avoir.factureId }"
+                   class="text-sky-700 hover:underline font-semibold">{{ avoir.factureNumero }}</a>
+              } @else {
+                <span class="text-oas-muted">{{ avoir.factureNumero || '—' }}</span>
+              }
+            </td>
+            <td class="px-4 py-4 font-mono text-oas-ink">{{ avoir.immatriculation || '—' }}</td>
+            <td class="px-4 py-4 text-oas-muted">{{ avoir.clientId || '—' }}</td>
+            <td class="px-4 py-4 font-medium text-oas-ink">{{ avoir.clientNom || '—' }}</td>
+            <td class="px-4 py-4 text-oas-muted text-xs whitespace-nowrap">{{ avoir.dateCreation | date:'dd-MM-yyyy HH:mm:ss' }}</td>
+            <td class="px-4 py-4 text-right font-mono text-oas-ink whitespace-nowrap">{{ (avoir.montantHT || 0) | number:'1.0-2' }} F</td>
+            <td class="px-4 py-4 text-right font-mono font-bold text-oas-ok whitespace-nowrap">{{ (avoir.montantTotal || avoir.montantTTC || 0) | number:'1.0-2' }} F</td>
+            <td class="px-4 py-4">
               <div class="flex items-center justify-center gap-1.5">
                 <button (click)="openDetail(avoir)" title="Voir le détail"
                   class="p-1.5 rounded-lg hover:bg-sky-50 text-oas-muted hover:text-sky-700 transition cursor-pointer">
@@ -73,8 +79,14 @@
                   class="p-1.5 rounded-lg hover:bg-emerald-50 text-oas-muted hover:text-emerald-700 transition cursor-pointer">
                   <svg lucideDownload class="w-4 h-4"></svg>
                 </button>
+                @if (canUse('UPDATE')) {
+                <button (click)="openEdit(avoir)" title="Modifier (ajouter / retirer des pièces ou de la main-d'œuvre)"
+                  class="p-1.5 rounded-lg hover:bg-amber-50 text-oas-muted hover:text-amber-700 transition cursor-pointer">
+                  <svg lucidePencil class="w-4 h-4"></svg>
+                </button>
+                }
                 @if (canUse('DELETE')) {
-                  <button (click)="deleteAvoir(avoir)" title="Supprimer"
+                <button (click)="deleteAvoir(avoir)" title="Supprimer"
                   class="p-1.5 rounded-lg hover:bg-rose-50 text-oas-muted hover:text-rose-600 transition cursor-pointer">
                   <svg lucideTrash2 class="w-4 h-4"></svg>
                 </button>
@@ -84,7 +96,7 @@
           </tr>
           } @empty {
           <tr>
-            <td colspan="8" class="text-center py-12 text-oas-muted">Aucun avoir TTC trouvé.</td>
+            <td colspan="9" class="text-center py-12 text-oas-muted">Aucun avoir TTC trouvé.</td>
           </tr>
           }
           }
@@ -92,7 +104,6 @@
       </table>
     </div>
 
-    <!-- Pagination -->
     @if (totalElements > 0) {
       <app-pagination [page]="page" [totalPages]="totalPages" [total]="totalElements" [pageSize]="pageSize"
         (prev)="prevPage()" (next)="nextPage()" />
@@ -100,16 +111,26 @@
   </div>
 </div>
 
-<!-- MODAL CRÉATION AVOIR TTC -->
+<!-- MODAL CRÉATION AVOIR TTC (Rattaché à une Facture) -->
 @if (showCreateModal) {
-<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-  <div class="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col">
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" (click)="closeCreate()">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col" (click)="$event.stopPropagation()">
 
     <!-- Header -->
     <div class="px-6 py-4 border-b border-oas-line flex items-center justify-between flex-shrink-0">
       <div>
-        <h3 class="font-bold text-lg text-oas-ink">Nouvel Avoir TTC</h3>
-        <p class="text-xs text-oas-muted">Remise de pièces en stock et génération d'avoir</p>
+        @if (editingAvoir) {
+          <h3 class="font-bold text-lg text-oas-ink">Modifier l'avoir {{ editingAvoir.numero }}</h3>
+        } @else {
+          <h3 class="font-bold text-lg text-oas-ink">Nouvel Avoir TTC (retour sur facture)</h3>
+        }
+        <p class="text-xs text-oas-muted">
+          @if (!retournablesCtx) {
+            Étape 1 : Sélectionnez la facture d'origine
+          } @else {
+            Étape 2 : Saisissez les quantités/heures à retourner sur {{ retournablesCtx.numero }}
+          }
+        </p>
       </div>
       <button (click)="closeCreate()" class="p-1 rounded-lg hover:bg-oas-bg text-oas-muted cursor-pointer">
         <svg lucideX class="w-5 h-5"></svg>
@@ -118,237 +139,271 @@
 
     <!-- Body Scrollable -->
     <div class="overflow-y-auto flex-1 px-6 py-5 space-y-5">
-      @if (errorMessage) {
-      <div class="px-3 py-2 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg">{{ errorMessage }}</div>
+      @if (modalError) {
+        <div role="alert" class="px-3.5 py-2.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg font-medium">
+          {{ modalError }}
+        </div>
       }
 
-      <form [formGroup]="form" class="space-y-4">
-        <!-- Client & Véhicule -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-          <!-- Client Select -->
-          <div>
-            <label class="block text-xs font-semibold text-oas-ink mb-1">Client <span
-                class="text-rose-500">*</span></label>
-            @if (clientOpen) {
-            <div class="fixed inset-0 z-[5]" (click)="clientOpen = false"></div>
-            }
-            <div class="relative z-[10]">
-              <input type="text" [value]="clientOpen ? clientFilter : clientLabel"
-                (focus)="clientOpen = true; clientFilter = ''" (input)="clientFilter = $any($event.target).value"
-                placeholder="Rechercher un client..."
-                class="w-full px-3 py-2.5 rounded-lg border border-oas-line bg-oas-bg text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40 transition"
-                [class.border-rose-400]="form.get('clientId')!.invalid && form.get('clientId')!.touched" />
-              @if (clientOpen) {
-              <div
-                class="absolute top-full left-0 right-0 mt-1 bg-white border border-oas-line rounded-lg shadow-xl z-[10] max-h-52 overflow-y-auto"
-                (click)="$event.stopPropagation()">
-                @for (c of filteredClients; track c.id) {
-                <div (click)="selectClient(c)"
-                  class="px-3 py-2.5 hover:bg-oas-bg cursor-pointer text-sm text-oas-ink border-b border-oas-line last:border-0">
-                  <span class="font-medium">{{ c.firstName }} {{ c.lastName }}</span>
-                  @if (c.phone) { <span class="text-oas-muted ml-2 text-xs">({{ c.phone }})</span> }
-                </div>
-                }
-                @if (filteredClients.length === 0) {
-                <div class="px-3 py-3 text-sm text-oas-muted text-center">Aucun client trouvé</div>
-                }
-              </div>
-              }
-            </div>
-            @if (form.get('clientId')!.invalid && form.get('clientId')!.touched) {
-            <p class="text-rose-500 text-xs mt-1">Client requis</p>
-            }
+      @if (loadingRetournables) {
+        <div class="py-12 text-center text-sm text-oas-muted">
+          <svg lucideLoader2 class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent"></svg>
+          Chargement des lignes retournables de la facture...
+        </div>
+      } @else if (!retournablesCtx) {
+        <!-- ÉTAPE 1 : Sélection Facture -->
+        <div class="space-y-3">
+          <label class="block text-xs font-semibold text-oas-ink">Rechercher une facture *</label>
+          <div class="relative">
+            <svg lucideSearch class="w-4 h-4 text-oas-muted absolute left-3 top-1/2 -translate-y-1/2"></svg>
+            <input type="text" [ngModel]="factureSearch" (ngModelChange)="onFactureSearchInput($event)"
+              placeholder="Numéro facture, client, immatriculation..."
+              class="w-full pl-9 pr-4 py-2.5 rounded-lg border border-oas-line bg-oas-bg text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/30" />
           </div>
 
-          <!-- Véhicule Select -->
-          <div>
-            <label class="block text-xs font-semibold text-oas-ink mb-1">Véhicule (Optionnel)</label>
-            @if (vehiculeOpen) {
-            <div class="fixed inset-0 z-[5]" (click)="vehiculeOpen = false"></div>
-            }
-            <div class="relative z-[10]">
-              <input type="text" [value]="vehiculeOpen ? vehiculeFilter : vehiculeLabel"
-                (focus)="vehiculeOpen = true; vehiculeFilter = ''" (input)="vehiculeFilter = $any($event.target).value"
-                [placeholder]="form.get('clientId')?.value ? 'Rechercher un véhicule...' : 'Choisissez d\'abord un client'"
-                [disabled]="!form.get('clientId')?.value"
-                class="w-full px-3 py-2.5 rounded-lg border border-oas-line bg-oas-bg text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40 transition disabled:opacity-50" />
-              @if (vehiculeOpen && form.get('clientId')?.value) {
-              <div
-                class="absolute top-full left-0 right-0 mt-1 bg-white border border-oas-line rounded-lg shadow-xl z-[10] max-h-52 overflow-y-auto"
-                (click)="$event.stopPropagation()">
-                @for (v of filteredVehicules; track v.id) {
-                <div (click)="selectVehicule(v)"
-                  class="px-3 py-2.5 hover:bg-oas-bg cursor-pointer text-sm text-oas-ink border-b border-oas-line last:border-0">
-                  <span class="font-medium font-mono">{{ v.immatriculation }}</span>
-                  <span class="text-oas-muted ml-2 text-xs">{{ v.marque }} {{ v.modele }}</span>
-                </div>
-                }
-                @if (filteredVehicules.length === 0) {
-                <div class="px-3 py-3 text-sm text-oas-muted text-center">Aucun véhicule pour ce client</div>
-                }
-              </div>
+          <div class="border border-oas-line rounded-xl overflow-hidden max-h-[380px] overflow-y-auto divide-y divide-oas-line">
+            @if (loadingFactures) {
+              <div class="py-8 text-center text-xs text-oas-muted">Recherche des factures...</div>
+            } @else if (factureCandidates.length === 0) {
+              <div class="py-8 text-center text-xs text-oas-muted">Aucune facture trouvée.</div>
+            } @else {
+              @for (f of factureCandidates; track f.id) {
+                <button type="button" (click)="selectFactureById(f.id)"
+                  class="w-full text-left px-4 py-3 hover:bg-blue-50/60 transition cursor-pointer flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="font-mono font-bold text-oas-accent text-sm">{{ f.numero }}</span>
+                    <span class="text-xs text-oas-ink font-semibold ml-2">{{ f.clientNom || '—' }}</span>
+                    @if (f.immatriculation || f.vehiculeImmatriculation) {
+                      <span class="text-xs font-mono text-oas-muted ml-2">· {{ f.immatriculation || f.vehiculeImmatriculation }}</span>
+                    }
+                  </div>
+                  <div class="text-right text-xs">
+                    <span class="font-bold text-oas-ink">{{ (f.montantTotal || 0) | number:'1.0-2' }} F</span>
+                    <span class="block text-[11px] text-oas-muted">Reste : {{ (f.resteAPayer || 0) | number:'1.0-2' }} F</span>
+                  </div>
+                </button>
               }
-            </div>
+            }
           </div>
         </div>
+      } @else {
+        <!-- ÉTAPE 2 : Contexte lecture seule + saisie des quantités à retourner -->
+        <div class="bg-oas-bg/70 rounded-xl border border-oas-line p-4 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Facture {{ retournablesCtx.numero }}</span>
+              <span class="font-semibold text-oas-ink">{{ retournablesCtx.clientNom || '—' }}</span>
+              @if (retournablesCtx.immatriculation) {
+                <span class="font-mono text-oas-muted">· {{ retournablesCtx.immatriculation }} ({{ retournablesCtx.marque }} {{ retournablesCtx.modele }})</span>
+              }
+            </div>
+            @if (!editingAvoir) {
+            <button type="button" (click)="resetSelectedFacture()"
+              class="text-xs font-semibold text-oas-accent hover:underline cursor-pointer">
+              Changer de facture
+            </button>
+            }
+          </div>
+          <div class="flex flex-wrap gap-x-5 gap-y-1 text-oas-muted pt-1 border-t border-oas-line/70">
+            <span>Total facture : <strong class="text-oas-ink">{{ retournablesCtx.montantTotal | number:'1.0-2' }} F</strong></span>
+            <span>Reste à payer : <strong class="text-rose-700">{{ retournablesCtx.resteAPayer | number:'1.0-2' }} F</strong></span>
+            <span>Fiscalité : <strong class="text-oas-ink">{{ retournablesCtx.tvaApplicable ? ('TVA ' + retournablesCtx.tauxTvaEffectif + '%') : ('HT (Timbre ' + (retournablesCtx.timbreFiscalRate || 0) + '%)') }}</strong></span>
+            @if (retournablesCtx.tauxRemiseClient > 0) {
+              <span>Remise client pièces : <strong class="text-oas-ink">{{ retournablesCtx.tauxRemiseClient }} %</strong></span>
+            }
+          </div>
+        </div>
+
+        @if (editingAvoir) {
+          <div class="px-3.5 py-2.5 bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-lg">
+            Les quantités actuelles de l'avoir sont pré-remplies. Saisissez une quantité sur une nouvelle ligne pour l'ajouter,
+            ou mettez 0 pour retirer une ligne. « Déjà ret. » ne compte que les autres avoirs de la facture.
+          </div>
+        }
 
         <!-- Kilométrage & Remarque -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-semibold text-oas-ink mb-1">Kilométrage</label>
-            <input type="number" formControlName="kilometrage" min="0" placeholder="0"
-              class="w-full px-3 py-2.5 rounded-lg border border-oas-line bg-oas-bg text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40 transition" />
+            <input type="number" [(ngModel)]="kilometrageInput"
+              class="w-full px-3 py-2 rounded-lg border border-oas-line bg-oas-bg text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40" />
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-oas-ink mb-1">Remarque / Motif de l'avoir</label>
-            <input type="text" formControlName="remarque" placeholder="Motif du retour de pièce..."
-              class="w-full px-3 py-2.5 rounded-lg border border-oas-line bg-oas-bg text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40 transition" />
+            <label class="block text-xs font-semibold text-oas-ink mb-1">Remarque / Motif (optionnel)</label>
+            <input type="text" [(ngModel)]="remarqueInput" placeholder="Motif du retour..."
+              class="w-full px-3 py-2 rounded-lg border border-oas-line bg-oas-bg text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40" />
           </div>
         </div>
 
-        <!-- Section Pièces Retournées -->
-        <div class="pt-2">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-oas-ink uppercase tracking-wider">Pièces remises par le client</span>
-            <button type="button" (click)="addPiece()"
-              class="text-xs font-semibold text-oas-accent hover:text-oas-accent-dark flex items-center gap-1 cursor-pointer">
-              <svg lucidePlus class="w-3.5 h-3.5"></svg> Ajouter une pièce
-            </button>
-          </div>
-
-          <div class="space-y-2" formArrayName="lignesPieces">
-            <div
-              class="grid grid-cols-[1.5fr_1.5fr_5rem_6rem_2.5rem] gap-2 px-2 text-[11px] font-semibold text-oas-muted">
-              <span>Réf. Catalogue</span>
-              <span>Désignation</span>
-              <span class="text-center">Qté</span>
-              <span class="text-right">Prix unit.</span>
-              <span></span>
-            </div>
-
-            @for (lp of fPieces; track $index) {
-            <div [formGroupName]="$index"
-              class="grid grid-cols-[1.5fr_1.5fr_5rem_6rem_2.5rem] gap-2 items-center bg-oas-bg p-2 rounded-lg border border-oas-line">
-              <!-- Ref PDP -->
-              <div>
-                <input type="text" formControlName="pieceRef" [attr.list]="'pdp-ttc-' + $index"
-                  (input)="onPieceInput($index, $event)" placeholder="Réf catalogue..." autocomplete="off"
-                  class="w-full px-2.5 py-1.5 text-xs rounded border border-oas-line bg-white focus:outline-none focus:ring-1 focus:ring-oas-accent" />
-                <datalist [id]="'pdp-ttc-' + $index">
-                  @for (p of pdps; track p.id) {
-                  <option [value]="p.reference">{{ p.designation }} (Stock: {{ p.stockMagasin }})</option>
+        <!-- Lignes pièces retournables -->
+        <div>
+          <h4 class="text-xs font-bold text-oas-ink uppercase tracking-wide mb-2">Pièces retournables ({{ pieceRows.length }})</h4>
+          @if (pieceRows.length === 0) {
+            <p class="text-xs text-oas-muted italic py-2">Aucune pièce sur cette facture.</p>
+          } @else {
+            <div class="border border-oas-line rounded-xl overflow-x-auto">
+              <table class="w-full text-xs min-w-[660px]">
+                <thead class="bg-oas-bg text-oas-muted uppercase text-[11px]">
+                  <tr>
+                    <th class="text-left px-3 py-2">Pièce</th>
+                    <th class="text-right px-3 py-2">Prix unit.</th>
+                    <th class="text-right px-3 py-2">Remise</th>
+                    <th class="text-center px-3 py-2">Facturée</th>
+                    <th class="text-center px-3 py-2">Déjà ret.</th>
+                    <th class="text-center px-3 py-2">Restante</th>
+                    <th class="text-right px-3 py-2 w-40">Qté à retourner</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-oas-line">
+                  @for (p of pieceRows; track p.ligneSourceId) {
+                    <tr [class.opacity-50]="p.quantiteRestante <= 0">
+                      <td class="px-3 py-2">
+                        <span class="font-semibold text-oas-ink block">{{ p.designationPiece || 'Pièce' }}</span>
+                        @if (p.referencePiece) { <span class="text-[10px] font-mono text-oas-muted">{{ p.referencePiece }}</span> }
+                      </td>
+                      <td class="px-3 py-2 text-right font-mono">{{ p.prixUnitaire | number:'1.0-2' }} F</td>
+                      <td class="px-3 py-2 text-right">{{ p.tauxRemise || 0 }} %</td>
+                      <td class="px-3 py-2 text-center">{{ p.quantiteFacturee }}</td>
+                      <td class="px-3 py-2 text-center text-oas-muted">{{ p.quantiteDejaRetournee }}</td>
+                      <td class="px-3 py-2 text-center font-bold" [ngClass]="p.quantiteRestante > 0 ? 'text-emerald-700' : 'text-oas-muted'">
+                        {{ p.quantiteRestante }}
+                      </td>
+                      <td class="px-3 py-2">
+                        <div class="flex items-center justify-end gap-1.5">
+                          <input type="number" min="0" [max]="p.quantiteRestante" step="1"
+                            [(ngModel)]="p.quantiteSaisie" (ngModelChange)="clampPieceQty(p)"
+                            [disabled]="p.quantiteRestante <= 0"
+                            class="w-20 px-2 py-1 text-right rounded border border-oas-line bg-white font-semibold disabled:bg-oas-bg" />
+                          @if (p.quantiteRestante > 0) {
+                            <button type="button" (click)="setMaxPiece(p)"
+                              class="px-2 py-1 rounded bg-oas-bg hover:bg-blue-50 text-[10px] font-bold text-oas-accent border border-oas-line cursor-pointer">
+                              Max
+                            </button>
+                          }
+                        </div>
+                      </td>
+                    </tr>
                   }
-                </datalist>
-              </div>
-              <!-- Designation -->
-              <input type="text" formControlName="designationPds" placeholder="Désignation..."
-                class="w-full px-2.5 py-1.5 text-xs rounded border border-oas-line bg-white focus:outline-none focus:ring-1 focus:ring-oas-accent" />
-              <!-- Quantité -->
-              <input type="number" formControlName="quantite" min="1" placeholder="1"
-                class="w-full px-2 py-1.5 text-xs rounded border border-oas-line bg-white text-center focus:outline-none focus:ring-1 focus:ring-oas-accent" />
-              <!-- Prix Unitaire -->
-              <input type="number" formControlName="prix" min="0" placeholder="0"
-                class="w-full px-2 py-1.5 text-xs rounded border border-oas-line bg-white text-right focus:outline-none focus:ring-1 focus:ring-oas-accent" />
-              <!-- Delete -->
-              <button type="button" (click)="removePiece($index)"
-                class="p-1 text-oas-muted hover:text-rose-500 cursor-pointer flex-shrink-0 transition">
-                <svg lucideTrash2 class="w-4 h-4"></svg>
-              </button>
+                </tbody>
+              </table>
             </div>
-            }
-            @if (fPieces.length === 0) {
-            <div class="text-center py-4 bg-oas-bg rounded-lg text-xs text-oas-muted">Aucune pièce ajoutée</div>
-            }
-          </div>
-        </div>
-
-        <!-- Section Main d'œuvre (Optionnelle) -->
-        <div class="pt-2">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-oas-ink uppercase tracking-wider">Main d'œuvre (Optionnel)</span>
-            <button type="button" (click)="addMainDoeuvre()"
-              class="text-xs font-semibold text-oas-accent hover:text-oas-accent-dark flex items-center gap-1 cursor-pointer">
-              <svg lucidePlus class="w-3.5 h-3.5"></svg> Ajouter M.O
-            </button>
-          </div>
-
-          <div class="space-y-2" formArrayName="lignesMainDoeuvres">
-            @for (lm of fMo; track $index) {
-            <div [formGroupName]="$index"
-              class="grid grid-cols-[2fr_5rem_6rem_2.5rem] gap-2 items-center bg-oas-bg p-2 rounded-lg border border-oas-line">
-              <select formControlName="mainDoeuvreId" (change)="onMoSelect($index, $event)"
-                class="w-full px-2.5 py-1.5 text-xs rounded border border-oas-line bg-white focus:outline-none focus:ring-1 focus:ring-oas-accent">
-                <option [value]="null">Choisir une prestation...</option>
-                @for (m of mainDoeuvres; track m.id) {
-                <option [value]="m.id">{{ m.categorie.nom }} — {{ m.prix }} F/h</option>
-                }
-              </select>
-              <input type="number" formControlName="nbreHeure" min="1" placeholder="Heures"
-                class="w-full px-2 py-1.5 text-xs rounded border border-oas-line bg-white text-center focus:outline-none focus:ring-1 focus:ring-oas-accent" />
-              <input type="number" formControlName="tarifHoraire" min="0" placeholder="Tarif"
-                class="w-full px-2 py-1.5 text-xs rounded border border-oas-line bg-white text-right focus:outline-none focus:ring-1 focus:ring-oas-accent" />
-              <button type="button" (click)="removeMainDoeuvre($index)"
-                class="p-1 text-oas-muted hover:text-rose-500 cursor-pointer flex-shrink-0 transition">
-                <svg lucideTrash2 class="w-4 h-4"></svg>
-              </button>
-            </div>
-            }
-          </div>
-        </div>
-
-        <!-- Options TVA -->
-        <div class="flex items-center gap-6 pt-2 border-t border-oas-line">
-          <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-oas-ink">
-            <input type="checkbox" formControlName="appliquerTVA"
-              class="rounded text-oas-accent focus:ring-oas-accent" />
-            Appliquer TVA ({{ tvaRate }}%)
-          </label>
-        </div>
-
-        <!-- Totaux Récapitulatifs -->
-        <div class="bg-sky-50 rounded-xl p-4 border border-sky-200 text-sm space-y-1.5">
-          <div class="flex justify-between text-xs text-sky-900">
-            <span>Total HT :</span>
-            <span class="font-mono font-semibold">{{ totalHT | number:'1.0-0' }} F CFA</span>
-          </div>
-          @if (form.get('appliquerTVA')?.value) {
-          <div class="flex justify-between text-xs text-sky-900">
-            <span>TVA ({{ tvaRate }}%) :</span>
-            <span class="font-mono font-semibold">{{ totalTVA | number:'1.0-0' }} F CFA</span>
-          </div>
           }
-          <div class="flex justify-between text-sm font-bold text-sky-950 pt-2 border-t border-sky-200">
-            <span>Total TTC de l'Avoir :</span>
-            <span class="font-mono text-base text-sky-800">{{ totalTTC | number:'1.0-0' }} F CFA</span>
+        </div>
+
+        <!-- Lignes main d'œuvre retournables -->
+        <div>
+          <h4 class="text-xs font-bold text-oas-ink uppercase tracking-wide mb-2">Main-d'œuvre retournable ({{ moRows.length }})</h4>
+          @if (moRows.length === 0) {
+            <p class="text-xs text-oas-muted italic py-2">Aucune main-d'œuvre sur cette facture.</p>
+          } @else {
+            <div class="border border-oas-line rounded-xl overflow-x-auto">
+              <table class="w-full text-xs min-w-[660px]">
+                <thead class="bg-oas-bg text-oas-muted uppercase text-[11px]">
+                  <tr>
+                    <th class="text-left px-3 py-2">Description</th>
+                    <th class="text-right px-3 py-2">Tarif horaire</th>
+                    <th class="text-right px-3 py-2">Remise</th>
+                    <th class="text-center px-3 py-2">Facturées</th>
+                    <th class="text-center px-3 py-2">Déjà ret.</th>
+                    <th class="text-center px-3 py-2">Restantes</th>
+                    <th class="text-right px-3 py-2 w-40">Heures à retourner</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-oas-line">
+                  @for (m of moRows; track m.ligneSourceId) {
+                    <tr [class.opacity-50]="m.nbreHeureRestant <= 0">
+                      <td class="px-3 py-2 font-semibold text-oas-ink">{{ m.descriptionMainDoeuvre || "Main-d'œuvre" }}</td>
+                      <td class="px-3 py-2 text-right font-mono">{{ m.tarifHoraire | number:'1.0-2' }} F/h</td>
+                      <td class="px-3 py-2 text-right">{{ m.tauxRemise || 0 }} %</td>
+                      <td class="px-3 py-2 text-center">{{ m.nbreHeureFacture }}</td>
+                      <td class="px-3 py-2 text-center text-oas-muted">{{ m.nbreHeureDejaRetourne }}</td>
+                      <td class="px-3 py-2 text-center font-bold" [ngClass]="m.nbreHeureRestant > 0 ? 'text-emerald-700' : 'text-oas-muted'">
+                        {{ m.nbreHeureRestant }}
+                      </td>
+                      <td class="px-3 py-2">
+                        <div class="flex items-center justify-end gap-1.5">
+                          <input type="number" min="0" [max]="m.nbreHeureRestant" step="0.5"
+                            [(ngModel)]="m.heuresSaisies" (ngModelChange)="clampMoHours(m)"
+                            [disabled]="m.nbreHeureRestant <= 0"
+                            class="w-20 px-2 py-1 text-right rounded border border-oas-line bg-white font-semibold disabled:bg-oas-bg" />
+                          @if (m.nbreHeureRestant > 0) {
+                            <button type="button" (click)="setMaxMo(m)"
+                              class="px-2 py-1 rounded bg-oas-bg hover:bg-blue-50 text-[10px] font-bold text-oas-accent border border-oas-line cursor-pointer">
+                              Max
+                            </button>
+                          }
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+
+        <!-- Récapitulatif aperçu temps réel -->
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 space-y-1.5 text-xs">
+          <div class="flex justify-between text-sky-900">
+            <span>Sous-total pièces net :</span>
+            <span class="font-mono font-semibold">{{ previewPiecesNet | number:'1.0-2' }} F CFA</span>
+          </div>
+          @if (previewRemiseClient > 0) {
+            <div class="flex justify-between text-sky-900">
+              <span>Remise client ({{ retournablesCtx.tauxRemiseClient }} %) :</span>
+              <span class="font-mono font-semibold">−{{ previewRemiseClient | number:'1.0-2' }} F CFA</span>
+            </div>
+          }
+          <div class="flex justify-between text-sky-900">
+            <span>Sous-total main-d'œuvre net :</span>
+            <span class="font-mono font-semibold">{{ previewMoNet | number:'1.0-2' }} F CFA</span>
+          </div>
+          <div class="flex justify-between text-sky-900 pt-1 border-t border-sky-200/70">
+            <span>Total HT estimé :</span>
+            <span class="font-mono font-semibold">{{ previewHT | number:'1.0-2' }} F CFA</span>
+          </div>
+          @if (retournablesCtx.tvaApplicable) {
+            <div class="flex justify-between text-sky-900">
+              <span>TVA estimée :</span>
+              <span class="font-mono font-semibold">{{ previewTVA | number:'1.0-2' }} F CFA</span>
+            </div>
+          } @else if (previewTimbre > 0) {
+            <div class="flex justify-between text-sky-900">
+              <span>Timbre estimé :</span>
+              <span class="font-mono font-semibold">{{ previewTimbre | number:'1.0-2' }} F CFA</span>
+            </div>
+          }
+          <div class="flex justify-between text-sm font-bold text-sky-950 pt-1.5 border-t border-sky-200">
+            <span>Total Avoir TTC estimé :</span>
+            <span class="font-mono text-base text-sky-800">{{ previewTotalTTC | number:'1.0-2' }} F CFA</span>
           </div>
         </div>
-      </form>
+      }
     </div>
 
     <!-- Footer -->
-    <div class="px-6 py-4 border-t border-oas-line flex items-center justify-end gap-3 flex-shrink-0">
-      <button type="button" (click)="closeCreate()"
-        class="px-4 py-2 bg-white hover:bg-oas-bg text-oas-ink text-sm font-semibold rounded-lg border border-oas-line transition cursor-pointer">
-        Annuler
-      </button>
-      <button type="button" (click)="save()" [disabled]="saving"
-        class="px-5 py-2 bg-oas-accent hover:bg-oas-accent-dark text-white text-sm font-bold rounded-lg transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-        {{ saving ? 'Création...' : 'Créer l\'avoir TTC' }}
-      </button>
+    <div class="px-6 py-4 border-t border-oas-line flex items-center justify-end gap-3 flex-shrink-0 bg-oas-bg/50 rounded-b-xl">
+      <button type="button" (click)="closeCreate()" [disabled]="saving"
+        class="px-4 py-2 text-sm text-oas-muted hover:text-oas-ink font-medium cursor-pointer">Annuler</button>
+      @if (retournablesCtx) {
+        <button type="button" (click)="save()" [disabled]="saving || !hasSelectedReturnLines"
+          class="px-5 py-2.5 bg-oas-accent hover:bg-oas-accent-dark text-white text-sm font-semibold rounded-lg transition disabled:opacity-50 flex items-center gap-2 cursor-pointer">
+          @if (saving) { <svg lucideLoader2 class="animate-spin w-4 h-4"></svg> }
+          {{ saving ? (editingAvoir ? 'Enregistrement...' : 'Création en cours...') : (editingAvoir ? 'Enregistrer les modifications' : 'Créer l\'Avoir TTC') }}
+        </button>
+      }
     </div>
   </div>
 </div>
 }
 
-<!-- MODAL DÉTAILS AVOIR TTC -->
+<!-- MODAL DÉTAIL AVOIR TTC -->
 @if (showDetailModal && selectedAvoir) {
-<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-  <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" (click)="closeDetail()">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col" (click)="$event.stopPropagation()">
 
     <!-- Header -->
-    <div
-      class="px-6 py-4 border-b border-oas-line flex items-center justify-between flex-shrink-0 bg-sky-700 text-white rounded-t-xl">
+    <div class="px-6 py-4 border-b border-oas-line flex items-center justify-between flex-shrink-0 bg-sky-700 text-white rounded-t-xl">
       <div>
         <h3 class="font-bold text-lg">Avoir TTC — {{ selectedAvoir.numero }}</h3>
         <p class="text-xs text-sky-100">{{ selectedAvoir.dateCreation | date:'dd MMMM yyyy HH:mm' }}</p>
@@ -360,15 +415,30 @@
 
     <!-- Body -->
     <div class="overflow-y-auto flex-1 px-6 py-5 space-y-4 text-sm">
+      @if (detailLoading) {
+        <div class="text-xs text-oas-muted flex items-center gap-2">
+          <svg lucideLoader2 class="animate-spin w-4 h-4 text-oas-accent"></svg>
+          Chargement du détail complet...
+        </div>
+      }
+
       <div class="grid grid-cols-2 gap-4 bg-oas-bg p-4 rounded-xl border border-oas-line text-xs">
+        <div>
+          <p class="text-oas-muted">Réf. Facture :</p>
+          @if (selectedAvoir.factureId && selectedAvoir.factureNumero) {
+            <a [routerLink]="['/app/factures']" [queryParams]="{ detailId: selectedAvoir.factureId }" (click)="closeDetail()"
+               class="font-mono font-bold text-sky-700 hover:underline text-sm">{{ selectedAvoir.factureNumero }}</a>
+          } @else {
+            <p class="font-mono font-semibold text-oas-ink text-sm">{{ selectedAvoir.factureNumero || '—' }}</p>
+          }
+        </div>
         <div>
           <p class="text-oas-muted">Client :</p>
           <p class="font-semibold text-oas-ink text-sm">{{ selectedAvoir.clientNom || '—' }}</p>
         </div>
         <div>
           <p class="text-oas-muted">Véhicule :</p>
-          <p class="font-semibold text-oas-ink text-sm">{{ selectedAvoir.immatriculation || '—' }} ({{
-            selectedAvoir.marque }} {{ selectedAvoir.modele }})</p>
+          <p class="font-semibold text-oas-ink text-sm">{{ selectedAvoir.immatriculation || '—' }} ({{ selectedAvoir.marque }} {{ selectedAvoir.modele }})</p>
         </div>
         <div>
           <p class="text-oas-muted">Agent émetteur :</p>
@@ -376,7 +446,7 @@
         </div>
         <div>
           <p class="text-oas-muted">Kilométrage :</p>
-          <p class="font-medium text-oas-ink">{{ selectedAvoir.kilometrage }} km</p>
+          <p class="font-medium text-oas-ink">{{ selectedAvoir.kilometrage ?? '—' }} km</p>
         </div>
         @if (selectedAvoir.remarque) {
         <div class="col-span-2">
@@ -386,84 +456,101 @@
         }
       </div>
 
-      <!-- Pièces -->
       @if (selectedAvoir.lignesPieces && selectedAvoir.lignesPieces.length > 0) {
       <div>
         <h4 class="font-bold text-xs text-oas-ink uppercase mb-2">Pièces remises en stock</h4>
         <div class="border border-oas-line rounded-lg overflow-hidden">
-          <div class="max-w-full overflow-x-auto overscroll-x-contain"><table class="w-full text-xs">
-            <thead class="bg-oas-bg text-oas-muted font-semibold">
-              <tr>
-                <th class="text-left px-3 py-2">Désignation</th>
-                <th class="text-center px-3 py-2">Quantité</th>
-                <th class="text-right px-3 py-2">Prix unitaire</th>
-                <th class="text-right px-3 py-2">Total</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-oas-line">
-              @for (lp of selectedAvoir.lignesPieces; track lp.id) {
-              <tr>
-                <td class="px-3 py-2 font-medium text-oas-ink">{{ lp.designationPiece }} @if (lp.dateHeureSaisie) { <small class="block text-[10px] text-oas-muted font-normal">Saisie le {{ lp.dateHeureSaisie | date:'short' }}</small> }</td>
-                <td class="px-3 py-2 text-center">{{ lp.quantite }}</td>
-                <td class="px-3 py-2 text-right">{{ lp.prix | number:'1.0-0' }} F</td>
-                <td class="px-3 py-2 text-right font-mono">{{ lp.montantTotal | number:'1.0-0' }} F</td>
-              </tr>
-              }
-            </tbody>
-          </table></div>
+          <div class="max-w-full overflow-x-auto overscroll-x-contain">
+            <table class="w-full text-xs">
+              <thead class="bg-oas-bg text-oas-muted font-semibold">
+                <tr>
+                  <th class="text-left px-3 py-2">Désignation</th>
+                  <th class="text-center px-3 py-2">Quantité</th>
+                  <th class="text-right px-3 py-2">Prix unit.</th>
+                  <th class="text-right px-3 py-2">Remise</th>
+                  <th class="text-right px-3 py-2">Total net</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-oas-line">
+                @for (lp of selectedAvoir.lignesPieces; track lp.id) {
+                <tr>
+                  <td class="px-3 py-2 font-medium text-oas-ink">
+                    {{ lp.designationPiece }}
+                    @if (lp.dateHeureSaisie) { <small class="block text-[10px] text-oas-muted font-normal">Saisie le {{ lp.dateHeureSaisie | date:'short' }}</small> }
+                  </td>
+                  <td class="px-3 py-2 text-center">{{ lp.quantite }}</td>
+                  <td class="px-3 py-2 text-right">{{ lp.prix | number:'1.0-2' }} F</td>
+                  <td class="px-3 py-2 text-right">{{ lp.tauxRemise || 0 }} %</td>
+                  <td class="px-3 py-2 text-right font-mono">{{ lp.montantTotal | number:'1.0-2' }} F</td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
       }
 
-      <!-- Main d'œuvre -->
       @if (selectedAvoir.lignesMainDoeuvres && selectedAvoir.lignesMainDoeuvres.length > 0) {
       <div>
         <h4 class="font-bold text-xs text-oas-ink uppercase mb-2">Main d'œuvre</h4>
         <div class="border border-oas-line rounded-lg overflow-hidden">
-          <div class="max-w-full overflow-x-auto overscroll-x-contain"><table class="w-full text-xs">
-            <thead class="bg-oas-bg text-oas-muted font-semibold">
-              <tr>
-                <th class="text-left px-3 py-2">Catégorie</th>
-                <th class="text-center px-3 py-2">Heures</th>
-                <th class="text-right px-3 py-2">Tarif</th>
-                <th class="text-right px-3 py-2">Total</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-oas-line">
-              @for (lm of selectedAvoir.lignesMainDoeuvres; track lm.id) {
-              <tr>
-                <td class="px-3 py-2 font-medium text-oas-ink">{{ lm.descriptionMainDoeuvre }} @if (lm.dateHeureSaisie) { <small class="block text-[10px] text-oas-muted font-normal">Saisie le {{ lm.dateHeureSaisie | date:'short' }}</small> }</td>
-                <td class="px-3 py-2 text-center">{{ lm.nbreHeure }}</td>
-                <td class="px-3 py-2 text-right">{{ lm.tarifHoraire | number:'1.0-0' }} F</td>
-                <td class="px-3 py-2 text-right font-mono">{{ lm.montantTotal | number:'1.0-0' }} F</td>
-              </tr>
-              }
-            </tbody>
-          </table></div>
+          <div class="max-w-full overflow-x-auto overscroll-x-contain">
+            <table class="w-full text-xs">
+              <thead class="bg-oas-bg text-oas-muted font-semibold">
+                <tr>
+                  <th class="text-left px-3 py-2">Description</th>
+                  <th class="text-center px-3 py-2">Heures</th>
+                  <th class="text-right px-3 py-2">Tarif</th>
+                  <th class="text-right px-3 py-2">Remise</th>
+                  <th class="text-right px-3 py-2">Total net</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-oas-line">
+                @for (lm of selectedAvoir.lignesMainDoeuvres; track lm.id) {
+                <tr>
+                  <td class="px-3 py-2 font-medium text-oas-ink">
+                    {{ lm.descriptionMainDoeuvre }}
+                    @if (lm.dateHeureSaisie) { <small class="block text-[10px] text-oas-muted font-normal">Saisie le {{ lm.dateHeureSaisie | date:'short' }}</small> }
+                  </td>
+                  <td class="px-3 py-2 text-center">{{ lm.nbreHeure }}</td>
+                  <td class="px-3 py-2 text-right">{{ lm.tarifHoraire | number:'1.0-2' }} F</td>
+                  <td class="px-3 py-2 text-right">{{ lm.tauxRemise || 0 }} %</td>
+                  <td class="px-3 py-2 text-right font-mono">{{ lm.montantTotal | number:'1.0-2' }} F</td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
       }
 
       <!-- Totaux -->
       <div class="bg-sky-50 p-4 rounded-xl border border-sky-200 text-xs space-y-1.5">
+        @if ((selectedAvoir.montantRemiseClient || 0) > 0) {
+        <div class="flex justify-between text-sky-900">
+          <span>Remise compte client ({{ selectedAvoir.tauxRemiseClient || 0 }} %) :</span>
+          <span class="font-mono font-semibold">−{{ selectedAvoir.montantRemiseClient | number:'1.0-2' }} F CFA</span>
+        </div>
+        }
         <div class="flex justify-between text-sky-900">
           <span>Total HT :</span>
-          <span class="font-mono font-semibold">{{ selectedAvoir.montantHT | number:'1.0-0' }} F CFA</span>
+          <span class="font-mono font-semibold">{{ selectedAvoir.montantHT | number:'1.0-2' }} F CFA</span>
         </div>
         <div class="flex justify-between text-sky-900">
           <span>TVA :</span>
-          <span class="font-mono font-semibold">{{ selectedAvoir.tvaApplicable === false ? 'Désactivée' : (selectedAvoir.montantTVA | number:'1.0-0') + ' F CFA' }}</span>
+          <span class="font-mono font-semibold">{{ selectedAvoir.tvaApplicable === false ? 'Désactivée' : (selectedAvoir.montantTVA | number:'1.0-2') + ' F CFA' }}</span>
         </div>
         @if (selectedAvoir.montantTimbre > 0) {
         <div class="flex justify-between text-sky-900">
           <span>Timbre :</span>
-          <span class="font-mono font-semibold">{{ selectedAvoir.montantTimbre | number:'1.0-0' }} F CFA</span>
+          <span class="font-mono font-semibold">{{ selectedAvoir.montantTimbre | number:'1.0-2' }} F CFA</span>
         </div>
         }
         <div class="flex justify-between text-sm font-bold text-sky-950 pt-2 border-t border-sky-200">
           <span>Montant Total TTC :</span>
-          <span class="font-mono text-base text-sky-800">{{ (selectedAvoir.montantTTC || selectedAvoir.montantTotal) |
-            number:'1.0-0' }} F CFA</span>
+          <span class="font-mono text-base text-sky-800">{{ (selectedAvoir.montantTotal || selectedAvoir.montantTTC) | number:'1.0-2' }} F CFA</span>
         </div>
       </div>
     </div>
@@ -473,6 +560,10 @@
       <button type="button" (click)="downloadPdf(selectedAvoir)"
         class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition cursor-pointer">
         <svg lucideDownload class="w-4 h-4"></svg> Télécharger le PDF
+      </button>
+      <button type="button" (click)="openEdit(selectedAvoir)" [disabled]="detailLoading"
+        class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50">
+        <svg lucidePencil class="w-4 h-4"></svg> Modifier
       </button>
       <button type="button" (click)="closeDetail()"
         class="px-4 py-2 bg-oas-bg hover:bg-oas-line text-oas-ink text-xs font-semibold rounded-lg transition cursor-pointer">
