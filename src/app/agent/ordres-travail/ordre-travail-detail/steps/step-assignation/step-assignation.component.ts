@@ -1,3 +1,4 @@
+import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef, HostListener, NgZone } from '@angular/core';
 import { CommonModule, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -25,6 +26,7 @@ export const SPECIALITES_TECHNICIEN: { value: Specialite; label: string }[] = [
   templateUrl: './step-assignation.component.html'
 })
 export class StepAssignationComponent implements OnInit {
+  readonly permissionAuth = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private otService = inject(OrdreTravailService);

@@ -369,7 +369,8 @@
                 </div>
 
                 <!-- Bouton pour enlever le technicien -->
-                <button type="button" (click)="removeTechnicien(t.id)" [disabled]="diagnosticCloture || saving || technicienToggling === t.id"
+                @if (permissionAuth.hasPermission('REPAIR_ORDER_ASSIGN')) {
+                  <button type="button" (click)="removeTechnicien(t.id)" [disabled]="diagnosticCloture || saving || technicienToggling === t.id"
                   title="Retirer ce technicien du chef atelier"
                   class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition cursor-pointer flex-shrink-0 disabled:opacity-50">
                   @if (technicienToggling === t.id) {
@@ -383,6 +384,7 @@
                     </svg>
                   }
                 </button>
+                }
               </div>
             }
           </div>
@@ -401,10 +403,12 @@
             placeholder="Ajouter une remarque de chef atelier..."
             (keyup.enter)="addRemarque()"
             class="flex-1 px-3.5 py-2.5 rounded-xl border border-oas-line bg-oas-bg text-sm text-oas-ink focus:outline-none focus:ring-2 focus:ring-oas-accent/40" />
-          <button type="button" (click)="addRemarque()"
+          @if (permissionAuth.hasPermission('REPAIR_ORDER_REMARK')) {
+            <button type="button" (click)="addRemarque()"
             class="px-4 py-2.5 bg-oas-accent hover:bg-oas-accent-dark text-white rounded-xl text-xs font-bold transition cursor-pointer">
             Ajouter
           </button>
+          }
         </div>
       }
 
@@ -417,9 +421,11 @@
                 <p class="text-amber-800 text-sm mt-0.5">{{ r.contenu }}</p>
               </div>
               @if (!isReadOnly) {
-                <button type="button" (click)="deleteRemarque(r.id)" class="text-red-500 hover:text-red-700 p-1">
+                @if (permissionAuth.hasPermission('REPAIR_ORDER_REMARK')) {
+                  <button type="button" (click)="deleteRemarque(r.id)" class="text-red-500 hover:text-red-700 p-1">
                   ✕
                 </button>
+                }
               }
             </div>
           }

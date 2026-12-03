@@ -53,10 +53,12 @@
           Voir/Imprimer reçu
         </button>
         @if (!recu.enCours && !recu.valide) {
-          <button type="button" (click)="valider()" [disabled]="validating"
+          @if (canUse('VALIDATE')) {
+            <button type="button" (click)="valider()" [disabled]="validating"
                   class="inline-flex items-center justify-center gap-1.5 bg-emerald-600 text-white text-sm font-bold px-4 py-2 rounded-lg hover:bg-emerald-700 transition cursor-pointer disabled:opacity-50">
             <svg lucideCheck class="w-4 h-4"></svg> {{ validating ? 'Validation...' : 'Valider le reçu' }}
           </button>
+          }
         }
       </div>
     </div>
@@ -228,11 +230,13 @@
                 <div class="flex items-center gap-2">
                   <span class="text-xs text-oas-muted">{{ formatDate(v.dateVersement) }}</span>
                   @if (!recu.valide) {
-                    <button type="button" (click)="annulerVersement(v)" [disabled]="annulantId !== null"
+                    @if (canUse('PAY')) {
+                      <button type="button" (click)="annulerVersement(v)" [disabled]="annulantId !== null"
                             title="Supprimer ce versement"
                             class="p-1.5 rounded-lg text-oas-bad hover:bg-oas-bad-bg transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
                       @if (annulantId === v.id) { <svg lucideLoader2 class="w-4 h-4 animate-spin"></svg> } @else { <svg lucideTrash2 class="w-4 h-4"></svg> }
                     </button>
+                    }
                   }
                 </div>
               </div>

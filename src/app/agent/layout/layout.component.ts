@@ -113,6 +113,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     '/tva': { label: 'Gestion TVA' },
     '/gestion-recu': { label: 'Gestion reçu' },
     '/historique-facturation': { label: 'Historique facture HT et TTC' },
+    '/main-doeuvre': { label: "Main d'œuvre" },
     '/admin/main-doeuvre': { label: "Main d'œuvre" },
     '/admin/parametres': { label: 'Paramètres', section: 'Administration' },
     '/admin/parametres/depots': { label: 'Dépôts', section: 'Paramètres' },
@@ -177,6 +178,10 @@ export class LayoutComponent implements OnInit, OnDestroy {
   get initials(): string {
     const name = this.fullName;
     return name ? name.slice(0, 2).toUpperCase() : 'OA';
+  }
+
+  hasPermission(permission: string): boolean {
+    return this.authService.hasPermission(permission);
   }
 
   isSuperAgent(): boolean  { return this.authService.hasRole('ROLE_SUPER_AGENT'); }

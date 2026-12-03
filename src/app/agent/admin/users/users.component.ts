@@ -1,6 +1,7 @@
+import { GaragePermissionOption } from '../../../shared/models/user.model';
 import { ConfirmationService } from '../../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { UserManagementService } from '../user-management.service';
 import { GarageService } from '../../../services/garage.service';
 import { UserModel, extractContent } from '../../../shared/models/index';
@@ -24,7 +25,7 @@ const ROLE_PREFIX: Record<string, string> = {
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [ReactiveFormsModule, AlertComponent, PaginationComponent, PhoneInputComponent, LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideX, LucideArchive, LucideLoader2, LucideArchiveRestore, LucideUsers, LucideEye, LucideEyeOff],
+  imports: [FormsModule, ReactiveFormsModule, AlertComponent, PaginationComponent, PhoneInputComponent, LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideX, LucideArchive, LucideLoader2, LucideArchiveRestore, LucideUsers, LucideEye, LucideEyeOff],
   templateUrl: './users.component.html',
 })
 export class UsersComponent extends BasePaginatedComponent implements OnInit {
@@ -50,11 +51,79 @@ export class UsersComponent extends BasePaginatedComponent implements OnInit {
   showModal = false;
   isNew = false;
   editingId: number | null = null;
+  permissionCatalog: GaragePermissionOption[] = [];
+  permissionGroups: { label: string; options: GaragePermissionOption[] }[] = [];
+  permissionOverrides: Record<string, boolean> = {};
+  editPermissions = false;
+  permissionSearch = '';
+  selectedPermissionGroup = '';
+
+  get visiblePermissionGroups(): { label: string; options: GaragePermissionOption[] }[] {
+    const term = this.permissionSearch.trim().toLocaleLowerCase('fr');
+    return this.permissionGroups
+      .map(group => ({
+        ...group,
+        options: group.options.filter(permission => !term
+          || permission.label.toLocaleLowerCase('fr').includes(term)
+          || permission.group.toLocaleLowerCase('fr').includes(term)
+          || permission.id.toLocaleLowerCase('fr').includes(term))
+      }))
+      .filter(group => group.options.length > 0);
+  }
+
+  get displayedPermissionGroups(): { label: string; options: GaragePermissionOption[] }[] {
+    if (this.permissionSearch.trim()) return this.visiblePermissionGroups;
+    const selected = this.permissionGroups.find(group => group.label === this.selectedPermissionGroup)
+      ?? this.permissionGroups[0];
+    return selected ? [selected] : [];
+  }
+
+  get customPermissionCount(): number { return Object.keys(this.permissionOverrides).length; }
+
+  groupCustomCount(options: GaragePermissionOption[]): number {
+    return options.filter(permission => this.permissionOverrides[permission.id] !== undefined).length;
+  }
+
+  groupAllowedCount(options: GaragePermissionOption[]): number {
+    const role = this.form.controls.role.value ?? '';
+    return options.filter(permission => this.permissionOverrides[permission.id]
+      ?? permission.defaultRoles.includes(role)).length;
+  }
+
+  permissionSelection(permission: GaragePermissionOption): string {
+    const override = this.permissionOverrides[permission.id];
+    return override === undefined ? 'default' : override ? 'allow' : 'deny';
+  }
+
+  setPermission(id: string, value: string): void {
+    if (value === 'default') {
+      delete this.permissionOverrides[id];
+    } else {
+      this.permissionOverrides[id] = value === 'allow';
+    }
+  }
+
+  resetPermissionGroup(options: GaragePermissionOption[]): void {
+    for (const permission of options) delete this.permissionOverrides[permission.id];
+  }
+
+  canGrant(permission: GaragePermissionOption): boolean {
+    const role = this.form.controls.role.value ?? '';
+    return (!permission.globalWrite || permission.defaultRoles.includes(role))
+      && (this.isSuperAgent || this.authService.hasPermission(permission.id));
+  }
 
   showPassword = false;
   showConfirmPassword = false;
 
-  readonly roles = ROLES;
+  get roles(): readonly string[] {
+    return this.isSuperAgent ? ROLES : ROLES.filter(role => role !== 'SUPER_AGENT' && role !== 'MASTER');
+  }
+
+  canManage(user: UserModel): boolean {
+    const role = this.effectiveRole(user);
+    return this.isSuperAgent || (role !== 'SUPER_AGENT' && role !== 'MASTER');
+  }
 
   form = this.fb.group({
     matricule: [{ value: '', disabled: true }, Validators.required],
@@ -76,6 +145,24 @@ export class UsersComponent extends BasePaginatedComponent implements OnInit {
   ngOnInit() {
     this.loadData();
     this.loadGarages();
+    this.userService.getGaragePermissions().subscribe({
+      next: permissions => {
+        this.permissionCatalog = permissions;
+        const groups = new Map<string, GaragePermissionOption[]>();
+        for (const permission of permissions) {
+          const options = groups.get(permission.group) ?? [];
+          options.push(permission);
+          groups.set(permission.group, options);
+        }
+        this.permissionGroups = [...groups].map(([label, options]) => ({ label, options }));
+        this.selectedPermissionGroup ||= this.permissionGroups[0]?.label ?? '';
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.errorMessage = 'Impossible de charger les droits personnalisables.';
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   loadData() {
@@ -151,6 +238,9 @@ export class UsersComponent extends BasePaginatedComponent implements OnInit {
   openCreate() {
     this.isNew = true;
     this.editingId = null;
+    this.editPermissions = true;
+    this.permissionOverrides = {};
+    this.permissionSearch = '';
     this.form.reset({ role: 'AGENT', garageId: null });
     this.form.get('password')?.setValidators(Validators.required);
     this.form.get('password')?.updateValueAndValidity();
@@ -168,6 +258,9 @@ export class UsersComponent extends BasePaginatedComponent implements OnInit {
   openEdit(user: UserModel) {
     this.isNew = false;
     this.editingId = user.id;
+    this.editPermissions = user.type === 'AGENT';
+    this.permissionOverrides = { ...user.permissionOverrides };
+    this.permissionSearch = '';
     this.form.get('password')?.clearValidators();
     this.form.get('password')?.updateValueAndValidity();
     this.form.patchValue({
@@ -207,7 +300,7 @@ export class UsersComponent extends BasePaginatedComponent implements OnInit {
     this.saving = true;
 
     if (this.isNew) {
-      const payload = { ...raw, type: 'AGENT' } as any;
+      const payload = { ...raw, type: 'AGENT', permissionOverrides: this.permissionOverrides } as any;
       if (!payload.garageId) delete payload.garageId;
       this.userService.create(payload).subscribe({
         next: () => { this.saving = false; this.showSuccess('Utilisateur créé avec succès !'); this.closeModal(); this.loadUsers(); },
@@ -216,6 +309,9 @@ export class UsersComponent extends BasePaginatedComponent implements OnInit {
     } else {
       const payload: any = { phone: raw.phone, firstName: raw.firstName, lastName: raw.lastName, email: raw.email, role: raw.role };
       if (raw.garageId) payload.garageId = raw.garageId;
+      if (this.editPermissions && this.permissionCatalog.length > 0) {
+        payload.permissionOverrides = this.permissionOverrides;
+      }
       this.userService.update(this.editingId!, payload as any).subscribe({
         next: () => { this.saving = false; this.showSuccess('Utilisateur modifié avec succès !'); this.closeModal(); this.loadUsers(); },
         error: (err: any) => { this.saving = false; this.errorMessage = this.parseError(err); }

@@ -9,10 +9,12 @@
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-3">
-    <button type="button" (click)="openAddModal()"
+    @if (canUse('CREATE')) {
+      <button type="button" (click)="openAddModal()"
             class="inline-flex items-center gap-1.5 bg-oas-accent text-white text-sm font-bold px-4 py-2 rounded-lg hover:opacity-90 transition cursor-pointer">
       <svg lucidePlus class="w-4 h-4"></svg> Nouveau reçu
     </button>
+    }
     <div class="inline-flex rounded-lg border border-oas-line bg-oas-bg p-1 text-sm font-semibold">
       <button type="button" (click)="setOnglet('en-cours')"
               class="px-4 py-1.5 rounded-md transition cursor-pointer"
@@ -180,7 +182,8 @@
               </div>
             } @else {
               @for (c of clientResults; track c.id) {
-                <button type="button" (click)="choisirClient(c)"
+                @if (canUse('CREATE')) {
+                  <button type="button" (click)="choisirClient(c)"
                         class="w-full text-left px-4 py-3 hover:bg-oas-bg transition cursor-pointer flex items-center justify-between gap-3">
                   <span class="flex flex-col">
                     <span class="font-bold text-oas-ink text-sm">{{ clientLabel(c) }}</span>
@@ -188,6 +191,7 @@
                   </span>
                   <span class="text-xs font-bold text-oas-info shrink-0">Ouvrir le reçu</span>
                 </button>
+                }
               } @empty {
                 <p class="py-8 text-center text-sm text-oas-muted">Aucun client trouvé.</p>
               }

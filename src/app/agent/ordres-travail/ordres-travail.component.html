@@ -6,13 +6,15 @@
       <h1 class="text-2xl font-bold text-oas-ink">Ordres de Travail</h1>
       <p class="text-sm text-oas-muted mt-1">{{ ordres.length }} ordre(s) affiché(s) sur {{ totalElements }}</p>
     </div>
-    <button (click)="openNewModal()" id="btn-nouvel-ordre"
+    @if (permissionAuth.hasPermission('WORK_ORDER_CREATE')) {
+      <button (click)="openNewModal()" id="btn-nouvel-ordre"
       class="bg-oas-accent hover:bg-oas-accent-dark text-white font-bold px-4 h-11 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-oas-accent/25 w-full sm:w-auto">
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
       </svg>
       + Nouvel ordre
     </button>
+    }
   </div>
 
   <app-alert [error]="errorMessage" [success]="successMessage"></app-alert>
@@ -100,10 +102,12 @@
         <p class="text-xs text-oas-muted max-w-sm mx-auto mt-1 mb-4">
           Vous pouvez créer un ordre de travail depuis un Proforma validé ou un Ordre de Réparation.
         </p>
-        <button (click)="openNewModal()"
+        @if (permissionAuth.hasPermission('WORK_ORDER_CREATE')) {
+          <button (click)="openNewModal()"
           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-oas-accent text-white font-bold text-xs shadow-xs hover:bg-oas-accent/90 transition cursor-pointer">
           Créer un Ordre de Travail maintenant
         </button>
+        }
       </div>
     } @else {
       <div class="overflow-x-auto">
@@ -199,12 +203,14 @@
                       class="px-3 py-1.5 rounded-lg bg-oas-accent/10 hover:bg-oas-accent hover:text-white text-oas-accent font-bold text-[11px] transition cursor-pointer">
                       Ouvrir l'étape
                     </button>
-                    <button (click)="supprimerOT(ot, $event)" title="Supprimer"
+                    @if (permissionAuth.hasPermission('WORK_ORDER_DELETE')) {
+                      <button (click)="supprimerOT(ot, $event)" title="Supprimer"
                       class="p-1.5 rounded-lg hover:bg-red-50 text-oas-muted hover:text-red-600 transition cursor-pointer">
                       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                       </svg>
                     </button>
+                    }
                   </div>
                 </td>
               </tr>
@@ -299,7 +305,8 @@
             class="px-4 py-2 rounded-xl border border-oas-line text-xs font-semibold text-oas-muted hover:text-oas-ink transition cursor-pointer">
             Annuler
           </button>
-          <button type="button" (click)="submitCreateOT()" [disabled]="creatingOT"
+          @if (permissionAuth.hasPermission('WORK_ORDER_CREATE')) {
+            <button type="button" (click)="submitCreateOT()" [disabled]="creatingOT"
             class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-oas-accent hover:bg-oas-accent/90 text-white font-bold text-xs shadow-xs transition disabled:opacity-50 cursor-pointer">
             @if (creatingOT) {
               <div class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -308,6 +315,7 @@
               <span>Créer et Démarrer l'OT</span>
             }
           </button>
+          }
         </div>
 
       </div>

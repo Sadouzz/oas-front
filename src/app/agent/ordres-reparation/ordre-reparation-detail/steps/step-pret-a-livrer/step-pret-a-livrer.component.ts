@@ -1,3 +1,4 @@
+import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -32,6 +33,7 @@ import {
   templateUrl: './step-pret-a-livrer.component.html'
 })
 export class StepPretALivrerComponent implements OnInit {
+  readonly permissionAuth = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private ordreService = inject(OrdreReparationService);

@@ -1,10 +1,8 @@
+import { permissionGuard } from '../core/guards/permission.guard';
 import { Routes } from '@angular/router';
 import { clientGuard } from '../core/guards/client.guard';
 import { staffGuard } from '../core/guards/staff.guard';
 import { multiRoleGuard } from '../core/guards/multi-role.guard';
-
-/** Rôles autorisés sur /api/recus */
-const RECU_ROLES = ['ROLE_AGENT', 'ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER', 'ROLE_AGENT_MAGASIN'];
 
 export const AGENT_PORTAL_ROUTES: Routes = [
   { path: 'connexion', redirectTo: '/login', pathMatch: 'full' },
@@ -16,7 +14,7 @@ export const AGENT_PORTAL_ROUTES: Routes = [
     children: [
         { 
           path: '', 
-          redirectTo: 'tableau-de-bord', 
+          redirectTo: 'dashboard',
           pathMatch: 'full' 
         },
         {
@@ -31,21 +29,25 @@ export const AGENT_PORTAL_ROUTES: Routes = [
         },
         {
           path: 'clients',
+          canActivate: [permissionGuard('CUSTOMER_READ')],
           loadComponent: () =>
             import('./clients/clients.component').then(m => m.ClientsComponent),
         },
         {
           path: 'vehicules',
+          canActivate: [permissionGuard('VEHICLE_READ')],
           loadComponent: () =>
             import('./vehicules/vehicules.component').then(m => m.VehiculesComponent),
         },
         {
           path: 'historique-vehicules',
+          canActivate: [permissionGuard('VEHICLE_READ')],
           loadComponent: () =>
             import('./vehicules/historique-vehicules/historique-vehicules.component').then(m => m.HistoriqueVehiculesComponent),
         },
         {
           path: 'pdp',
+          canActivate: [permissionGuard('PART_READ')],
           loadComponent: () =>
             import('./pieces-detachees/pieces-detachees.component').then(m => m.PiecesDetacheesComponent),
           data: { type: 'PDP' }
@@ -57,6 +59,7 @@ export const AGENT_PORTAL_ROUTES: Routes = [
         },
         {
           path: 'pdg',
+          canActivate: [permissionGuard('PART_READ')],
           loadComponent: () =>
             import('./pieces-detachees/pieces-detachees.component').then(m => m.PiecesDetacheesComponent),
           data: { type: 'PDG' }
@@ -68,22 +71,25 @@ export const AGENT_PORTAL_ROUTES: Routes = [
         },
         {
           path: 'seuil-alertes',
+          canActivate: [permissionGuard('STOCK_ALERT_READ')],
           loadComponent: () =>
             import('./pieces-detachees/seuil-alertes/seuil-alertes').then(m => m.SeuilAlertes),
         },
         {
           path: 'bons-de-sortie',
+          canActivate: [permissionGuard('STOCK_ISSUE_READ')],
           loadComponent: () =>
             import('./bons-de-sortie/bons-de-sortie.component').then(m => m.BonsDeSortieComponent),
         },
         {
           path: 'historique-bs',
+          canActivate: [permissionGuard('STOCK_ISSUE_READ')],
           loadComponent: () =>
             import('./bons-de-sortie/historique-bs/historique-bs.component').then(m => m.HistoriqueBsComponent),
         },
         {
           path: 'historique-pieces',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_AGENT_MAGASIN'])],
+          canActivate: [permissionGuard('PART_HISTORY')],
           loadComponent: () =>
             import('./pieces-detachees/historique/historique.component').then(m => m.HistoriqueComponent),
         },
@@ -99,19 +105,19 @@ export const AGENT_PORTAL_ROUTES: Routes = [
         },
         {
           path: 'inventaire',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_AGENT_MAGASIN'])],
+          canActivate: [permissionGuard('INVENTORY_READ')],
           loadComponent: () =>
             import('./inventaire/inventaire.component').then(m => m.InventaireComponent),
         },
         {
           path: 'fournisseurs',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_AGENT_MAGASIN'])],
+          canActivate: [permissionGuard('SUPPLIER_READ')],
           loadComponent: () =>
             import('./fournisseurs/fournisseurs.component').then(m => m.FournisseursComponent),
         },
         {
           path: 'diagnostics',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER'])],
+          canActivate: [permissionGuard('DIAGNOSIS_READ')],
           loadComponent: () =>
             import('./diagnostics/diagnostics.component').then(m => m.DiagnosticsComponent),
         },
@@ -122,13 +128,13 @@ export const AGENT_PORTAL_ROUTES: Routes = [
         },
         {
           path: 'ordres-reparation',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER'])],
+          canActivate: [permissionGuard('REPAIR_ORDER_READ')],
           loadComponent: () =>
             import('./ordres-reparation/ordres-reparation.component').then(m => m.OrdresReparationComponent),
         },
         {
           path: 'ordres-reparation/nouveau',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER'])],
+          canActivate: [permissionGuard('REPAIR_ORDER_CREATE')],
           loadComponent: () =>
             import('./ordres-reparation/ordre-reparation-form/ordre-reparation-form.component').then(
               m => m.OrdreReparationFormComponent
@@ -136,7 +142,7 @@ export const AGENT_PORTAL_ROUTES: Routes = [
         },
         {
           path: 'ordres-reparation/:id',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER'])],
+          canActivate: [permissionGuard('REPAIR_ORDER_READ')],
           loadComponent: () =>
             import('./ordres-reparation/ordre-reparation-detail/ordre-reparation-detail.component').then(
               m => m.OrdreReparationDetailComponent
@@ -152,6 +158,7 @@ export const AGENT_PORTAL_ROUTES: Routes = [
             },
             {
               path: 'diagnostic',
+          canActivate: [permissionGuard('DIAGNOSIS_READ')],
               loadComponent: () =>
                 import('./ordres-reparation/ordre-reparation-detail/steps/step-diagnostic/step-diagnostic.component').then(
                   m => m.StepDiagnosticComponent
@@ -219,13 +226,13 @@ export const AGENT_PORTAL_ROUTES: Routes = [
         },
         {
           path: 'ordres-travail',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER'])],
+          canActivate: [permissionGuard('WORK_ORDER_READ')],
           loadComponent: () =>
             import('./ordres-travail/ordres-travail.component').then(m => m.OrdresTravailComponent),
         },
         {
           path: 'ordres-travail/:id',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER'])],
+          canActivate: [permissionGuard('WORK_ORDER_READ')],
           loadComponent: () =>
             import('./ordres-travail/ordre-travail-detail/ordre-travail-detail.component').then(
               m => m.OrdreTravailDetailComponent
@@ -261,19 +268,19 @@ export const AGENT_PORTAL_ROUTES: Routes = [
         },
         {
           path: 'techniciens',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER'])],
+          canActivate: [permissionGuard('TECHNICIAN_READ')],
           loadComponent: () =>
             import('./techniciens/techniciens.component').then(m => m.TechniciensComponent),
         },
         {
           path: 'rendezvous',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER', 'ROLE_AGENT'])],
+          canActivate: [permissionGuard('APPOINTMENT_READ')],
           loadComponent: () =>
             import('./rendezvous/rendezvous.component').then(m => m.RendezVousComponent),
         },
         {
           path: 'notes-prix',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER', 'ROLE_AGENT'])],
+          canActivate: [permissionGuard('PRICE_NOTE_READ')],
           loadComponent: () =>
             import('./notes-prix/notes-prix.component').then(m => m.NotesPrixComponent),
         },
@@ -284,112 +291,129 @@ export const AGENT_PORTAL_ROUTES: Routes = [
         },
         {
           path: 'devis-previsionnels',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER'])],
+          canActivate: [permissionGuard('ESTIMATE_READ')],
           loadComponent: () =>
             import('./devis-previsionnels/devis-previsionnels.component').then(m => m.DevisPrevisionnelsComponent),
         },
         {
           path: 'devis',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER', 'ROLE_AGENT'])],
+          canActivate: [permissionGuard('ESTIMATE_READ')],
           loadComponent: () =>
             import('./devis-previsionnels/devis-previsionnels.component').then(m => m.DevisPrevisionnelsComponent),
         },
         {
           path: 'bons-commande',
+          canActivate: [permissionGuard('PURCHASE_ORDER_READ')],
           loadComponent: () =>
             import('./bons-commande/bons-commande.component').then(m => m.BonsCommandeComponent),
         },
         {
           path: 'bons-reception',
+          canActivate: [permissionGuard('GOODS_RECEIPT_READ')],
           loadComponent: () =>
             import('./bons-reception/bons-reception.component').then(m => m.BonsReceptionComponent),
         },
         {
           path: 'bons-livraison',
+          canActivate: [permissionGuard('DELIVERY_NOTE_READ')],
           loadComponent: () =>
             import('./bons-livraison/bons-livraison.component').then(m => m.BonsLivraisonComponent),
         },
         {
           path: 'proformas',
+          canActivate: [permissionGuard('PROFORMA_READ')],
           loadComponent: () =>
             import('./proforma/proforma.component').then(m => m.ProformaComponent),
         },
         {
           path: 'factures',
+          canActivate: [permissionGuard('INVOICE_READ')],
           loadComponent: () =>
             import('./factures/factures.component').then(m => m.FacturesComponent),
         },
         {
           path: 'avoirs-ttc',
+          canActivate: [permissionGuard('CREDIT_TTC_READ')],
           loadComponent: () =>
             import('./avoirs-ttc/avoirs-ttc').then(m => m.AvoirsTtc),
         },
         {
           path: 'avoirs-ht',
+          canActivate: [permissionGuard('CREDIT_HT_READ')],
           loadComponent: () =>
             import('./avoirs-ht/avoirs-ht').then(m => m.AvoirsHt),
         },
         {
           path: 'gestion-tva',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER'])],
+          canActivate: [permissionGuard('FISCAL_CONFIGURATION_UPDATE')],
           loadComponent: () =>
             import('./gestion-tva/gestion-tva.component').then(m => m.GestionTvaComponent),
         },
         {
           path: 'gestion-recu',
-          canActivate: [multiRoleGuard(RECU_ROLES)],
+          canActivate: [permissionGuard('PAYMENT_RECEIPT_READ')],
           loadComponent: () =>
             import('./gestion-recu/gestion-recu.component').then(m => m.GestionRecuComponent),
         },
         {
           path: 'gestion-recu/client/:clientId',
-          canActivate: [multiRoleGuard(RECU_ROLES)],
+          canActivate: [permissionGuard('PAYMENT_RECEIPT_READ')],
           loadComponent: () =>
             import('./gestion-recu/recu-detail/recu-detail.component').then(m => m.RecuDetailComponent),
         },
         {
           path: 'gestion-recu/:id',
-          canActivate: [multiRoleGuard(RECU_ROLES)],
+          canActivate: [permissionGuard('PAYMENT_RECEIPT_READ')],
           loadComponent: () =>
             import('./gestion-recu/recu-detail/recu-detail.component').then(m => m.RecuDetailComponent),
         },
         {
           path: 'historique-facturation',
-          canActivate: [multiRoleGuard(['ROLE_AGENT', 'ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER', 'ROLE_AGENT_MAGASIN'])],
+          canActivate: [permissionGuard('BILLING_HISTORY_READ')],
           loadComponent: () =>
             import('./historique-facturation/historique-facturation.component').then(m => m.HistoriqueFacturationComponent),
         },
         {
           path: 'tva',
-          canActivate: [multiRoleGuard(['ROLE_AGENT', 'ROLE_SUPER_AGENT', 'ROLE_MASTER'])],
+          canActivate: [permissionGuard('VAT_READ')],
           loadComponent: () =>
             import('./tva/tva-declaration.component').then(m => m.TvaDeclarationComponent),
         },
         {
+          path: 'main-doeuvre',
+          canActivate: [permissionGuard('LABOR_READ')],
+          loadComponent: () =>
+            import('./main-doeuvre/main-doeuvre.component').then(m => m.MainDoeuvreComponent)
+        },
+        {
           path: 'admin',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER'])],
           children: [
             {
               path: 'pdf-templates',
+              canActivate: [permissionGuard('PDF_TEMPLATE_READ')],
               loadComponent: () => import('./admin/pdf-templates/pdf-templates.component').then(m => m.PdfTemplatesComponent),
             },
             {
               path: 'users',
+              canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER'])],
               loadComponent: () =>
                 import('./admin/users/users.component').then(m => m.UsersComponent),
             },
             {
               path: 'garages',
+              canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT'])],
               loadComponent: () =>
                 import('./admin/garages/garages.component').then(m => m.GaragesComponent),
             },
             {
               path: 'history',
+              canActivate: [permissionGuard('LOGIN_HISTORY_READ')],
               loadComponent: () =>
                 import('./admin/history/history.component').then(m => m.HistoryComponent),
             },
             {
               path: 'main-doeuvre',
+              canActivate: [permissionGuard('LABOR_READ')],
               loadComponent: () =>
                 import('./main-doeuvre/main-doeuvre.component').then(m => m.MainDoeuvreComponent),
             },
@@ -399,21 +423,25 @@ export const AGENT_PORTAL_ROUTES: Routes = [
                 { path: '', redirectTo: 'depots', pathMatch: 'full' },
                 {
                   path: 'depots',
+                  canActivate: [permissionGuard('WAREHOUSE_READ')],
                   loadComponent: () =>
                     import('./parametres/depots/depots.component').then(m => m.DepotsComponent),
                 },
                 {
                   path: 'categories',
+                  canActivate: [permissionGuard('PART_CATEGORY_READ')],
                   loadComponent: () =>
                     import('./parametres/categories/categories.component').then(m => m.CategoriesComponent),
                 },
                 {
                   path: 'categories-main-doeuvre',
+                  canActivate: [permissionGuard('LABOR_CATEGORIES')],
                   loadComponent: () =>
                     import('./parametres/categories-main-doeuvre/categories-main-doeuvre.component').then(m => m.CategoriesMainDoeuvreComponent),
                 },
                 {
                   path: 'fiche-atelier',
+                  canActivate: [permissionGuard('WORKSHOP_CONFIG_READ')],
                   loadComponent: () =>
                     import('./parametres/fiche-atelier/fiche-atelier-config.component').then(m => m.FicheAtelierConfigComponent),
                 },
@@ -423,25 +451,25 @@ export const AGENT_PORTAL_ROUTES: Routes = [
         },
         {
           path: 'fiches-atelier',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER', 'ROLE_AGENT'])],
+          canActivate: [permissionGuard('WORKSHOP_SHEET_READ')],
           loadComponent: () =>
             import('./fiches-atelier/fiches-atelier-list/fiches-atelier-list').then(m => m.FichesAtelierList),
         },
         {
           path: 'fiches-atelier/:id',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER', 'ROLE_AGENT'])],
+          canActivate: [permissionGuard('WORKSHOP_SHEET_READ')],
           loadComponent: () =>
             import('./fiches-atelier/fiche-atelier-details/fiche-atelier-details').then(m => m.FicheAtelierDetails),
         },
         {
           path: 'admin/fiches-atelier/new',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER', 'ROLE_AGENT'])],
+          canActivate: [permissionGuard('WORKSHOP_SHEET_CREATE')],
           loadComponent: () =>
             import('./admin/fiches-atelier/fiches-atelier').then(m => m.FichesAtelier),
         },
         {
           path: 'admin/fiches-atelier/new/:rendezVousId',
-          canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER', 'ROLE_AGENT'])],
+          canActivate: [permissionGuard('WORKSHOP_SHEET_CREATE')],
           loadComponent: () =>
             import('./admin/fiches-atelier/fiches-atelier').then(m => m.FichesAtelier),
         },

@@ -1,3 +1,4 @@
+import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -29,6 +30,11 @@ import {
   templateUrl: './factures.component.html',
 })
 export class FacturesComponent extends BasePaginatedComponent implements OnInit, OnDestroy {
+  canUse(action: string): boolean {
+    return this.permissionAuth.hasPermission('INVOICE_' + action);
+  }
+
+  private readonly permissionAuth = inject(AuthService);
   private confirmation = inject(ConfirmationService);
 
   private cdr = inject(ChangeDetectorRef);

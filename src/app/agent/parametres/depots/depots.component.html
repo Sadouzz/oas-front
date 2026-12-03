@@ -73,10 +73,12 @@
                 <td class="py-3.5 px-6 text-oas-muted">{{ depot.description || '—' }}</td>
                 <td class="py-3.5 px-6 text-right">
                   @if (depot.id) {
-                    <button (click)="deleteDepot(depot.id)"
+                    @if (permissionAuth.hasPermission('WAREHOUSE_DELETE')) {
+                      <button (click)="deleteDepot(depot.id)"
                       class="text-rose-600 hover:text-rose-800 font-semibold text-xs px-3 py-1.5 rounded-lg hover:bg-rose-50 transition cursor-pointer">
                       Supprimer
                     </button>
+                    }
                   }
                 </td>
               </tr>

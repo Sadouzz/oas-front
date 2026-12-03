@@ -81,7 +81,12 @@ export class DashboardComponent implements OnInit {
   get isChefAtelier() { return this.role === 'ROLE_CHEF_ATELIER'; }
   get isMagasinier() { return this.role === 'ROLE_AGENT_MAGASIN'; }
 
+  get canReadDashboard(): boolean {
+    return this.authService.hasPermission('DASHBOARD_READ');
+  }
+
   ngOnInit() {
+    if (!this.canReadDashboard) return;
     this.garageContext.activeGarageId$.subscribe(id => {
       if (this.isSuperAgent && !id) {
         this.isGarageSelectionMode = true;

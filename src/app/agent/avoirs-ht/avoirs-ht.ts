@@ -26,6 +26,10 @@ import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialo
   templateUrl: './avoirs-ht.html',
 })
 export class AvoirsHt extends BasePaginatedComponent implements OnInit {
+  canUse(action: string): boolean {
+    return this.authService.hasPermission('CREDIT_HT_' + action);
+  }
+
   private confirmation = inject(ConfirmationService);
 
   private cdr = inject(ChangeDetectorRef);

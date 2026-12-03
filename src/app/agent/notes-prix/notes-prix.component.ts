@@ -1,3 +1,4 @@
+import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
@@ -29,6 +30,11 @@ import {
   templateUrl: './notes-prix.component.html',
 })
 export class NotesPrixComponent extends BasePaginatedComponent implements OnInit, OnDestroy {
+  canUse(action: string): boolean {
+    return this.permissionAuth.hasPermission('PRICE_NOTE_' + action);
+  }
+
+  private readonly permissionAuth = inject(AuthService);
   private confirmation = inject(ConfirmationService);
 
   private cdr = inject(ChangeDetectorRef);

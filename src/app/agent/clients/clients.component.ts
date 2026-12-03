@@ -27,6 +27,10 @@ import { LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideArchive, Lu
   templateUrl: './clients.component.html',
 })
 export class ClientsComponent extends BasePaginatedComponent implements OnInit {
+  canUse(action: string): boolean {
+    return this.authService.hasPermission(action.includes(':') ? action.slice(1) : 'CUSTOMER_' + action);
+  }
+
   private confirmation = inject(ConfirmationService);
   private authService = inject(AuthService);
 

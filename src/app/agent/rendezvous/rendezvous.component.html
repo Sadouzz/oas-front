@@ -6,11 +6,13 @@
       <h1 class="text-2xl font-bold text-oas-ink">Rendez-vous</h1>
       <p class="text-sm text-oas-muted mt-1">{{ totalElements }} rendez-vous</p>
     </div>
-    <button (click)="openCreate()"
+    @if (canUse('CREATE')) {
+      <button (click)="openCreate()"
             class="w-full sm:w-auto flex items-center justify-center gap-2 bg-oas-accent hover:bg-oas-accent-dark text-white font-semibold px-4 h-10 rounded-lg transition cursor-pointer text-sm shadow-sm">
       <svg lucidePlus class="w-4 h-4"></svg>
       Nouveau rendez-vous
     </button>
+    }
   </div>
 
   <app-alert [success]="successMessage" [error]="errorMessage" />
@@ -185,33 +187,39 @@
                   
                   <!-- Valider (EN_ATTENTE) -->
                   @if (rdv.vehiculeActif !== false && rdv.statut === 'EN_ATTENTE') {
-                    <button type="button"
+                    @if (canUse('VALIDATE')) {
+                      <button type="button"
                             (click)="openValider(rdv)"
                             title="Valider ce rendez-vous"
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 font-semibold text-xs transition cursor-pointer shadow-2xs hover:shadow-xs active:scale-95">
                       <svg lucideCheck class="w-3.5 h-3.5 text-emerald-600"></svg>
                       <span>Valider</span>
                     </button>
+                    }
                   }
 
                   @if (rdv.vehiculeActif === false && rdv.vehiculeId) {
-                    <button type="button" (click)="activerVehicule(rdv)"
+                    @if (canUse(':VEHICLE_ACTIVATE')) {
+                      <button type="button" (click)="activerVehicule(rdv)"
                             title="Activer le véhicule avant toute prise en charge"
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold text-xs transition cursor-pointer">
                       Activer véhicule
                     </button>
+                    }
                   }
 
                   <!-- Fiche Atelier (CONFIRME sans fiche) -->
                   @if (rdv.vehiculeActif !== false && rdv.statut === 'CONFIRME' && !rdv.hasFicheAtelier) {
                     @if (canCreateFiche(rdv)) {
-                      <button type="button"
+                      @if (canUse(':WORKSHOP_SHEET_CREATE')) {
+                        <button type="button"
                               (click)="createFicheAtelier(rdv)"
                               title="Générer la fiche atelier pour ce véhicule"
                               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 font-semibold text-xs transition cursor-pointer shadow-2xs hover:shadow-xs active:scale-95">
                         <svg lucideFileText class="w-3.5 h-3.5 text-indigo-600"></svg>
                         <span>Fiche atelier</span>
                       </button>
+                      }
                     } @else {
                       <button type="button"
                               (click)="notifyNotToday(rdv)"
@@ -233,24 +241,28 @@
 
                   <!-- Reporter / Changer date -->
                   @if (rdv.vehiculeActif !== false && rdv.statut !== 'ANNULE' && rdv.statut !== 'REFUSE' && rdv.statut !== 'TERMINE') {
-                    <button type="button"
+                    @if (canUse('UPDATE')) {
+                      <button type="button"
                             (click)="openEditDate(rdv)"
                             title="Modifier ou reporter la date du rendez-vous"
                             class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 font-semibold text-xs transition cursor-pointer shadow-2xs hover:shadow-xs active:scale-95">
                       <svg lucideCalendar class="w-3.5 h-3.5 text-amber-600"></svg>
                       <span>Reporter</span>
                     </button>
+                    }
                   }
                   
                   <!-- Annuler (si pas de fiche atelier et rendez-vous actif) -->
                   @if (rdv.vehiculeActif !== false && !rdv.hasFicheAtelier && rdv.statut !== 'ANNULE' && rdv.statut !== 'REFUSE' && rdv.statut !== 'TERMINE') {
-                    <button type="button"
+                    @if (canUse('STATUS')) {
+                      <button type="button"
                             (click)="cancelRdv(rdv)"
                             title="Annuler le rendez-vous"
                             class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200/80 font-semibold text-xs transition cursor-pointer shadow-2xs hover:shadow-xs active:scale-95">
                       <svg lucideX class="w-3.5 h-3.5 text-red-600"></svg>
                       <span>Annuler</span>
                     </button>
+                    }
                   }
 
                   <!-- Motif d'annulation pour les rendez-vous annulés -->
@@ -435,7 +447,9 @@
                   @if (quickClientError) { <p class="text-xs text-red-600">{{ quickClientError }}</p> }
                   <div class="flex justify-end gap-2">
                     <button type="button" (click)="showQuickClientForm = false" class="rounded-lg border border-oas-line px-3 py-1.5 text-xs font-semibold">Fermer</button>
-                    <button type="button" (click)="createQuickClient()" [disabled]="quickClientForm.invalid" class="rounded-lg bg-oas-accent px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50">Créer et sélectionner</button>
+                    @if (canUse(':CUSTOMER_CREATE')) {
+                      <button type="button" (click)="createQuickClient()" [disabled]="quickClientForm.invalid" class="rounded-lg bg-oas-accent px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50">Créer et sélectionner</button>
+                    }
                   </div>
                 </div>
               }
@@ -507,7 +521,9 @@
                     @if (quickVehicleError) { <p class="text-xs text-red-600">{{ quickVehicleError }}</p> }
                     <div class="flex justify-end gap-2">
                       <button type="button" (click)="showQuickVehicleForm = false" class="rounded-lg border border-oas-line px-3 py-1.5 text-xs font-semibold">Fermer</button>
-                      <button type="button" (click)="createQuickVehicle()" [disabled]="quickVehicleForm.invalid" class="rounded-lg bg-oas-accent px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50">Créer et sélectionner</button>
+                      @if (canUse(':VEHICLE_CREATE')) {
+                        <button type="button" (click)="createQuickVehicle()" [disabled]="quickVehicleForm.invalid" class="rounded-lg bg-oas-accent px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50">Créer et sélectionner</button>
+                      }
                     </div>
                   </div>
                 }
@@ -737,11 +753,13 @@
                   class="bg-white hover:bg-oas-bg text-oas-ink font-semibold px-4 h-10 rounded-lg border border-oas-line flex items-center transition cursor-pointer text-sm">
             Annuler
           </button>
-          <button type="button" (click)="saveValider()" [disabled]="saving || (editedDate && editedDate < minDate)"
+          @if (canUse('VALIDATE')) {
+            <button type="button" (click)="saveValider()" [disabled]="saving || (editedDate && editedDate < minDate)"
                   class="bg-green-600 hover:bg-green-700 text-white font-bold px-4 h-10 rounded-lg flex items-center gap-2 transition cursor-pointer disabled:opacity-60 text-sm">
             <svg lucideCheck class="w-4 h-4"></svg>
             {{ saving ? 'Enregistrement…' : (isValiderAction && editingRdv?.statut === 'EN_ATTENTE' ? 'Valider' : 'Enregistrer le changement') }}
           </button>
+          }
         </div>
       </div>
     </div>

@@ -27,6 +27,10 @@ const SPECIALITES: { value: Specialite; label: string }[] = [
   templateUrl: './techniciens.component.html',
 })
 export class TechniciensComponent implements OnInit {
+  canUse(action: string): boolean {
+    return this.authService.hasPermission(action.includes(':') ? action.slice(1) : 'TECHNICIAN_' + action);
+  }
+
   private confirmation = inject(ConfirmationService);
 
   private cdr = inject(ChangeDetectorRef);

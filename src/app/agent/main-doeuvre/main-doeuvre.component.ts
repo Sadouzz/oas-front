@@ -1,3 +1,4 @@
+import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, OnDestroy, Pipe, PipeTransform, ChangeDetectorRef } from '@angular/core';
 import { DecimalPipe, NgClass, UpperCasePipe } from '@angular/common';
@@ -25,6 +26,11 @@ export class CategorieCountPipe implements PipeTransform {
   templateUrl: './main-doeuvre.component.html',
 })
 export class MainDoeuvreComponent implements OnInit, OnDestroy {
+  private auth = inject(AuthService);
+
+  hasPermission(permission: string): boolean {
+    return this.auth.hasPermission(permission);
+  }
   private confirmation = inject(ConfirmationService);
   private cdr = inject(ChangeDetectorRef);
   private fb      = inject(FormBuilder);

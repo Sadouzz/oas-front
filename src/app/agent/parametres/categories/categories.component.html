@@ -95,10 +95,12 @@
                 </td>
                 <td class="py-3.5 px-6 text-right">
                   @if (cat.id) {
-                    <button (click)="deleteCategorie(cat.id)"
+                    @if (permissionAuth.hasPermission('PART_CATEGORY_DELETE')) {
+                      <button (click)="deleteCategorie(cat.id)"
                       class="text-rose-600 hover:text-rose-800 font-semibold text-xs px-3 py-1.5 rounded-lg hover:bg-rose-50 transition cursor-pointer">
                       Supprimer
                     </button>
+                    }
                   }
                 </td>
               </tr>

@@ -9,11 +9,13 @@
         <h1 class="text-2xl font-bold text-oas-ink">Clients</h1>
         <p class="text-sm text-oas-muted mt-1">{{ paged.length }} client(s) affiché(s) sur {{ totalElements }}</p>
       </div>
-      <button (click)="openCreate()"
+      @if (canUse('CREATE')) {
+        <button (click)="openCreate()"
               class="flex items-center gap-2 bg-oas-accent hover:bg-oas-accent-dark text-white text-sm font-bold px-4 h-11 rounded-lg transition cursor-pointer">
         <svg lucidePlus class="w-4 h-4"></svg>
         Nouveau client
       </button>
+      }
     </div>
 
     <app-alert [success]="successMessage" [error]="errorMessage" />
@@ -115,10 +117,12 @@
                   </td>
                   <td class="px-5 py-3.5" (click)="$event.stopPropagation()">
                     <div class="flex items-center justify-end gap-1">
-                      <button (click)="openEdit(client)" title="Modifier"
+                      @if (canUse('UPDATE')) {
+                        <button (click)="openEdit(client)" title="Modifier"
                               class="p-1.5 rounded-lg hover:bg-oas-info-bg text-oas-muted hover:text-oas-info transition cursor-pointer">
                         <svg lucidePencil class="w-4 h-4"></svg>
                       </button>
+                      }
                       @if (!client.clientFidele) {
                         <button (click)="openFideleModal(client)"
                                 class="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-orange-200 hover:bg-orange-50 text-orange-500 transition cursor-pointer text-xs font-bold mr-1">
@@ -133,15 +137,19 @@
                         </button>
                       }
                       @if (client.enabled) {
-                        <button (click)="archive(client)" title="Archiver"
+                        @if (canUse('ARCHIVE')) {
+                          <button (click)="archive(client)" title="Archiver"
                                 class="p-1.5 rounded-lg hover:bg-oas-warn-bg text-oas-muted hover:text-oas-warn transition cursor-pointer">
                           <svg lucideArchive class="w-4 h-4"></svg>
                         </button>
+                        }
                       } @else {
-                        <button (click)="unarchive(client)" title="Désarchiver"
+                        @if (canUse('ARCHIVE')) {
+                          <button (click)="unarchive(client)" title="Désarchiver"
                                 class="p-1.5 rounded-lg hover:bg-oas-ok-bg text-oas-muted hover:text-oas-ok transition cursor-pointer">
                           <svg lucideArchiveRestore class="w-4 h-4"></svg>
                         </button>
+                        }
                       }
                       <button (click)="openRiskModal(client)" title="Supprimer / Archiver définitivement"
                               class="p-1.5 rounded-lg hover:bg-oas-bad-bg text-oas-muted hover:text-oas-bad transition cursor-pointer">
@@ -190,11 +198,13 @@
               </span>
             }
           </div>
-          <button (click)="openEdit(selectedClient)"
+          @if (canUse('UPDATE')) {
+            <button (click)="openEdit(selectedClient)"
                   class="flex items-center gap-1.5 border border-oas-line hover:bg-oas-bg text-oas-ink text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer flex-shrink-0">
             <svg lucidePencil class="w-3.5 h-3.5"></svg>
             Modifier
           </button>
+          }
           <button (click)="closeDetail()" class="p-1.5 rounded-lg hover:bg-oas-bg text-oas-muted transition cursor-pointer flex-shrink-0">
             <svg lucideX class="w-4 h-4"></svg>
           </button>

@@ -18,7 +18,8 @@
 
     @if (fiche) {
     @if (hasChanges) {
-    <button type="button" (click)="saveChanges()" [disabled]="savingChanges"
+    @if (canUse('UPDATE')) {
+      <button type="button" (click)="saveChanges()" [disabled]="savingChanges"
       class="px-4 h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-emerald-600/25">
       @if (savingChanges) {
         <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>
@@ -28,6 +29,7 @@
         <span>Enregistrer</span>
       }
     </button>
+    }
     }
     <button type="button" (click)="partagerFicheSignee()" [disabled]="sharingPdf"
       class="px-4 h-11 rounded-xl border border-oas-line bg-white font-semibold disabled:opacity-60">
@@ -43,13 +45,15 @@
       Ouvrir l'ordre de réparation
     </button>
     } @else if (canCreateOrdreReparation) {
-    <button type="button" (click)="creerOrdreReparation()" [disabled]="creatingOrdreReparation"
+    @if (canUse(':REPAIR_ORDER_CREATE')) {
+      <button type="button" (click)="creerOrdreReparation()" [disabled]="creatingOrdreReparation"
       class="px-4 h-11 rounded-xl bg-oas-accent hover:bg-oas-accent-dark text-white font-bold flex items-center justify-center w-full sm:w-auto gap-2 transition cursor-pointer disabled:opacity-60 shadow-lg shadow-oas-accent/25">
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
       </svg>
       {{ creatingOrdreReparation ? 'Création en cours...' : "Créer l'ordre de réparation" }}
     </button>
+    }
     }
     }
 
@@ -338,7 +342,8 @@
             Annuler
           </button>
         }
-        <button type="button" (click)="saveChanges()" [disabled]="!hasChanges || savingChanges"
+        @if (canUse('UPDATE')) {
+          <button type="button" (click)="saveChanges()" [disabled]="!hasChanges || savingChanges"
           class="px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2"
           [ngClass]="hasChanges && !savingChanges
                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs'
@@ -351,6 +356,7 @@
             <span>Enregistrer les modifications</span>
           }
         </button>
+        }
       </div>
     </div>
 
@@ -429,11 +435,13 @@
               Consulter
             </button>
             @if (devis.statut === 'EN_ATTENTE') {
-              <button (click)="validerDevis()"
+              @if (canUse(':ESTIMATE_VALIDATE')) {
+                <button (click)="validerDevis()"
                 class="px-4 py-2 bg-green-50 hover:bg-green-100 text-green-700 rounded-xl font-bold text-sm transition flex items-center justify-center w-full sm:w-auto gap-2 border border-green-200 cursor-pointer">
                 <svg lucideCheck class="w-4 h-4"></svg>
                 Forcer validation (Accord Tél.)
               </button>
+              }
             }
           </div>
         </div>
@@ -459,10 +467,12 @@
         </div>
       </div>
       <div class="mt-4 flex justify-end">
-        <button (click)="saveDevis()" [disabled]="!devisMontant || creatingDevis"
+        @if (canUse(':ESTIMATE_CREATE')) {
+          <button (click)="saveDevis()" [disabled]="!devisMontant || creatingDevis"
           class="px-5 h-10 bg-oas-ink text-white font-bold rounded-xl hover:bg-gray-800 disabled:opacity-50 transition cursor-pointer w-full sm:w-auto">
           {{ creatingDevis ? 'Sauvegarde...' : 'Créer le Devis' }}
         </button>
+        }
       </div>
       }
     </div>

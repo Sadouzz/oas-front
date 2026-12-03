@@ -1,3 +1,4 @@
+import { AuthService } from '../../../core/services/auth.service';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, NgClass } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet, NavigationEnd } from '@angular/router';
@@ -30,6 +31,7 @@ export const STEP_ROUTES: { step: number; path: string; statut: StatutOrdre; lab
   templateUrl: './ordre-reparation-detail.component.html'
 })
 export class OrdreReparationDetailComponent implements OnInit, OnDestroy {
+  readonly permissionAuth = inject(AuthService);
   private cdr = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
   private router = inject(Router);

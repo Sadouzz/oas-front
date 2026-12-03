@@ -1,3 +1,4 @@
+import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef, HostListener } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -37,6 +38,7 @@ export const SPECIALITES_TECHNICIEN: { value: Specialite; label: string }[] = [
   templateUrl: './step-diagnostic.component.html'
 })
 export class StepDiagnosticComponent implements OnInit {
+  readonly permissionAuth = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private diagnosticService = inject(DiagnosticService);

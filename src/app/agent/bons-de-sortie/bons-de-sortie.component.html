@@ -5,11 +5,13 @@
       <p class="text-sm text-oas-muted mt-1">{{ paged.length }} bon(s) affiché(s) sur {{ totalElements }}</p>
     </div>
     @if (canCreate) {
-    <button (click)="openCreate()"
+    @if (canUse('CREATE')) {
+      <button (click)="openCreate()"
       class="bg-oas-accent hover:bg-oas-accent-dark text-white font-bold px-4 h-11 rounded-lg flex items-center gap-2 transition cursor-pointer">
       <svg lucidePlus class="w-4 h-4"></svg>
       Nouveau bon
     </button>
+    }
     }
   </div>
 
@@ -1169,11 +1171,13 @@
                 </td>
                 @if (selectedBon.statut === 'EN_ATTENTE' && l.piece) {
                 <td class="px-3 py-3 text-center">
-                  <button (click)="retournerPiece(l.piece.id)" [disabled]="saving"
+                  @if (canUse('RETURN')) {
+                    <button (click)="retournerPiece(l.piece.id)" [disabled]="saving"
                     title="Retourner cette pièce au stock magasin"
                     class="p-1.5 rounded-lg text-red-500 hover:bg-red-50 hover:text-red-700 transition cursor-pointer disabled:opacity-50">
                     <svg lucideTrash2 class="w-4 h-4"></svg>
                   </button>
+                  }
                 </td>
                 } @else if (selectedBon.statut === 'EN_ATTENTE') {
                 <td></td>
@@ -1490,7 +1494,8 @@
         class="px-4 py-2.5 rounded-xl border border-oas-line text-oas-ink font-semibold text-xs hover:bg-white transition cursor-pointer disabled:opacity-50">
         Annuler
       </button>
-      <button type="button" (click)="confirmRetourPiece()" [disabled]="returningPiece"
+      @if (canUse('RETURN')) {
+        <button type="button" (click)="confirmRetourPiece()" [disabled]="returningPiece"
         class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center gap-2 shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
         @if (returningPiece) {
           <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
@@ -1505,6 +1510,7 @@
           <span>Confirmer le retour</span>
         }
       </button>
+      }
     </div>
   </div>
 </div>

@@ -50,7 +50,8 @@
           La proforma chiffrée a été validée. Vous pouvez maintenant initialiser l'Ordre de Travail pour démarrer la sortie des pièces et l'affectation des mécaniciens.
         </p>
       </div>
-      <button (click)="creerOrdreTravail()" [disabled]="creatingOT"
+      @if (permissionAuth.hasPermission('WORK_ORDER_CREATE')) {
+        <button (click)="creerOrdreTravail()" [disabled]="creatingOT"
         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-oas-accent hover:bg-oas-accent/90 text-white font-bold text-sm shadow-sm transition disabled:opacity-50 cursor-pointer">
         @if (creatingOT) {
           <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -62,6 +63,7 @@
           <span>Créer l'Ordre de Travail</span>
         }
       </button>
+      }
     </div>
   } @else {
 

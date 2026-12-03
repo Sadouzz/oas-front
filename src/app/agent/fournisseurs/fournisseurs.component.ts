@@ -1,3 +1,4 @@
+import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -15,6 +16,11 @@ import { LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideX, LucideBu
   templateUrl: './fournisseurs.component.html',
 })
 export class FournisseursComponent extends BasePaginatedComponent implements OnInit {
+  canUse(action: string): boolean {
+    return this.permissionAuth.hasPermission(action.includes(':') ? action.slice(1) : 'SUPPLIER_' + action);
+  }
+
+  private readonly permissionAuth = inject(AuthService);
   private confirmation = inject(ConfirmationService);
 
   private cdr = inject(ChangeDetectorRef);

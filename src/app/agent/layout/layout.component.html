@@ -56,7 +56,7 @@
         </a>
 
         <!-- Atelier / Processus de réparation -->
-        @if (isAgent() || isChefAtelier() || isSuperAgent() || isMaster()) {
+        @if (hasPermission('WORKSHOP_SHEET_READ') || hasPermission('REPAIR_ORDER_READ') || hasPermission('WORK_ORDER_READ') || hasPermission('TECHNICIAN_READ')) {
           <button type="button" (click)="toggleSection('atelier')"
             class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm font-medium">
             <div class="flex items-center gap-3 min-w-0">
@@ -73,43 +73,56 @@
           </button>
           @if (openSection === 'atelier') {
             <div class="ml-3 pl-3 border-l border-white/10 space-y-0.5 mt-1">
-              <a routerLink="/app/fiches-atelier" routerLinkActive="oas-sub-active"
+              @if (hasPermission('WORKSHOP_SHEET_READ')) {
+                <a routerLink="/app/fiches-atelier" routerLinkActive="oas-sub-active"
                 class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
                 Fiches atelier
               </a>
-              @if (isChefAtelier() || isSuperAgent() || isMaster()) {
-                <a routerLink="/app/ordres-reparation" routerLinkActive="oas-sub-active"
+              }
+              @if (hasPermission('REPAIR_ORDER_READ') || hasPermission('WORK_ORDER_READ') || hasPermission('TECHNICIAN_READ')) {
+                @if (hasPermission('REPAIR_ORDER_READ')) {
+                  <a routerLink="/app/ordres-reparation" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
                   Ordres de réparation
                 </a>
-                <a routerLink="/app/ordres-travail" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('WORK_ORDER_READ')) {
+                  <a routerLink="/app/ordres-travail" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
                   Ordres de travail
                 </a>
-                <!-- <a routerLink="/app/diagnostics" routerLinkActive="oas-sub-active"
+                }
+                <!-- @if (hasPermission('DIAGNOSIS_READ')) {
+<a routerLink="/app/diagnostics" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
                   Diagnostics
-                </a> -->
-                <a routerLink="/app/techniciens" routerLinkActive="oas-sub-active"
+                </a>
+} -->
+                @if (hasPermission('TECHNICIAN_READ')) {
+                  <a routerLink="/app/techniciens" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
                   Techniciens
                 </a>
+                }
               }
             </div>
           }
         }
 
         <!-- Rendez-vous -->
-        <a routerLink="/app/rendezvous" routerLinkActive="oas-nav-active"
+        @if (hasPermission('APPOINTMENT_READ')) {
+          <a routerLink="/app/rendezvous" routerLinkActive="oas-nav-active"
           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm font-medium">
           <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
           <span class="truncate">Rendez-vous</span>
         </a>
+        }
 
         <!-- Clients -->
-        <a routerLink="/app/clients" routerLinkActive="oas-nav-active"
+        @if (hasPermission('CUSTOMER_READ')) {
+          <a routerLink="/app/clients" routerLinkActive="oas-nav-active"
           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm font-medium">
           <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -117,6 +130,7 @@
           </svg>
           <span class="truncate">Clients</span>
         </a>
+        }
 
         <!-- Véhicules -->
         <button type="button" (click)="toggleSection('vehicules')"
@@ -134,14 +148,18 @@
         </button>
         @if (openSection === 'vehicules') {
           <div class="ml-3 pl-3 border-l border-white/10 space-y-0.5 mt-1">
-            <a routerLink="/app/vehicules" routerLinkActive="oas-sub-active"
+            @if (hasPermission('VEHICLE_READ')) {
+              <a routerLink="/app/vehicules" routerLinkActive="oas-sub-active"
               class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
               Liste des véhicules
             </a>
-            <a routerLink="/app/historique-vehicules" routerLinkActive="oas-sub-active"
+            }
+            @if (hasPermission('VEHICLE_READ')) {
+              <a routerLink="/app/historique-vehicules" routerLinkActive="oas-sub-active"
               class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
               Historique des véhicules
             </a>
+            }
           </div>
         }
 
@@ -171,22 +189,30 @@
               </button>
               @if (openSubSection === 'pdp') {
                 <div class="ml-3 pl-2.5 border-l border-white/10 space-y-0.5 mt-0.5">
-                  <a routerLink="/app/pdp" routerLinkActive="oas-sub-active"
+                  @if (hasPermission('PART_READ')) {
+                    <a routerLink="/app/pdp" routerLinkActive="oas-sub-active"
                     class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                     Catalogue PDP
                   </a>
-                  <a routerLink="/app/historique-pieces" routerLinkActive="oas-sub-active"
+                  }
+                  @if (hasPermission('PART_HISTORY')) {
+                    <a routerLink="/app/historique-pieces" routerLinkActive="oas-sub-active"
                     class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                     Historique des mouvements
                   </a>
-                  <a routerLink="/app/seuil-alertes" routerLinkActive="oas-sub-active"
+                  }
+                  @if (hasPermission('STOCK_ALERT_READ')) {
+                    <a routerLink="/app/seuil-alertes" routerLinkActive="oas-sub-active"
                     class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                     Seuil d'alertes
                   </a>
+                  }
+                  @if (hasPermission('INVENTORY_READ')) {
                   <a routerLink="/app/inventaire" routerLinkActive="oas-sub-active"
                     class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                     Inventaire
                   </a>
+                  }
                 </div>
               }
             </div>
@@ -200,10 +226,12 @@
               </button>
               @if (openSubSection === 'pdg') {
                 <div class="ml-3 pl-2.5 border-l border-white/10 space-y-0.5 mt-0.5">
-                  <a routerLink="/app/pdg" routerLinkActive="oas-sub-active"
+                  @if (hasPermission('PART_READ')) {
+                    <a routerLink="/app/pdg" routerLinkActive="oas-sub-active"
                     class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                     Catalogue PDG
                   </a>
+                  }
                 </div>
               }
             </div>
@@ -211,7 +239,7 @@
         }
 
         <!-- Facture HT -->
-        @if (isAgent() || isSuperAgent() || isMaster()) {
+        @if (hasPermission('PRICE_NOTE_READ') || hasPermission('ESTIMATE_READ') || hasPermission('CREDIT_HT_READ')) {
           <button type="button" (click)="toggleSection('facture-ht')"
             class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm font-medium">
             <div class="flex items-center gap-3 min-w-0">
@@ -237,22 +265,30 @@
                 </button>
                 @if (openSubSection === 'note-prix') {
                   <div class="ml-3 pl-2.5 border-l border-white/10 space-y-0.5 mt-0.5">
-                    <a routerLink="/app/notes-prix" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active"
+                    @if (hasPermission('PRICE_NOTE_READ') && hasPermission('PRICE_NOTE_CREATE')) {
+                      <a routerLink="/app/notes-prix" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Nouvelle note de prix
                     </a>
-                    <a routerLink="/app/notes-prix" [queryParams]="{ statut: 'EN_COURS' }" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('PRICE_NOTE_READ')) {
+                      <a routerLink="/app/notes-prix" [queryParams]="{ statut: 'EN_COURS' }" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Liste des notes de prix en cours
                     </a>
-                    <a routerLink="/app/notes-prix" [queryParams]="{ statut: 'PAYE' }" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('PRICE_NOTE_READ')) {
+                      <a routerLink="/app/notes-prix" [queryParams]="{ statut: 'PAYE' }" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Liste des notes de prix payées
                     </a>
-                    <a routerLink="/app/notes-prix" [queryParams]="{ search: 'filtre' }" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('PRICE_NOTE_READ')) {
+                      <a routerLink="/app/notes-prix" [queryParams]="{ search: 'filtre' }" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Recherche note de prix
                     </a>
+                    }
                   </div>
                 }
               </div>
@@ -266,18 +302,24 @@
                 </button>
                 @if (openSubSection === 'devis-prev') {
                   <div class="ml-3 pl-2.5 border-l border-white/10 space-y-0.5 mt-0.5">
-                    <a routerLink="/app/devis" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active"
+                    @if (hasPermission('ESTIMATE_READ') && hasPermission('ESTIMATE_CREATE')) {
+                      <a routerLink="/app/devis" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Nouveau devis
                     </a>
-                    <a routerLink="/app/devis" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('ESTIMATE_READ')) {
+                      <a routerLink="/app/devis" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Liste des devis
                     </a>
-                    <a routerLink="/app/devis" [queryParams]="{ search: 'filtre' }" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('ESTIMATE_READ')) {
+                      <a routerLink="/app/devis" [queryParams]="{ search: 'filtre' }" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Recherche devis
                     </a>
+                    }
                   </div>
                 }
               </div>
@@ -291,14 +333,18 @@
                 </button>
                 @if (openSubSection === 'avoir-ht') {
                   <div class="ml-3 pl-2.5 border-l border-white/10 space-y-0.5 mt-0.5">
-                    <a routerLink="/app/avoirs-ht" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active"
+                    @if (hasPermission('CREDIT_HT_READ') && hasPermission('CREDIT_HT_CREATE')) {
+                      <a routerLink="/app/avoirs-ht" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Nouvel avoir note de prix
                     </a>
-                    <a routerLink="/app/avoirs-ht" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('CREDIT_HT_READ')) {
+                      <a routerLink="/app/avoirs-ht" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Liste des avoirs note de prix
                     </a>
+                    }
                   </div>
                 }
               </div>
@@ -307,7 +353,7 @@
         }
 
         <!-- Facture TTC (Exactement comme dans l'image !) -->
-        @if (isAgent() || isSuperAgent() || isMaster()) {
+        @if (hasPermission('INVOICE_READ') || hasPermission('DELIVERY_NOTE_READ') || hasPermission('PROFORMA_READ') || hasPermission('CREDIT_TTC_READ') || hasPermission('PURCHASE_ORDER_READ')) {
           <button type="button" (click)="toggleSection('facture-ttc')"
             class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm font-medium">
             <div class="flex items-center gap-3 min-w-0">
@@ -333,22 +379,30 @@
                 </button>
                 @if (openSubSection === 'facture') {
                   <div class="ml-3 pl-2.5 border-l border-white/10 space-y-0.5 mt-0.5">
-                    <a routerLink="/app/factures" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active"
+                    @if (hasPermission('INVOICE_READ') && hasPermission('INVOICE_CREATE')) {
+                      <a routerLink="/app/factures" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Nouvelle facture
                     </a>
-                    <a routerLink="/app/factures" [queryParams]="{ statut: 'EN_COURS' }" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('INVOICE_READ')) {
+                      <a routerLink="/app/factures" [queryParams]="{ statut: 'EN_COURS' }" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Lister les factures en cours
                     </a>
-                    <a routerLink="/app/factures" [queryParams]="{ statut: 'PAYE' }" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('INVOICE_READ')) {
+                      <a routerLink="/app/factures" [queryParams]="{ statut: 'PAYE' }" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Lister les factures payées
                     </a>
-                    <a routerLink="/app/factures" [queryParams]="{ search: 'client-date' }" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('INVOICE_READ')) {
+                      <a routerLink="/app/factures" [queryParams]="{ search: 'client-date' }" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Recherche de facture
                     </a>
+                    }
                   </div>
                 }
               </div>
@@ -362,14 +416,18 @@
                 </button>
                 @if (openSubSection === 'bl') {
                   <div class="ml-3 pl-2.5 border-l border-white/10 space-y-0.5 mt-0.5">
-                    <a routerLink="/app/bons-livraison" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active"
+                    @if (hasPermission('DELIVERY_NOTE_READ') && hasPermission('DELIVERY_NOTE_CREATE')) {
+                      <a routerLink="/app/bons-livraison" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Nouveau BL
                     </a>
-                    <a routerLink="/app/bons-livraison" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('DELIVERY_NOTE_READ')) {
+                      <a routerLink="/app/bons-livraison" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Liste des BL
                     </a>
+                    }
                   </div>
                 }
               </div>
@@ -383,18 +441,24 @@
                 </button>
                 @if (openSubSection === 'bc') {
                   <div class="ml-3 pl-2.5 border-l border-white/10 space-y-0.5 mt-0.5">
-                    <a routerLink="/app/bons-commande" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active"
+                    @if (hasPermission('PURCHASE_ORDER_READ') && hasPermission('PURCHASE_ORDER_CREATE')) {
+                      <a routerLink="/app/bons-commande" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Nouveau bon de commande
                     </a>
-                    <a routerLink="/app/bons-commande" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('PURCHASE_ORDER_READ')) {
+                      <a routerLink="/app/bons-commande" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Liste des bons de commande
                     </a>
-                    <a routerLink="/app/bons-commande" [queryParams]="{ search: 'filtre' }" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('PURCHASE_ORDER_READ')) {
+                      <a routerLink="/app/bons-commande" [queryParams]="{ search: 'filtre' }" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Recherche BC
                     </a>
+                    }
                   </div>
                 }
               </div>
@@ -408,18 +472,24 @@
                 </button>
                 @if (openSubSection === 'proforma.component') {
                   <div class="ml-3 pl-2.5 border-l border-white/10 space-y-0.5 mt-0.5">
-                    <a routerLink="/app/proformas" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active"
+                    @if (hasPermission('PROFORMA_READ') && hasPermission('PROFORMA_CREATE')) {
+                      <a routerLink="/app/proformas" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Nouveau proforma
                     </a>
-                    <a routerLink="/app/proformas" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('PROFORMA_READ')) {
+                      <a routerLink="/app/proformas" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Liste des factures proforma
                     </a>
-                    <a routerLink="/app/proformas" [queryParams]="{ search: 'filtre' }" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('PROFORMA_READ')) {
+                      <a routerLink="/app/proformas" [queryParams]="{ search: 'filtre' }" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Recherche proforma
                     </a>
+                    }
                   </div>
                 }
               </div>
@@ -433,14 +503,18 @@
                 </button>
                 @if (openSubSection === 'avoir-ttc') {
                   <div class="ml-3 pl-2.5 border-l border-white/10 space-y-0.5 mt-0.5">
-                    <a routerLink="/app/avoirs-ttc" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active"
+                    @if (hasPermission('CREDIT_TTC_READ') && hasPermission('CREDIT_TTC_CREATE')) {
+                      <a routerLink="/app/avoirs-ttc" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Nouvel avoir TTC
                     </a>
-                    <a routerLink="/app/avoirs-ttc" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('CREDIT_TTC_READ')) {
+                      <a routerLink="/app/avoirs-ttc" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Liste des avoirs TTC
                     </a>
+                    }
                   </div>
                 }
               </div>
@@ -450,7 +524,8 @@
 
         <!-- Historique facture HT et TTC -->
         @if (isAgent() || isSuperAgent() || isMaster() || isChefAtelier() || isMagasinier()) {
-          <a routerLink="/app/historique-facturation" routerLinkActive="oas-nav-active"
+          @if (hasPermission('BILLING_HISTORY_READ')) {
+            <a routerLink="/app/historique-facturation" routerLinkActive="oas-nav-active"
             class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm font-medium">
             <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round"
@@ -458,11 +533,13 @@
             </svg>
             <span class="leading-tight">Historique facture HT et TTC</span>
           </a>
+          }
         }
 
         <!-- Gestion TVA -->
         @if (isAgent() || isSuperAgent() || isMaster()) {
-          <a routerLink="/app/tva" routerLinkActive="oas-nav-active"
+          @if (hasPermission('VAT_READ')) {
+            <a routerLink="/app/tva" routerLinkActive="oas-nav-active"
             class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm font-medium">
             <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round"
@@ -470,10 +547,11 @@
             </svg>
             <span class="truncate">Gestion TVA</span>
           </a>
+          }
         }
 
         <!-- Gestion Stock -->
-        @if (isAgent() || isSuperAgent() || isMaster() || isMagasinier()) {
+        @if (hasPermission('STOCK_ISSUE_READ')) {
           <button type="button" (click)="toggleSection('stock')"
             class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm font-medium">
             <div class="flex items-center gap-3 min-w-0">
@@ -499,18 +577,24 @@
                 </button>
                 @if (openSubSection === 'bs') {
                   <div class="ml-3 pl-2.5 border-l border-white/10 space-y-0.5 mt-0.5">
-                    <a routerLink="/app/bons-de-sortie" routerLinkActive="oas-sub-active" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'exact', matrixParams: 'ignored', fragment: 'ignored' }"
+                    @if (hasPermission('STOCK_ISSUE_READ')) {
+                      <a routerLink="/app/bons-de-sortie" routerLinkActive="oas-sub-active" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'exact', matrixParams: 'ignored', fragment: 'ignored' }"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Liste des BS
                     </a>
-                    <a routerLink="/app/bons-de-sortie" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'exact', matrixParams: 'ignored', fragment: 'ignored' }"
+                    }
+                    @if (hasPermission('STOCK_ISSUE_READ') && hasPermission('STOCK_ISSUE_CREATE')) {
+                      <a routerLink="/app/bons-de-sortie" [queryParams]="{ action: 'new' }" routerLinkActive="oas-sub-active" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'exact', matrixParams: 'ignored', fragment: 'ignored' }"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Nouveau BS
                     </a>
-                    <a routerLink="/app/historique-bs" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('STOCK_ISSUE_READ')) {
+                      <a routerLink="/app/historique-bs" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Historique BS
                     </a>
+                    }
                   </div>
                 }
               </div>
@@ -519,7 +603,7 @@
         }
 
         <!-- Réapprovisionnement -->
-        @if (isAgent() || isSuperAgent() || isMaster() || isMagasinier()) {
+        @if (hasPermission('GOODS_RECEIPT_READ') || hasPermission('PURCHASE_ORDER_READ')) {
           <button type="button" (click)="toggleSection('reappro')"
             class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm font-medium">
             <div class="flex items-center gap-3 min-w-0">
@@ -535,20 +619,30 @@
           </button>
           @if (openSection === 'reappro') {
             <div class="ml-3 pl-3 border-l border-white/10 space-y-0.5 mt-1">
-              <a routerLink="/app/bons-reception" routerLinkActive="oas-sub-active"
+              @if (isMagasinier()) {
+                @if (hasPermission('PURCHASE_ORDER_READ')) {
+                  <a routerLink="/app/bons-commande" routerLinkActive="oas-sub-active"
+                  class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">Bons de commande</a>
+                }
+              }
+              @if (hasPermission('GOODS_RECEIPT_READ')) {
+                <a routerLink="/app/bons-reception" routerLinkActive="oas-sub-active"
                 class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
                 Bons de réception
               </a>
-              <a routerLink="/app/fournisseurs" routerLinkActive="oas-sub-active"
+              }
+              @if (hasPermission('SUPPLIER_READ')) {
+                <a routerLink="/app/fournisseurs" routerLinkActive="oas-sub-active"
                 class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
                 Fournisseurs
               </a>
+              }
             </div>
           }
         }
 
         <!-- Gestion reçu -->
-        @if (isAgent() || isSuperAgent() || isMaster()) {
+        @if (hasPermission('PAYMENT_RECEIPT_READ')) {
           <button type="button" (click)="toggleSection('recu')"
             class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm font-medium">
             <div class="flex items-center gap-3 min-w-0">
@@ -564,25 +658,31 @@
           </button>
           @if (openSection === 'recu') {
             <div class="ml-3 pl-3 border-l border-white/10 space-y-0.5 mt-1">
-              <a routerLink="/app/gestion-recu" [queryParams]="{ nouveau: 1 }" routerLinkActive="oas-sub-active" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'exact', matrixParams: 'ignored', fragment: 'ignored' }"
+              @if (hasPermission('PAYMENT_RECEIPT_READ') && hasPermission('PAYMENT_RECEIPT_CREATE')) {
+                <a routerLink="/app/gestion-recu" [queryParams]="{ nouveau: 1 }" routerLinkActive="oas-sub-active" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'exact', matrixParams: 'ignored', fragment: 'ignored' }"
                 class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
                 Nouveau reçu
               </a>
-              <a routerLink="/app/gestion-recu" [queryParams]="{ onglet: 'en-cours' }" routerLinkActive="oas-sub-active" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'exact', matrixParams: 'ignored', fragment: 'ignored' }"
+              }
+              @if (hasPermission('PAYMENT_RECEIPT_READ')) {
+                <a routerLink="/app/gestion-recu" [queryParams]="{ onglet: 'en-cours' }" routerLinkActive="oas-sub-active" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'exact', matrixParams: 'ignored', fragment: 'ignored' }"
                 class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
                 Liste des reçus en cours
               </a>
-              <a routerLink="/app/gestion-recu" [queryParams]="{ onglet: 'payes' }" routerLinkActive="oas-sub-active" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'exact', matrixParams: 'ignored', fragment: 'ignored' }"
+              }
+              @if (hasPermission('PAYMENT_RECEIPT_READ')) {
+                <a routerLink="/app/gestion-recu" [queryParams]="{ onglet: 'payes' }" routerLinkActive="oas-sub-active" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'exact', matrixParams: 'ignored', fragment: 'ignored' }"
                 class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
                 Liste des reçus payés
               </a>
+              }
             </div>
           }
         }
 
         <!-- Main d'œuvre -->
-        @if (isAgent() || isSuperAgent() || isMaster()) {
-          <a routerLink="/app/admin/main-doeuvre" routerLinkActive="oas-nav-active"
+        @if (hasPermission('LABOR_READ')) {
+          <a routerLink="/app/main-doeuvre" routerLinkActive="oas-nav-active"
             class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm font-medium">
             <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round"
@@ -594,7 +694,7 @@
         }
 
         <!-- Administration -->
-        @if (isSuperAgent() || isMaster()) {
+        @if (isSuperAgent() || isMaster() || hasPermission('WAREHOUSE_READ') || hasPermission('PART_CATEGORY_READ') || hasPermission('WORKSHOP_CONFIG_READ')) {
           <button type="button" (click)="toggleSection('admin')"
             class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm font-medium">
             <div class="flex items-center gap-3 min-w-0">
@@ -621,41 +721,59 @@
                 </button>
                 @if (openSubSection === 'parametres') {
                   <div class="ml-3 pl-2.5 border-l border-white/10 space-y-0.5 mt-0.5">
-                    <a routerLink="/app/admin/parametres/depots" routerLinkActive="oas-sub-active"
+                    @if (hasPermission('WAREHOUSE_READ')) {
+                      <a routerLink="/app/admin/parametres/depots" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Dépôts
                     </a>
-                    <a routerLink="/app/admin/parametres/categories" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('PART_CATEGORY_READ')) {
+                      <a routerLink="/app/admin/parametres/categories" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Catégories de Pièces
                     </a>
+                    }
+                    @if (hasPermission('LABOR_CATEGORIES')) {
                     <a routerLink="/app/admin/parametres/categories-main-doeuvre" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Catégories Main d'Œuvre
                     </a>
-                    <a routerLink="/app/admin/parametres/fiche-atelier" routerLinkActive="oas-sub-active"
+                    }
+                    @if (hasPermission('WORKSHOP_CONFIG_READ')) {
+                      <a routerLink="/app/admin/parametres/fiche-atelier" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Fiche Atelier
                     </a>
-                    <a routerLink="/app/gestion-tva" routerLinkActive="oas-sub-active"
+                    }
+                    @if (isSuperAgent()) {
+                    @if (hasPermission('FISCAL_CONFIGURATION_UPDATE')) {
+                      <a routerLink="/app/gestion-tva" routerLinkActive="oas-sub-active"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-xs">
                       Configuration TVA
                     </a>
+                    }
+                    }
                   </div>
                 }
               </div>
-              <a routerLink="/app/admin/users" routerLinkActive="oas-sub-active"
+              @if (isSuperAgent() || isMaster()) {
+                <a routerLink="/app/admin/users" routerLinkActive="oas-sub-active"
                 class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
                 Utilisateurs
               </a>
-              <a routerLink="/app/admin/pdf-templates" routerLinkActive="oas-sub-active"
+              }
+              @if (hasPermission('PDF_TEMPLATE_READ')) {
+                <a routerLink="/app/admin/pdf-templates" routerLinkActive="oas-sub-active"
                 class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
                 Modèles PDF
               </a>
-              <a routerLink="/app/admin/history" routerLinkActive="oas-sub-active"
+              }
+              @if (hasPermission('LOGIN_HISTORY_READ')) {
+                <a routerLink="/app/admin/history" routerLinkActive="oas-sub-active"
                 class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
                 Historique connexions
               </a>
+              }
             </div>
           }
         }
@@ -730,7 +848,7 @@
             </a>
 
           <!-- 2. Processus de réparation (Atelier) -->
-          @if (isAgent() || isChefAtelier() || isSuperAgent() || isMaster()) {
+          @if (hasPermission('WORKSHOP_SHEET_READ') || hasPermission('REPAIR_ORDER_READ') || hasPermission('WORK_ORDER_READ') || hasPermission('TECHNICIAN_READ')) {
             <button type="button" data-nav-section="atelier" aria-label="Processus de réparation" title="Processus de réparation" [attr.aria-expanded]="showFlyout && activeSection === 'atelier'" (mouseenter)="onMenuHover('atelier')" (click)="handleSectionClick('atelier')"
               [class.bg-white/15]="isSectionCurrent('atelier') || activeSection === 'atelier'" [class.text-white]="isSectionCurrent('atelier') || activeSection === 'atelier'"
               class="flex items-center rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition relative group cursor-pointer w-11 h-11 mx-auto justify-center">
@@ -743,21 +861,25 @@
           }
 
           <!-- 3. Rendez-vous -->
-            <a routerLink="/app/rendezvous" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20" aria-label="Rendez-vous" title="Rendez-vous"
+            @if (hasPermission('APPOINTMENT_READ')) {
+              <a routerLink="/app/rendezvous" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20" aria-label="Rendez-vous" title="Rendez-vous"
             class="flex items-center rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition relative group cursor-pointer w-11 h-11 mx-auto justify-center">
             <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
             </a>
+            }
 
           <!-- 4. Clients -->
-          <a routerLink="/app/clients" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20" aria-label="Clients" title="Clients"
+          @if (hasPermission('CUSTOMER_READ')) {
+            <a routerLink="/app/clients" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20" aria-label="Clients" title="Clients"
             class="flex items-center rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition relative group cursor-pointer w-11 h-11 mx-auto justify-center">
             <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
             </svg>
             </a>
+          }
 
           <!-- 5. Véhicules -->
           <button type="button" data-nav-section="vehicules" aria-label="Véhicules" title="Véhicules" [attr.aria-expanded]="showFlyout && activeSection === 'vehicules'" (mouseenter)="onMenuHover('vehicules')" (click)="handleSectionClick('vehicules')"
@@ -782,7 +904,7 @@
             </button>
 
           <!-- 7. Facture HT -->
-          @if (isAgent() || isSuperAgent() || isMaster()) {
+          @if (hasPermission('PRICE_NOTE_READ') || hasPermission('ESTIMATE_READ') || hasPermission('CREDIT_HT_READ')) {
             <button type="button" data-nav-section="facture-ht" aria-label="Facture HT" title="Facture HT" [attr.aria-expanded]="showFlyout && activeSection === 'facture-ht'" (mouseenter)="onMenuHover('facture-ht')" (click)="handleSectionClick('facture-ht')"
               [class.bg-white/15]="isSectionCurrent('facture-ht') || activeSection === 'facture-ht'" [class.text-white]="isSectionCurrent('facture-ht') || activeSection === 'facture-ht'"
               class="flex items-center rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition relative group cursor-pointer w-11 h-11 mx-auto justify-center">
@@ -794,7 +916,7 @@
           }
 
           <!-- 8. Facture TTC -->
-          @if (isAgent() || isSuperAgent() || isMaster()) {
+          @if (hasPermission('INVOICE_READ') || hasPermission('DELIVERY_NOTE_READ') || hasPermission('PROFORMA_READ') || hasPermission('CREDIT_TTC_READ') || hasPermission('PURCHASE_ORDER_READ')) {
             <button type="button" data-nav-section="facture-ttc" aria-label="Facture TTC" title="Facture TTC" [attr.aria-expanded]="showFlyout && activeSection === 'facture-ttc'" (mouseenter)="onMenuHover('facture-ttc')" (click)="handleSectionClick('facture-ttc')"
               [class.bg-white/15]="isSectionCurrent('facture-ttc') || activeSection === 'facture-ttc'" [class.text-white]="isSectionCurrent('facture-ttc') || activeSection === 'facture-ttc'"
               class="flex items-center rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition relative group cursor-pointer w-11 h-11 mx-auto justify-center">
@@ -807,7 +929,8 @@
 
           <!-- 11b. Historique facture HT et TTC -->
           @if (isAgent() || isSuperAgent() || isMaster() || isChefAtelier() || isMagasinier()) {
-          <a routerLink="/app/historique-facturation" (click)="onSelectLink()"
+          @if (hasPermission('BILLING_HISTORY_READ')) {
+            <a routerLink="/app/historique-facturation" (click)="onSelectLink()"
             routerLinkActive="bg-white/15 text-white ring-1 ring-white/20" aria-label="Historique facture HT et TTC"
             title="Historique facture HT et TTC"
             class="flex items-center rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition relative group cursor-pointer w-11 h-11 mx-auto justify-center">
@@ -816,10 +939,12 @@
             </svg>
           </a>
           }
+          }
 
           <!-- 11c. Gestion TVA -->
           @if (isAgent() || isSuperAgent() || isMaster()) {
-          <a routerLink="/app/tva" (click)="onSelectLink()"
+          @if (hasPermission('VAT_READ')) {
+            <a routerLink="/app/tva" (click)="onSelectLink()"
             routerLinkActive="bg-white/15 text-white ring-1 ring-white/20" aria-label="Gestion TVA"
             title="Gestion TVA"
             class="flex items-center rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition relative group cursor-pointer w-11 h-11 mx-auto justify-center">
@@ -829,9 +954,10 @@
             </svg>
           </a>
           }
+          }
 
           <!-- 9. Gestion Stock -->
-          @if (isAgent() || isSuperAgent() || isMaster() || isMagasinier()) {
+          @if (hasPermission('STOCK_ISSUE_READ')) {
           <button type="button" data-nav-section="stock" aria-label="Gestion du stock" title="Gestion du stock" [attr.aria-expanded]="showFlyout && activeSection === 'stock'" (mouseenter)="onMenuHover('stock')" (click)="handleSectionClick('stock')"
             [class.bg-white/15]="isSectionCurrent('stock') || activeSection === 'stock'" [class.text-white]="isSectionCurrent('stock') || activeSection === 'stock'"
               class="flex items-center rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition relative group cursor-pointer w-11 h-11 mx-auto justify-center">
@@ -843,7 +969,7 @@
           }
 
           <!-- 10. Réapprovisionnement -->
-          @if (isAgent() || isSuperAgent() || isMaster() || isMagasinier()) {
+          @if (hasPermission('GOODS_RECEIPT_READ') || hasPermission('PURCHASE_ORDER_READ')) {
           <button type="button" data-nav-section="reappro" aria-label="Réapprovisionnement" title="Réapprovisionnement" [attr.aria-expanded]="showFlyout && activeSection === 'reappro'" (mouseenter)="onMenuHover('reappro')" (click)="handleSectionClick('reappro')"
             [class.bg-white/15]="isSectionCurrent('reappro') || activeSection === 'reappro'" [class.text-white]="isSectionCurrent('reappro') || activeSection === 'reappro'"
               class="flex items-center rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition relative group cursor-pointer w-11 h-11 mx-auto justify-center">
@@ -855,21 +981,23 @@
           }
 
           <!-- 11. Gestion reçu -->
-          @if (isAgent() || isSuperAgent() || isMaster()) {
-            <a routerLink="/app/gestion-recu" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20" aria-label="Gestion reçu" title="Gestion reçu"
+          @if (hasPermission('PAYMENT_RECEIPT_READ')) {
+            @if (hasPermission('PAYMENT_RECEIPT_READ')) {
+              <a routerLink="/app/gestion-recu" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20" aria-label="Gestion reçu" title="Gestion reçu"
               class="flex items-center rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition relative group cursor-pointer w-11 h-11 mx-auto justify-center">
               <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round"
                   d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
               </a>
+            }
           }
 
           
 
           <!-- 12. Main d'œuvre -->
-          @if (isAgent() || isSuperAgent() || isMaster()) {
-            <a routerLink="/app/admin/main-doeuvre" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20" aria-label="Main d'œuvre" title="Main d'œuvre"
+          @if (hasPermission('LABOR_READ')) {
+            <a routerLink="/app/main-doeuvre" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20" aria-label="Main d'œuvre" title="Main d'œuvre"
               class="flex items-center rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition relative group cursor-pointer w-11 h-11 mx-auto justify-center">
               <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -880,7 +1008,7 @@
           }
 
           <!-- 13. Administration -->
-          @if (isSuperAgent() || isMaster()) {
+          @if (isSuperAgent() || isMaster() || hasPermission('WAREHOUSE_READ') || hasPermission('PART_CATEGORY_READ') || hasPermission('WORKSHOP_CONFIG_READ')) {
           <button type="button" data-nav-section="admin" aria-label="Administration" title="Administration" [attr.aria-expanded]="showFlyout && activeSection === 'admin'" (mouseenter)="onMenuHover('admin')" (click)="handleSectionClick('admin')"
             [class.bg-white/15]="isSectionCurrent('admin') || activeSection === 'admin'" [class.text-white]="isSectionCurrent('admin') || activeSection === 'admin'"
               class="flex items-center rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition relative group cursor-pointer w-11 h-11 mx-auto justify-center">
@@ -988,26 +1116,36 @@
               } @else {
                 <!-- Mode rétracté icônes (w-[72px]) -->
                 <div class="space-y-2">
-                  <a routerLink="/app/factures" (click)="onSelectLink()" [queryParams]="{ statut: 'EN_COURS' }" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                  @if (hasPermission('INVOICE_READ')) {
+                    <a routerLink="/app/factures" (click)="onSelectLink()" [queryParams]="{ statut: 'EN_COURS' }" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                     class="w-11 h-11 mx-auto rounded-xl flex items-center justify-center text-[#9fb2c8] hover:text-white hover:bg-white/10 transition cursor-pointer" title="Facture">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                   </a>
-                  <a routerLink="/app/bons-livraison" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                  }
+                  @if (hasPermission('DELIVERY_NOTE_READ')) {
+                    <a routerLink="/app/bons-livraison" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                     class="w-11 h-11 mx-auto rounded-xl flex items-center justify-center text-[#9fb2c8] hover:text-white hover:bg-white/10 transition cursor-pointer" title="Bon de livraison">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" /></svg>
                   </a>
-                  <a routerLink="/app/bons-commande" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                  }
+                  @if (hasPermission('PURCHASE_ORDER_READ')) {
+                    <a routerLink="/app/bons-commande" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                     class="w-11 h-11 mx-auto rounded-xl flex items-center justify-center text-[#9fb2c8] hover:text-white hover:bg-white/10 transition cursor-pointer" title="Bon de commande">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
                   </a>
-                  <a routerLink="/app/proformas" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                  }
+                  @if (hasPermission('PROFORMA_READ')) {
+                    <a routerLink="/app/proformas" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                     class="w-11 h-11 mx-auto rounded-xl flex items-center justify-center text-[#9fb2c8] hover:text-white hover:bg-white/10 transition cursor-pointer" title="Proforma">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
                   </a>
-                  <a routerLink="/app/avoirs-ttc" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                  }
+                  @if (hasPermission('CREDIT_TTC_READ')) {
+                    <a routerLink="/app/avoirs-ttc" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                     class="w-11 h-11 mx-auto rounded-xl flex items-center justify-center text-[#9fb2c8] hover:text-white hover:bg-white/10 transition cursor-pointer" title="Avoir TTC">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" /></svg>
                   </a>
+                  }
                 </div>
               }
             }
@@ -1031,22 +1169,30 @@
                 </div>
               } @else {
                 <div class="space-y-2">
-                  <a routerLink="/app/pdp" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                  @if (hasPermission('PART_READ')) {
+                    <a routerLink="/app/pdp" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                     class="w-11 h-11 mx-auto rounded-xl flex items-center justify-center text-[#9fb2c8] hover:text-white hover:bg-white/10 transition cursor-pointer" title="Catalogue PDP">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
                   </a>
-                  <a routerLink="/app/historique-pieces" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                  }
+                  @if (hasPermission('PART_HISTORY')) {
+                    <a routerLink="/app/historique-pieces" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                     class="w-11 h-11 mx-auto rounded-xl flex items-center justify-center text-[#9fb2c8] hover:text-white hover:bg-white/10 transition cursor-pointer" title="Historique des pièces">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                   </a>
+                  }
+                  @if (hasPermission('INVENTORY_READ')) {
                   <a routerLink="/app/inventaire" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                     class="w-11 h-11 mx-auto rounded-xl flex items-center justify-center text-[#9fb2c8] hover:text-white hover:bg-white/10 transition cursor-pointer" title="Inventaire">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
                   </a>
-                  <a routerLink="/app/pdg" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                  }
+                  @if (hasPermission('PART_READ')) {
+                    <a routerLink="/app/pdg" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                     class="w-11 h-11 mx-auto rounded-xl flex items-center justify-center text-[#9fb2c8] hover:text-white hover:bg-white/10 transition cursor-pointer" title="Catalogue PDG">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
                   </a>
+                  }
                 </div>
               }
             }
@@ -1076,14 +1222,18 @@
                 </div>
               } @else {
                 <div class="space-y-2">
-                  <a routerLink="/app/notes-prix" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                  @if (hasPermission('PRICE_NOTE_READ')) {
+                    <a routerLink="/app/notes-prix" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                     class="w-11 h-11 mx-auto rounded-xl flex items-center justify-center text-[#9fb2c8] hover:text-white hover:bg-white/10 transition cursor-pointer" title="Notes de prix">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                   </a>
-                  <a routerLink="/app/devis" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                  }
+                  @if (hasPermission('ESTIMATE_READ')) {
+                    <a routerLink="/app/devis" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                     class="w-11 h-11 mx-auto rounded-xl flex items-center justify-center text-[#9fb2c8] hover:text-white hover:bg-white/10 transition cursor-pointer" title="Devis">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                   </a>
+                  }
                 </div>
               }
             }
@@ -1107,14 +1257,18 @@
                 </div>
               } @else {
                 <div class="space-y-2">
-                  <a routerLink="/app/admin/parametres/depots" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                  @if (hasPermission('WAREHOUSE_READ')) {
+                    <a routerLink="/app/admin/parametres/depots" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                     class="w-11 h-11 mx-auto rounded-xl flex items-center justify-center text-[#9fb2c8] hover:text-white hover:bg-white/10 transition cursor-pointer" title="Dépôts">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" /></svg>
                   </a>
-                  <a routerLink="/app/admin/users" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                  }
+                  @if (isSuperAgent() || isMaster()) {
+                    <a routerLink="/app/admin/users" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                     class="w-11 h-11 mx-auto rounded-xl flex items-center justify-center text-[#9fb2c8] hover:text-white hover:bg-white/10 transition cursor-pointer" title="Utilisateurs">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
                   </a>
+                  }
                 </div>
               }
             }
@@ -1122,31 +1276,41 @@
             <!-- CAS SANS 3EME RANG : ATELIER (Liens directs) -->
             @if (activeSection === 'atelier') {
               <div class="space-y-1">
-                <a data-nav-first tabindex="-1" routerLink="/app/fiches-atelier" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                @if (hasPermission('WORKSHOP_SHEET_READ')) {
+                  <a data-nav-first tabindex="-1" routerLink="/app/fiches-atelier" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-sm">
                   <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                   @if (showFlyout) { <span>Fiches atelier</span> }
                 </a>
-                <a routerLink="/app/ordres-reparation" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                }
+                @if (hasPermission('REPAIR_ORDER_READ')) {
+                  <a routerLink="/app/ordres-reparation" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-sm">
                   <span class="w-2 h-2 rounded-full bg-oas-accent"></span>
                   @if (showFlyout) { <span>Ordres de réparation</span> }
                 </a>
-                <a routerLink="/app/ordres-travail" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                }
+                @if (hasPermission('WORK_ORDER_READ')) {
+                  <a routerLink="/app/ordres-travail" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-sm">
                   <span class="w-2 h-2 rounded-full bg-blue-400"></span>
                   @if (showFlyout) { <span>Ordres de travail</span> }
                 </a>
-                <!-- <a routerLink="/app/diagnostics" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                }
+                <!-- @if (hasPermission('DIAGNOSIS_READ')) {
+<a routerLink="/app/diagnostics" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-sm">
                   <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                   @if (showFlyout) { <span>Diagnostics</span> }
-                </a> -->
-                <a routerLink="/app/techniciens" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                </a>
+} -->
+                @if (hasPermission('TECHNICIAN_READ')) {
+                  <a routerLink="/app/techniciens" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-sm">
                   <span class="w-2 h-2 rounded-full bg-purple-400"></span>
                   @if (showFlyout) { <span>Techniciens</span> }
                 </a>
+                }
               </div>
             }
 
@@ -1195,48 +1359,60 @@
             <!-- CAS : VÉHICULES -->
             @if (activeSection === 'vehicules') {
               <div class="space-y-1">
-                <a data-nav-first tabindex="-1" routerLink="/app/vehicules" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                @if (hasPermission('VEHICLE_READ')) {
+                  <a data-nav-first tabindex="-1" routerLink="/app/vehicules" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-sm">
                   <span class="w-2 h-2 rounded-full bg-oas-accent"></span>
                   @if (showFlyout) { <span>Liste des véhicules</span> }
                 </a>
-                <a routerLink="/app/historique-vehicules" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                }
+                @if (hasPermission('VEHICLE_READ')) {
+                  <a routerLink="/app/historique-vehicules" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-sm">
                   <span class="w-2 h-2 rounded-full bg-blue-400"></span>
                   @if (showFlyout) { <span>Historique des véhicules</span> }
                 </a>
+                }
               </div>
             }
 
             <!-- CAS 5 : GESTION STOCK -->
             @if (activeSection === 'stock') {
               <div class="space-y-1">
-                <a data-nav-first tabindex="-1" routerLink="/app/bons-de-sortie" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                @if (hasPermission('STOCK_ISSUE_READ')) {
+                  <a data-nav-first tabindex="-1" routerLink="/app/bons-de-sortie" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-sm">
                   <span class="w-2 h-2 rounded-full bg-oas-accent"></span>
                   @if (showFlyout) { <span>Nouveau bon de sortie</span> }
                 </a>
-                <a routerLink="/app/historique-bs" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                }
+                @if (hasPermission('STOCK_ISSUE_READ')) {
+                  <a routerLink="/app/historique-bs" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-sm">
                   <span class="w-2 h-2 rounded-full bg-blue-400"></span>
                   @if (showFlyout) { <span>Historique des sorties</span> }
                 </a>
+                }
               </div>
             }
 
             <!-- CAS 6 : RÉAPPROVISIONNEMENT -->
             @if (activeSection === 'reappro') {
               <div class="space-y-1">
-                <a data-nav-first tabindex="-1" routerLink="/app/bons-reception" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                @if (hasPermission('GOODS_RECEIPT_READ')) {
+                  <a data-nav-first tabindex="-1" routerLink="/app/bons-reception" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-sm">
                   <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                   @if (showFlyout) { <span>Bons de réception</span> }
                 </a>
-                <a routerLink="/app/fournisseurs" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
+                }
+                @if (hasPermission('SUPPLIER_READ')) {
+                  <a routerLink="/app/fournisseurs" (click)="onSelectLink()" routerLinkActive="bg-white/15 text-white ring-1 ring-white/20"
                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-sm">
                   <span class="w-2 h-2 rounded-full bg-blue-400"></span>
                   @if (showFlyout) { <span>Fournisseurs</span> }
                 </a>
+                }
               </div>
             }
 
@@ -1265,202 +1441,282 @@
             <!-- SOUS FACTURE TTC -->
             @if (activeSection === 'facture-ttc') {
               @if (activeSubSection === 'facture') {
-                <a routerLink="/app/factures" [queryParams]="{ action: 'new' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                @if (hasPermission('INVOICE_READ') && hasPermission('INVOICE_CREATE')) {
+                  <a routerLink="/app/factures" [queryParams]="{ action: 'new' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-oas-accent"></span> Nouvelle facture
                 </a>
-                <a routerLink="/app/factures" [queryParams]="{ statut: 'EN_COURS' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('INVOICE_READ')) {
+                  <a routerLink="/app/factures" [queryParams]="{ statut: 'EN_COURS' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Factures en cours
                 </a>
-                <a routerLink="/app/factures" [queryParams]="{ statut: 'PAYE' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('INVOICE_READ')) {
+                  <a routerLink="/app/factures" [queryParams]="{ statut: 'PAYE' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Factures payées
                 </a>
-                <a routerLink="/app/factures" [queryParams]="{ search: 'client-date' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('INVOICE_READ')) {
+                  <a routerLink="/app/factures" [queryParams]="{ search: 'client-date' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> Recherche facture
                 </a>
+                }
               }
               @if (activeSubSection === 'bl') {
-                <a routerLink="/app/bons-livraison" [queryParams]="{ action: 'new' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                @if (hasPermission('DELIVERY_NOTE_READ') && hasPermission('DELIVERY_NOTE_CREATE')) {
+                  <a routerLink="/app/bons-livraison" [queryParams]="{ action: 'new' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-oas-accent"></span> Nouveau bon de livraison
                 </a>
-                <a routerLink="/app/bons-livraison" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('DELIVERY_NOTE_READ')) {
+                  <a routerLink="/app/bons-livraison" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> Liste des BL
                 </a>
+                }
               }
               @if (activeSubSection === 'bc') {
-                <a routerLink="/app/bons-commande" [queryParams]="{ action: 'new' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                @if (hasPermission('PURCHASE_ORDER_READ') && hasPermission('PURCHASE_ORDER_CREATE')) {
+                  <a routerLink="/app/bons-commande" [queryParams]="{ action: 'new' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-oas-accent"></span> Nouveau bon de commande
                 </a>
-                <a routerLink="/app/bons-commande" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('PURCHASE_ORDER_READ')) {
+                  <a routerLink="/app/bons-commande" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> Liste des bons de commande
                 </a>
-                <a routerLink="/app/bons-commande" [queryParams]="{ search: 'filtre' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('PURCHASE_ORDER_READ')) {
+                  <a routerLink="/app/bons-commande" [queryParams]="{ search: 'filtre' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Recherche BC
                 </a>
+                }
               }
               @if (activeSubSection === 'proforma') {
-                <a routerLink="/app/proformas" [queryParams]="{ action: 'new' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                @if (hasPermission('PROFORMA_READ') && hasPermission('PROFORMA_CREATE')) {
+                  <a routerLink="/app/proformas" [queryParams]="{ action: 'new' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-oas-accent"></span> Nouveau proforma
                 </a>
-                <a routerLink="/app/proformas" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('PROFORMA_READ')) {
+                  <a routerLink="/app/proformas" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> Liste des proformas
                 </a>
-                <a routerLink="/app/proformas" [queryParams]="{ search: 'filtre' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('PROFORMA_READ')) {
+                  <a routerLink="/app/proformas" [queryParams]="{ search: 'filtre' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Recherche proforma
                 </a>
+                }
               }
               @if (activeSubSection === 'avoir-ttc') {
-                <a routerLink="/app/avoirs-ttc" [queryParams]="{ action: 'new' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                @if (hasPermission('CREDIT_TTC_READ') && hasPermission('CREDIT_TTC_CREATE')) {
+                  <a routerLink="/app/avoirs-ttc" [queryParams]="{ action: 'new' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-oas-accent"></span> Nouvel avoir TTC
                 </a>
-                <a routerLink="/app/avoirs-ttc" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('CREDIT_TTC_READ')) {
+                  <a routerLink="/app/avoirs-ttc" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> Liste des avoirs TTC
                 </a>
+                }
               }
             }
 
             <!-- SOUS PIÈCES DÉTACHÉES -->
             @if (activeSection === 'pieces') {
               @if (activeSubSection === 'pdp') {
-                <a routerLink="/app/pdp" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                @if (hasPermission('PART_READ')) {
+                  <a routerLink="/app/pdp" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-oas-accent"></span> Catalogue PDP
                 </a>
-                <a routerLink="/app/historique-pieces" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('PART_HISTORY')) {
+                  <a routerLink="/app/historique-pieces" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> Historique mouvements
                 </a>
-                <a routerLink="/app/seuil-alertes" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('STOCK_ALERT_READ')) {
+                  <a routerLink="/app/seuil-alertes" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Seuil d'alertes
                 </a>
+                }
+                @if (hasPermission('INVENTORY_READ')) {
                 <a routerLink="/app/inventaire" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Inventaire
                 </a>
+                }
               }
               @if (activeSubSection === 'stock') {
-                <a routerLink="/app/historique-pieces" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                @if (hasPermission('PART_HISTORY')) {
+                  <a routerLink="/app/historique-pieces" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> Mouvements de stock
                 </a>
+                }
               }
               @if (activeSubSection === 'seuil') {
-                <a routerLink="/app/seuil-alertes" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                @if (hasPermission('STOCK_ALERT_READ')) {
+                  <a routerLink="/app/seuil-alertes" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Seuils d'alertes & ruptures
                 </a>
+                }
               }
               @if (activeSubSection === 'inventaire') {
+                @if (hasPermission('INVENTORY_READ')) {
                 <a routerLink="/app/inventaire" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Fiche d'inventaire
                 </a>
+                }
               }
               @if (activeSubSection === 'pdg') {
-                <a routerLink="/app/pdg" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                @if (hasPermission('PART_READ')) {
+                  <a routerLink="/app/pdg" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Catalogue PDG
                 </a>
+                }
               }
             }
 
             <!-- SOUS FACTURE HT -->
             @if (activeSection === 'facture-ht') {
               @if (activeSubSection === 'note-prix') {
-                <a routerLink="/app/notes-prix" [queryParams]="{ action: 'new' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                @if (hasPermission('PRICE_NOTE_READ') && hasPermission('PRICE_NOTE_CREATE')) {
+                  <a routerLink="/app/notes-prix" [queryParams]="{ action: 'new' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-oas-accent"></span> Nouvelle note de prix
                 </a>
-                <a routerLink="/app/notes-prix" [queryParams]="{ statut: 'EN_COURS' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('PRICE_NOTE_READ')) {
+                  <a routerLink="/app/notes-prix" [queryParams]="{ statut: 'EN_COURS' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Liste des notes de prix en cours
                 </a>
-                <a routerLink="/app/notes-prix" [queryParams]="{ statut: 'PAYE' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('PRICE_NOTE_READ')) {
+                  <a routerLink="/app/notes-prix" [queryParams]="{ statut: 'PAYE' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Liste des notes de prix payées
                 </a>
-                <a routerLink="/app/notes-prix" [queryParams]="{ search: 'filtre' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('PRICE_NOTE_READ')) {
+                  <a routerLink="/app/notes-prix" [queryParams]="{ search: 'filtre' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Recherche note de prix
                 </a>
+                }
               }
               @if (activeSubSection === 'devis') {
-                <a routerLink="/app/devis" [queryParams]="{ action: 'new' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                @if (hasPermission('ESTIMATE_READ') && hasPermission('ESTIMATE_CREATE')) {
+                  <a routerLink="/app/devis" [queryParams]="{ action: 'new' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-oas-accent"></span> Nouveau devis
                 </a>
-                <a routerLink="/app/devis" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('ESTIMATE_READ')) {
+                  <a routerLink="/app/devis" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> Liste des devis
                 </a>
-                <a routerLink="/app/devis" [queryParams]="{ search: 'filtre' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('ESTIMATE_READ')) {
+                  <a routerLink="/app/devis" [queryParams]="{ search: 'filtre' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Recherche devis
                 </a>
+                }
               }
               @if (activeSubSection === 'avoir-ht') {
-                <a routerLink="/app/avoirs-ht" [queryParams]="{ action: 'new' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                @if (hasPermission('CREDIT_HT_READ') && hasPermission('CREDIT_HT_CREATE')) {
+                  <a routerLink="/app/avoirs-ht" [queryParams]="{ action: 'new' }" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-oas-accent"></span> Nouvel avoir note de prix
                 </a>
-                <a routerLink="/app/avoirs-ht" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('CREDIT_HT_READ')) {
+                  <a routerLink="/app/avoirs-ht" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> Liste des avoirs note de prix
                 </a>
+                }
               }
             }
 
             <!-- SOUS ADMINISTRATION -->
             @if (activeSection === 'admin') {
               @if (activeSubSection === 'parametres') {
-                <a routerLink="/app/admin/parametres/depots" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                @if (hasPermission('WAREHOUSE_READ')) {
+                  <a routerLink="/app/admin/parametres/depots" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> Dépôts
                 </a>
-                <a routerLink="/app/admin/parametres/categories" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('PART_CATEGORY_READ')) {
+                  <a routerLink="/app/admin/parametres/categories" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Catégories de Pièces
                 </a>
+                }
+                @if (hasPermission('LABOR_CATEGORIES')) {
                 <a routerLink="/app/admin/parametres/categories-main-doeuvre" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span> Catégories Main d'Œuvre
                 </a>
-                <a routerLink="/app/admin/parametres/fiche-atelier" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('WORKSHOP_CONFIG_READ')) {
+                  <a routerLink="/app/admin/parametres/fiche-atelier" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Fiche Atelier
                 </a>
-                <a routerLink="/app/gestion-tva" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (isSuperAgent()) {
+                @if (hasPermission('FISCAL_CONFIGURATION_UPDATE')) {
+                  <a routerLink="/app/gestion-tva" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-red-400"></span> Configuration TVA
                 </a>
+                }
+                }
               }
               @if (activeSubSection === 'systeme') {
-                <a routerLink="/app/admin/users" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                @if (isSuperAgent() || isMaster()) {
+                  <a routerLink="/app/admin/users" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> Utilisateurs
                 </a>
-                <a routerLink="/app/admin/pdf-templates" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('PDF_TEMPLATE_READ')) {
+                  <a routerLink="/app/admin/pdf-templates" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span> Modèles PDF
                 </a>
-                <a routerLink="/app/admin/history" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                }
+                @if (hasPermission('LOGIN_HISTORY_READ')) {
+                  <a routerLink="/app/admin/history" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span> Historique connexions
                 </a>
+                }
               }
             }
 

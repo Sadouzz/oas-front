@@ -24,6 +24,10 @@ import { AuthService } from '../../../core/services/auth.service';
   templateUrl: './fiche-atelier-details.html'
 })
 export class FicheAtelierDetails implements OnInit {
+  canUse(action: string): boolean {
+    return this.authService.hasPermission(action.includes(':') ? action.slice(1) : 'WORKSHOP_SHEET_' + action);
+  }
+
   private confirmation = inject(ConfirmationService);
 
   private cdr = inject(ChangeDetectorRef);

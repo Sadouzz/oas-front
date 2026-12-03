@@ -1,3 +1,4 @@
+import { AuthService } from '../../../core/services/auth.service';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
@@ -69,6 +70,7 @@ export const DEFAULT_RECEPTION_CHECKLIST = [
   templateUrl: './ordre-reparation-form.component.html'
 })
 export class OrdreReparationFormComponent implements OnInit, OnDestroy {
+  readonly permissionAuth = inject(AuthService);
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private route = inject(ActivatedRoute);

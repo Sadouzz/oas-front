@@ -7,11 +7,13 @@
       <p class="text-sm text-oas-muted mt-1">{{ totalElements }} technicien(s)</p>
     </div>
     @if (canCreate) {
-      <button (click)="openNew()"
+      @if (canUse('CREATE')) {
+        <button (click)="openNew()"
               class="bg-oas-accent hover:bg-oas-accent-dark text-white font-bold px-4 h-11 rounded-lg flex items-center gap-2 transition cursor-pointer">
         <svg lucidePlus class="w-4 h-4"></svg>
         Nouveau technicien
       </button>
+      }
     }
   </div>
 
@@ -76,14 +78,18 @@
                 <td class="px-5 py-4 text-xs text-oas-muted">{{ t.garage?.nom ?? '—' }}</td>
                 <td class="px-5 py-4">
                   <div class="flex items-center gap-1 justify-end">
-                    <button (click)="openEdit(t)"
+                    @if (canUse('UPDATE')) {
+                      <button (click)="openEdit(t)"
                             class="p-1.5 rounded-lg hover:bg-oas-info-bg text-oas-muted hover:text-oas-info transition cursor-pointer">
                       <svg lucidePencil class="w-4 h-4"></svg>
                     </button>
-                    <button (click)="delete(t)"
+                    }
+                    @if (canUse('DELETE')) {
+                      <button (click)="delete(t)"
                             class="p-1.5 rounded-lg hover:bg-oas-bad-bg text-oas-muted hover:text-oas-bad transition cursor-pointer">
                       <svg lucideTrash2 class="w-4 h-4"></svg>
                     </button>
+                    }
                   </div>
                 </td>
               </tr>

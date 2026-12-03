@@ -424,11 +424,13 @@
 
       <div class="flex flex-wrap justify-end gap-2">
         @if (factureNecessitePaiementIntegral) {
-          <button type="button" (click)="ouvrirConfirmationPaiementIntegral()"
+          @if (permissionAuth.hasPermission('PAYMENT_RECEIPT_PAY')) {
+            <button type="button" (click)="ouvrirConfirmationPaiementIntegral()"
             [disabled]="saving || fullPaymentSaving"
             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition disabled:opacity-50 cursor-pointer">
             Verser le montant restant dû
           </button>
+          }
         }
 
         @if (facture || noteDePrix) {
@@ -524,7 +526,8 @@
           class="rounded-xl border border-oas-line bg-white px-4 py-2.5 text-sm font-semibold text-oas-ink hover:bg-oas-bg disabled:opacity-50">
           Annuler
         </button>
-        <button type="button" (click)="confirmerPaiementIntegral()" [disabled]="!canConfirmFullPayment"
+        @if (permissionAuth.hasPermission('PAYMENT_RECEIPT_PAY')) {
+          <button type="button" (click)="confirmerPaiementIntegral()" [disabled]="!canConfirmFullPayment"
           class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
           @if (fullPaymentSaving) {
             <span class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
@@ -533,6 +536,7 @@
             <span>Confirmer le paiement et créer le reçu</span>
           }
         </button>
+        }
       </footer>
     </section>
   </div>

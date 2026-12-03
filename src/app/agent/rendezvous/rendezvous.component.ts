@@ -30,6 +30,10 @@ import {
   templateUrl: './rendezvous.component.html',
 })
 export class RendezVousComponent implements OnInit {
+  canUse(action: string): boolean {
+    return this.authService.hasPermission(action.includes(':') ? action.slice(1) : 'APPOINTMENT_' + action);
+  }
+
   private cdr = inject(ChangeDetectorRef);
   private service = inject(RendezVousService);
   private clientService = inject(ClientService);

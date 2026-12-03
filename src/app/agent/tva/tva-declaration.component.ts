@@ -31,6 +31,10 @@ import { PaginationComponent } from '../../shared/components/pagination/paginati
   templateUrl: './tva-declaration.component.html',
 })
 export class TvaDeclarationComponent implements OnInit, OnDestroy {
+  canUse(action: string): boolean {
+    return this.authService.hasPermission(action.includes(':') ? action.slice(1) : 'VAT_' + action);
+  }
+
   private cdr = inject(ChangeDetectorRef);
   private tvaService = inject(TvaService);
   private authService = inject(AuthService);

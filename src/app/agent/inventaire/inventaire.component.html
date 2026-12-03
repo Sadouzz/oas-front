@@ -2,7 +2,7 @@
   <div class="flex items-center justify-between mb-6">
     <div>
       <h1 class="text-2xl font-bold text-oas-ink">Inventaire physique</h1>
-      <p class="text-sm text-oas-muted mt-1">{{ filtered.length }} pièce(s) PDP active(s)</p>
+      <p class="text-sm text-oas-muted mt-1">{{ totalElements }} pièce(s) PDP active(s)</p>
     </div>
   </div>
 
@@ -59,10 +59,12 @@
                 <td class="px-5 py-4 font-semibold text-oas-ink">{{ p.qteReelle ?? 0 }}</td>
                 <td class="px-5 py-4 text-sm text-oas-muted">{{ p.seuilMinimum ?? '–' }}</td>
                 <td class="px-5 py-4 text-right">
+                  @if (canCount) {
                   <button (click)="openModal(p)"
                           class="px-3 py-1.5 text-xs font-bold bg-oas-accent-bg text-oas-accent hover:bg-oas-accent hover:text-white rounded-lg transition cursor-pointer">
                     Inventaire
                   </button>
+                  }
                 </td>
               </tr>
             } @empty {
@@ -74,7 +76,7 @@
         </tbody>
       </table>
     </div>
-    <app-pagination [page]="page" [totalPages]="totalPages" [total]="filtered.length" [pageSize]="pageSize" (prev)="prevPage()" (next)="nextPage()" />
+    <app-pagination [page]="page" [totalPages]="totalPages" [total]="totalElements" [pageSize]="pageSize" (prev)="prevPage()" (next)="nextPage()" />
   </div>
 </div>
 

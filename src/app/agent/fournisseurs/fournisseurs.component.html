@@ -4,11 +4,13 @@
       <h1 class="text-2xl font-bold text-oas-ink">Fournisseurs</h1>
       <p class="text-sm text-oas-muted mt-1">{{ totalElements }} fournisseur(s) affiché(s)</p>
     </div>
-    <button (click)="openCreate()"
+    @if (canUse('CREATE')) {
+      <button (click)="openCreate()"
             class="bg-oas-accent hover:bg-oas-accent-dark text-white font-bold px-4 h-11 rounded-lg flex items-center gap-2 transition cursor-pointer">
       <svg lucidePlus class="w-4 h-4"></svg>
       Ajouter un fournisseur
     </button>
+    }
   </div>
 
   <app-alert [success]="successMessage" [error]="errorMessage" />
@@ -65,25 +67,33 @@
                 </td>
                 <td class="px-5 py-4">
                   <div class="flex items-center justify-end gap-1">
-                    <button (click)="openEdit(f)" title="Modifier"
+                    @if (canUse('UPDATE')) {
+                      <button (click)="openEdit(f)" title="Modifier"
                             class="p-1.5 rounded-lg hover:bg-oas-info-bg text-oas-muted hover:text-oas-info transition cursor-pointer">
                       <svg lucidePencil class="w-4 h-4"></svg>
                     </button>
+                    }
                     @if (!f.archived) {
-                      <button (click)="archive(f)" title="Archiver"
+                      @if (canUse('ARCHIVE')) {
+                        <button (click)="archive(f)" title="Archiver"
                               class="p-1.5 rounded-lg hover:bg-oas-warn-bg text-oas-muted hover:text-oas-warn transition cursor-pointer">
                         <svg lucideArchive class="w-4 h-4"></svg>
                       </button>
+                      }
                     } @else {
-                      <button (click)="unarchive(f)" title="Désarchiver"
+                      @if (canUse('ARCHIVE')) {
+                        <button (click)="unarchive(f)" title="Désarchiver"
                               class="p-1.5 rounded-lg hover:bg-oas-ok-bg text-oas-muted hover:text-oas-ok transition cursor-pointer">
                         <svg lucideArchiveRestore class="w-4 h-4"></svg>
                       </button>
+                      }
                     }
-                    <button (click)="delete(f)" title="Supprimer"
+                    @if (canUse('DELETE')) {
+                      <button (click)="delete(f)" title="Supprimer"
                             class="p-1.5 rounded-lg hover:bg-oas-bad-bg text-oas-muted hover:text-oas-bad transition cursor-pointer">
                       <svg lucideTrash2 class="w-4 h-4"></svg>
                     </button>
+                    }
                   </div>
                 </td>
               </tr>

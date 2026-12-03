@@ -14,6 +14,7 @@ export class AuthService {
   private router = inject(Router);
   private garageContext = inject(GarageContextService);
   private cookieService = inject(CookieService);
+  private permissions = new Set<string>();
   private api = `${environment.apiUrl}/api/auth`;
   private expirationTimer: any;
   private accessToken: string | null = null;
@@ -107,6 +108,7 @@ export class AuthService {
       tap((response: AuthResponse) => {
         if (response && response.token) {
           this.accessToken = response.token;
+          this.permissions = new Set(response.permissions ?? []);
           this.cookieService.set('username', response.username, 7);
           this.cookieService.set('role', response.role, 7);
 
@@ -127,6 +129,7 @@ export class AuthService {
       tap((response: AuthResponse) => {
         if (response && response.token) {
           this.accessToken = response.token;
+          this.permissions = new Set(response.permissions ?? []);
           if (response.username) this.cookieService.set('username', response.username, 7);
           if (response.role) this.cookieService.set('role', response.role, 7);
 
@@ -161,6 +164,7 @@ export class AuthService {
       error: () => { }
     });
     this.accessToken = null;
+    this.permissions.clear();
     this.cookieService.delete('token');
     this.cookieService.delete('username');
     this.cookieService.delete('role');
@@ -270,6 +274,10 @@ export class AuthService {
    */
   getRole(): string | null {
     return this.cookieService.get('role');
+  }
+
+  hasPermission(permission: string): boolean {
+    return this.permissions.has(permission);
   }
 
   hasRole(role: string): boolean {

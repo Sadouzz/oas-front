@@ -1,3 +1,4 @@
+import { AuthService } from '../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -22,6 +23,11 @@ export type RecuOnglet = 'en-cours' | 'payes';
   templateUrl: './gestion-recu.component.html'
 })
 export class GestionRecuComponent implements OnInit {
+  canUse(action: string): boolean {
+    return this.permissionAuth.hasPermission('PAYMENT_RECEIPT_' + action);
+  }
+
+  private readonly permissionAuth = inject(AuthService);
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);

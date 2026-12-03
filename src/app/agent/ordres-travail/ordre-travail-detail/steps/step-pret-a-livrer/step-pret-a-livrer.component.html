@@ -74,7 +74,8 @@
         Étape précédente
       </a>
 
-      <button (click)="validerPreparation()"
+      @if (permissionAuth.hasPermission('WORK_ORDER_STATUS')) {
+        <button (click)="validerPreparation()"
         [disabled]="saving"
         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-sm shadow-sm transition disabled:opacity-50 cursor-pointer">
         @if (saving) {
@@ -87,6 +88,7 @@
           </svg>
         }
       </button>
+      }
     </div>
 
   }

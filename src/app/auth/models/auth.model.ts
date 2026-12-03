@@ -27,6 +27,7 @@ export interface AuthResponse {
   role: string;
   garageId?: number;
   garageName?: string;
+  permissions?: string[];
 }
 
 export interface CheckAvailabilityResponse {

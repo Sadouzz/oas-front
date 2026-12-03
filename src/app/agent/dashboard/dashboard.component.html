@@ -1,4 +1,6 @@
-@if (loading) {
+@if (!canReadDashboard) {
+  <p class="rounded-lg border border-oas-line bg-white p-4 text-sm text-oas-muted">Votre compte ne dispose pas de l’accès aux indicateurs.</p>
+} @else if (loading) {
   <div class="flex flex-col items-center justify-center h-full min-h-[60vh] text-oas-muted animate-in fade-in duration-300">
     <svg class="animate-spin h-10 w-10 mx-auto mb-4 text-oas-accent" fill="none" viewBox="0 0 24 24">
       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>

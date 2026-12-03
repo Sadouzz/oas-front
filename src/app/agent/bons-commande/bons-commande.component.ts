@@ -1,3 +1,4 @@
+import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -26,6 +27,11 @@ import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialo
   templateUrl: './bons-commande.component.html',
 })
 export class BonsCommandeComponent extends BasePaginatedComponent implements OnInit, OnDestroy {
+  canUse(action: string): boolean {
+    return this.permissionAuth.hasPermission('PURCHASE_ORDER_' + action);
+  }
+
+  private readonly permissionAuth = inject(AuthService);
   private confirmation = inject(ConfirmationService);
 
   private cdr = inject(ChangeDetectorRef);
@@ -799,6 +805,8 @@ export class BonsCommandeComponent extends BasePaginatedComponent implements OnI
   }
 
   action(type: 'envoyer' | 'receptionner' | 'annuler', bon?: BonDeCommande) {
+    const permissions = { envoyer: 'SEND', receptionner: 'RECEIVE', annuler: 'CANCEL' };
+    if (!this.canUse(permissions[type])) return;
     const targetBon = bon || this.selectedBon;
     if (!targetBon || this.actioning) return;
     this.selectedBon = targetBon;

@@ -7,11 +7,13 @@
       <p class="text-sm text-oas-faint mt-1">Gérez toutes les fiches atelier enregistrées.</p>
     </div>
     <div class="flex items-center gap-3">
-      <button (click)="openNewFicheModal()"
+      @if (canUse('CREATE')) {
+        <button (click)="openNewFicheModal()"
               class="bg-oas-accent hover:bg-oas-accent-dark text-white font-bold px-4 py-2.5 rounded-xl flex items-center justify-center w-full sm:w-auto gap-2 transition cursor-pointer shadow-sm text-sm">
         <svg lucidePlus class="w-4 h-4"></svg>
         <span>Nouvelle Fiche Atelier</span>
       </button>
+      }
     </div>
   </div>
 
@@ -202,11 +204,13 @@
               <p class="text-xs text-oas-muted">Réception directe possible. Si le plafond client est atteint, passez par Rendez-vous pour demander une dérogation au Super Agent.</p>
             </div>
           </div>
-          <button (click)="createWithoutRdv(); $event.stopPropagation()"
+          @if (canUse('CREATE')) {
+            <button (click)="createWithoutRdv(); $event.stopPropagation()"
                   class="px-3.5 py-1.5 bg-red-600 group-hover:bg-red-700 text-white text-xs font-bold rounded-lg transition shadow-xs cursor-pointer flex items-center justify-center w-full sm:w-auto gap-1.5">
             <span>Créer sans RDV</span>
             <span>→</span>
           </button>
+          }
         </div>
       </div>
 

@@ -1,3 +1,11 @@
+export interface GaragePermissionOption {
+  id: string;
+  group: string;
+  label: string;
+  defaultRoles: string[];
+  globalWrite: boolean;
+}
+
 export interface UserModel {
   id: number;
   matricule: string;
@@ -10,6 +18,7 @@ export interface UserModel {
   enabled: boolean;
   createdAt: string;
   role?: string;
+  permissionOverrides?: Record<string, boolean>;
   garage?: { id: number; nom: string };
   authorities?: { authority: string }[];
   vehiculeNumbers?: number;
@@ -32,6 +41,7 @@ export interface CreateUserPayload {
   password: string;
   type: string;
   role?: string;
+  permissionOverrides?: Record<string, boolean>;
   garageId?: number;
 }
 
@@ -41,6 +51,7 @@ export interface AdminUserUpdatePayload {
   lastName?: string;
   email?: string;
   role?: string;
+  permissionOverrides?: Record<string, boolean>;
   garageId?: number;
 }
 
