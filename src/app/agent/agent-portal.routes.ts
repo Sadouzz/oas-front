@@ -394,6 +394,11 @@ export const AGENT_PORTAL_ROUTES: Routes = [
                 import('./admin/history/history.component').then(m => m.HistoryComponent),
             },
             {
+              path: 'activity-logs', title: "Journal d'activité",
+              loadComponent: () =>
+                import('./admin/activity-logs/activity-logs.component').then(m => m.ActivityLogsComponent),
+            },
+            {
               path: 'main-doeuvre', title: "Main-d'œuvre",
               loadComponent: () =>
                 import('./main-doeuvre/main-doeuvre.component').then(m => m.MainDoeuvreComponent),
