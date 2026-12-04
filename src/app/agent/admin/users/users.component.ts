@@ -107,6 +107,10 @@ export class UsersComponent extends BasePaginatedComponent implements OnInit {
     for (const permission of options) delete this.permissionOverrides[permission.id];
   }
 
+  resetAllPermissions(): void {
+    this.permissionOverrides = {};
+  }
+
   canGrant(permission: GaragePermissionOption): boolean {
     const role = this.form.controls.role.value ?? '';
     return (!permission.globalWrite || permission.defaultRoles.includes(role))
@@ -123,6 +127,10 @@ export class UsersComponent extends BasePaginatedComponent implements OnInit {
   canManage(user: UserModel): boolean {
     const role = this.effectiveRole(user);
     return this.isSuperAgent || (role !== 'SUPER_AGENT' && role !== 'MASTER');
+  }
+
+  private isGarageRole(role: string): boolean {
+    return (ROLES as readonly string[]).includes(role);
   }
 
   form = this.fb.group({
@@ -258,8 +266,10 @@ export class UsersComponent extends BasePaginatedComponent implements OnInit {
   openEdit(user: UserModel) {
     this.isNew = false;
     this.editingId = user.id;
-    this.editPermissions = user.type === 'AGENT';
-    this.permissionOverrides = { ...user.permissionOverrides };
+    // Older API payloads may omit the persistence discriminator. The role is
+    // sufficient to recognize a garage account and keep its defaults intact.
+    this.editPermissions = user.type === 'AGENT' || this.isGarageRole(this.effectiveRole(user));
+    this.permissionOverrides = { ...(user.permissionOverrides ?? {}) };
     this.permissionSearch = '';
     this.form.get('password')?.clearValidators();
     this.form.get('password')?.updateValueAndValidity();
