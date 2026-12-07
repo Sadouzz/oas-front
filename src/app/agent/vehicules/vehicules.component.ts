@@ -14,10 +14,12 @@ import { BasePaginatedComponent } from '../../shared/components/base-paginated.c
 import { VehicleTransferService, VehicleTransferRequest } from './vehicle-transfer.service';
 import { SearchableSelectComponent } from '../../shared/components/searchable-select/searchable-select.component';
 
+import { ExcelImportComponent } from '../../shared/components/excel-import/excel-import.component';
+
 @Component({
   selector: 'app-vehicules',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, RouterLink, DecimalPipe, DatePipe, AlertComponent, PaginationComponent, SearchableSelectComponent],
+  imports: [FormsModule, ReactiveFormsModule, RouterLink, DecimalPipe, DatePipe, AlertComponent, PaginationComponent, SearchableSelectComponent, ExcelImportComponent],
   templateUrl: './vehicules.component.html',
 })
 export class VehiculesComponent extends BasePaginatedComponent implements OnInit, OnDestroy {

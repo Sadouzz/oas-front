@@ -2,13 +2,16 @@ import { Component, inject, OnInit, ChangeDetectorRef, HostListener } from '@ang
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { CommonModule, NgClass } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DiagnosticService } from '../../../../diagnostics/diagnostic.service';
 import { DiagnosticResponse, DiagnosticStepDto } from '../../../../diagnostics/models/diagnostic.model';
 import { OrdreReparationService } from '../../../ordre-reparation.service';
 import { TechnicienService } from '../../../../techniciens/technicien.service';
 import { AlertComponent } from '../../../../../shared/components/alert/alert.component';
+import { PhoneInputComponent } from '../../../../../shared/components/phone-input/phone-input.component';
+import { AuthService } from '../../../../../core/services/auth.service';
+import { GarageService } from '../../../../../services/garage.service';
 import {
   OrdreReparation,
   Technicien,
@@ -33,7 +36,7 @@ export const SPECIALITES_TECHNICIEN: { value: Specialite; label: string }[] = [
 @Component({
   selector: 'app-step-diagnostic',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgClass, AlertComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, NgClass, AlertComponent, PhoneInputComponent],
   templateUrl: './step-diagnostic.component.html'
 })
 export class StepDiagnosticComponent implements OnInit {
@@ -43,6 +46,9 @@ export class StepDiagnosticComponent implements OnInit {
   private ordreService = inject(OrdreReparationService);
   private technicienService = inject(TechnicienService);
   private cdr = inject(ChangeDetectorRef);
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  private garageService = inject(GarageService);
 
   ordreId!: number;
   loadedOrdre: StepDiagnosticResponseDto | null = null;
@@ -71,6 +77,109 @@ export class StepDiagnosticComponent implements OnInit {
 
   selectedTechniciens: number[] = [];
   technicienToggling: number | null = null;
+
+  // Création rapide d'un technicien depuis le dropdown (réservée à SUPER_AGENT / MASTER,
+  // même règle que la page Techniciens et que le backend).
+  showQuickTechForm = false;
+  creatingQuickTech = false;
+  quickTechError = '';
+  quickTechForm = this.fb.group({
+    firstName: ['', Validators.required],
+    lastName: ['', Validators.required],
+    username: ['', Validators.required],
+    password: ['', Validators.required],
+    phone: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
+    adresse: [''],
+    specialite: [null as Specialite | null],
+    garageId: [null as number | null],
+  });
+  quickTechGarages: any[] = [];
+  private quickTechGaragesLoaded = false;
+
+  get canCreateTechnicien(): boolean {
+    const role = this.authService.getRole();
+    return role === 'ROLE_SUPER_AGENT' || role === 'ROLE_MASTER';
+  }
+
+  /** Comme sur la page Techniciens : seul le SUPER_AGENT choisit le garage. */
+  get isSuperAgent(): boolean {
+    return this.authService.getRole() === 'ROLE_SUPER_AGENT';
+  }
+
+  openQuickTechForm(): void {
+    this.quickTechError = '';
+    this.quickTechForm.reset({ specialite: this.specialiteFiltreDiagnostic || null, garageId: null });
+    this.showQuickTechForm = true;
+    if (this.isSuperAgent && !this.quickTechGaragesLoaded) {
+      this.quickTechGaragesLoaded = true;
+      this.garageService.getAll().subscribe({
+        next: data => { this.quickTechGarages = extractContent(data); this.cdr.markForCheck(); },
+        error: () => { this.quickTechGaragesLoaded = false; },
+      });
+    }
+  }
+
+  closeQuickTechForm(): void {
+    if (this.creatingQuickTech) return;
+    this.showQuickTechForm = false;
+  }
+
+  createQuickTechnicien(): void {
+    if (this.creatingQuickTech) return;
+    if (this.quickTechForm.invalid) {
+      this.quickTechForm.markAllAsTouched();
+      return;
+    }
+    const raw = this.quickTechForm.getRawValue();
+    this.creatingQuickTech = true;
+    this.quickTechError = '';
+    this.technicienService.create({
+      username: String(raw.username).trim(),
+      password: String(raw.password),
+      firstName: String(raw.firstName).trim(),
+      lastName: String(raw.lastName).trim(),
+      phone: String(raw.phone),
+      email: String(raw.email).trim(),
+      adresse: raw.adresse ? String(raw.adresse).trim() || null : null,
+      specialite: raw.specialite || null,
+      garageId: raw.garageId || null,
+    }).subscribe({
+      next: () => {
+        // Le back ne renvoie qu'un message (pas l'id) : on retrouve le technicien
+        // par son identifiant (unique) pour l'ajouter à la liste et l'assigner.
+        const username = String(raw.username).trim();
+        this.technicienService.getAll({ page: 0, size: 20, keyword: username }).subscribe({
+          next: (res: any) => {
+            const found = extractContent<Technicien>(res)
+              .find((t: any) => String(t.username || '').toLowerCase() === username.toLowerCase());
+            this.finishQuickTechCreation(found ? this.normalizeTechnicien(found) : null);
+          },
+          error: () => this.finishQuickTechCreation(null),
+        });
+      },
+      error: (err: any) => {
+        this.creatingQuickTech = false;
+        this.quickTechError = err.error?.message || 'Impossible de créer le technicien.';
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  private finishQuickTechCreation(tech: any | null): void {
+    this.creatingQuickTech = false;
+    this.showQuickTechForm = false;
+    this.technicienSearchTerm = '';
+    if (tech?.id) {
+      this.knownTechniciensMap.set(tech.id, tech);
+      this.allTechniciens = [tech, ...this.allTechniciens.filter(t => t.id !== tech.id)];
+      this.assignTechnicien(tech.id);
+    } else {
+      this.notify('Technicien créé.');
+      this.loadTechniciensFromBackend();
+    }
+    this.cdr.detectChanges();
+  }
   onStepCompleted?: () => void;
 
   @HostListener('document:keydown.escape')
@@ -168,7 +277,7 @@ export class StepDiagnosticComponent implements OnInit {
           });
           this.allTechniciens = Array.from(map.values());
         }
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: () => {
         this.techniciensLoading = false;
@@ -406,12 +515,12 @@ export class StepDiagnosticComponent implements OnInit {
         }
 
         this.loading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       error: (err) => {
         this.loading = false;
         this.errorMessage = err.error?.message || 'Erreur chargement ordre.';
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       }
     });
   }
@@ -429,54 +538,71 @@ export class StepDiagnosticComponent implements OnInit {
     return this.selectedTechniciens.includes(id);
   }
 
+  // Mise à jour optimiste : la sélection change immédiatement à l'écran,
+  // puis est annulée si le serveur refuse.
   assignTechnicien(techId: number): void {
-    if (this.diagnosticCloture || this.saving) return;
+    if (this.diagnosticCloture || this.saving || this.technicienToggling === techId) return;
+    const previousStatut = this.statutDiagnostic;
     this.technicienToggling = techId;
+    if (!this.selectedTechniciens.includes(techId)) {
+      this.selectedTechniciens = [...this.selectedTechniciens, techId];
+    }
+    // L'assignation d'un technicien fait passer le diagnostic de 'EN_ATTENTE' à 'EN_COURS'
+    const passeEnCours = this.statutDiagnostic === 'EN_ATTENTE';
+    if (passeEnCours) {
+      this.statutDiagnostic = 'EN_COURS';
+      if (this.currentDiagnostic) this.currentDiagnostic.statut = 'EN_COURS';
+    }
+    this.cdr.detectChanges();
+
     this.ordreService.assignTechnicien(this.ordreId, techId).subscribe({
       next: () => {
         this.technicienToggling = null;
-        if (!this.selectedTechniciens.includes(techId)) {
-          this.selectedTechniciens.push(techId);
-        }
-
-        // L'assignation d'un technicien fait passer le diagnostic de 'EN_ATTENTE' à 'EN_COURS'
-        if (this.statutDiagnostic === 'EN_ATTENTE') {
-          this.statutDiagnostic = 'EN_COURS';
-          if (this.currentDiagnostic) this.currentDiagnostic.statut = 'EN_COURS';
-          this.notify('Technicien assigné · Le diagnostic passe En cours.');
-        } else {
-          this.notify('Technicien assigné au diagnostic.');
-        }
-        this.cdr.markForCheck();
+        this.notify(passeEnCours
+          ? 'Technicien assigné · Le diagnostic passe En cours.'
+          : 'Technicien assigné au diagnostic.');
+        this.cdr.detectChanges();
       },
       error: (err) => {
         this.technicienToggling = null;
+        this.selectedTechniciens = this.selectedTechniciens.filter(id => id !== techId);
+        this.statutDiagnostic = previousStatut;
+        if (this.currentDiagnostic) this.currentDiagnostic.statut = previousStatut;
         this.notifyError(err.error?.message || 'Erreur assignation technicien.');
+        this.cdr.detectChanges();
       }
     });
   }
 
   removeTechnicien(techId: number): void {
-    if (this.diagnosticCloture || this.saving) return;
+    if (this.diagnosticCloture || this.saving || this.technicienToggling === techId) return;
+    const previousSelection = [...this.selectedTechniciens];
+    const previousStatut = this.statutDiagnostic;
     this.technicienToggling = techId;
+    this.selectedTechniciens = this.selectedTechniciens.filter(id => id !== techId);
+    // Si plus aucun technicien n'est assigné et que le diagnostic était En cours, il repasse En attente
+    const repasseEnAttente = this.selectedTechniciens.length === 0 && this.statutDiagnostic === 'EN_COURS';
+    if (repasseEnAttente) {
+      this.statutDiagnostic = 'EN_ATTENTE';
+      if (this.currentDiagnostic) this.currentDiagnostic.statut = 'EN_ATTENTE';
+    }
+    this.cdr.detectChanges();
+
     this.ordreService.removeTechnicien(this.ordreId, techId).subscribe({
       next: () => {
         this.technicienToggling = null;
-        this.selectedTechniciens = this.selectedTechniciens.filter(id => id !== techId);
-
-        // Si plus aucun technicien n'est assigné et que le diagnostic était En cours, il repasse En attente
-        if (this.selectedTechniciens.length === 0 && this.statutDiagnostic === 'EN_COURS') {
-          this.statutDiagnostic = 'EN_ATTENTE';
-          if (this.currentDiagnostic) this.currentDiagnostic.statut = 'EN_ATTENTE';
-          this.notify('Technicien retiré · Diagnostic repassé En attente.');
-        } else {
-          this.notify('Technicien retiré du diagnostic.');
-        }
-        this.cdr.markForCheck();
+        this.notify(repasseEnAttente
+          ? 'Technicien retiré · Diagnostic repassé En attente.'
+          : 'Technicien retiré du diagnostic.');
+        this.cdr.detectChanges();
       },
       error: (err) => {
         this.technicienToggling = null;
+        this.selectedTechniciens = previousSelection;
+        this.statutDiagnostic = previousStatut;
+        if (this.currentDiagnostic) this.currentDiagnostic.statut = previousStatut;
         this.notifyError(err.error?.message || 'Erreur retrait technicien.');
+        this.cdr.detectChanges();
       }
     });
   }

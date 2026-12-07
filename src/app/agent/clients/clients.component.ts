@@ -20,10 +20,12 @@ import { PhoneInputComponent } from '../../shared/components/phone-input/phone-i
 import { RouterLink } from '@angular/router';
 import { LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideArchive, LucideArchiveRestore, LucideX, LucideCheck, LucideUser, LucideArrowRight, LucideEye, LucideEyeOff } from '@lucide/angular';
 
+import { ExcelImportComponent } from '../../shared/components/excel-import/excel-import.component';
+
 @Component({
   selector: 'app-clients',
   standalone: true,
-  imports: [ReactiveFormsModule, NgClass, DatePipe, DecimalPipe, RouterLink, AlertComponent, PaginationComponent, PhoneInputComponent, LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideArchive, LucideArchiveRestore, LucideX, LucideCheck, LucideUser, LucideEye, LucideEyeOff],
+  imports: [ReactiveFormsModule, NgClass, DatePipe, DecimalPipe, RouterLink, AlertComponent, PaginationComponent, PhoneInputComponent, LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideArchive, LucideArchiveRestore, LucideX, LucideCheck, LucideUser, LucideEye, LucideEyeOff, ExcelImportComponent],
   templateUrl: './clients.component.html',
 })
 export class ClientsComponent extends BasePaginatedComponent implements OnInit {
