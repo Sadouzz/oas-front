@@ -6,6 +6,7 @@ import { AlertComponent } from '../../shared/components/alert/alert.component';
 import { StatusBadgeComponent, BadgeTone } from '../ui/status-badge/status-badge.component';
 import { VehicleAvatarComponent } from '../ui/vehicle-avatar/vehicle-avatar.component';
 import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
+import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.service';
 
 type SortOrder = 'recent' | 'ancien';
 
@@ -31,6 +32,7 @@ export class ClientFacturesComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private service = inject(ClientFactureService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
+  private pdfViewer = inject(PdfViewerService);
 
   factures: FactureListModel[] = [];
   filtered: FactureListModel[] = [];
@@ -102,18 +104,12 @@ export class ClientFacturesComponent implements OnInit {
     const layoutKey = await this.pdfLayoutDialog.chooseLayout();
     if (!layoutKey) return;
     this.service.downloadPdf(facture.id, layoutKey).subscribe({
-      next: blob => this.savePdf(blob, `Facture-${facture.numero || facture.id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`),
+      next: blob => void this.pdfViewer.openBlob(blob, {
+        title: `Facture ${facture.numero || '#' + facture.id}`,
+        fileName: `Facture-${facture.numero || facture.id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`,
+      }),
       error: () => { this.errorMessage = 'Impossible de télécharger cette facture.'; this.cdr.markForCheck(); },
     });
-  }
-
-  private savePdf(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   closeDetail(): void {

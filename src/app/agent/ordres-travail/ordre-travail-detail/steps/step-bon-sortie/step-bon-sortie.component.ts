@@ -390,24 +390,21 @@ export class StepBonSortieComponent implements OnInit, OnDestroy {
             });
           }
 
-          // Identifier le bon de sortie existant uniquement s'il y en a un dans stepBs
-          const existingBonId = this.bonsDeSortie[0]?.id || stepBs.bonDeSortie?.id;
-          if (existingBonId) {
-            this.bdsService.getById(existingBonId).pipe(catchError(() => of(this.bonsDeSortie[0] || null))).subscribe(fullBon => {
-              this.ngZone.run(() => {
-                if (fullBon) {
-                  this.fullBonDeSortie = this.normaliserBon(fullBon);
-                  this.patchDataWithBon(this.fullBonDeSortie);
-                  this.populateLinesFromBon(this.fullBonDeSortie);
-                }
-                if (this.lignesPieces.length === 0 && this.lignesMO.length === 0) {
-                  this.populateLinesFromStepData(stepBs, !!stepBs.hasBonDeSortie);
-                }
-                this.associerDatesSaisieAuxPieces();
-                this.loading = false;
-                this.cdr.detectChanges();
-              });
-            });
+          // Le DTO de l'étape contient déjà le bon de sortie complet (bon principal en premier) :
+          // pas de second appel au service des bons de sortie.
+          const fullBon = this.bonsDeSortie[0] || null;
+          if (fullBon || stepBs.hasBonDeSortie) {
+            if (fullBon) {
+              this.fullBonDeSortie = fullBon;
+              this.patchDataWithBon(this.fullBonDeSortie);
+              this.populateLinesFromBon(this.fullBonDeSortie);
+            }
+            if (this.lignesPieces.length === 0 && this.lignesMO.length === 0) {
+              this.populateLinesFromStepData(stepBs, !!stepBs.hasBonDeSortie);
+            }
+            this.associerDatesSaisieAuxPieces();
+            this.loading = false;
+            this.cdr.detectChanges();
           } else {
             this.fullBonDeSortie = null;
             this.populateLinesFromStepData(stepBs, false);

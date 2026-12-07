@@ -18,6 +18,7 @@ import { BonDeLivraisonService } from '../bons-livraison/bon-de-livraison.servic
 import { AvoirTTCService } from '../avoirs-ttc/avoir-ttc.service';
 import { AvoirHTService } from '../avoirs-ht/avoir-ht.service';
 import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
+import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.service';
 import { AlertComponent } from '../../shared/components/alert/alert.component';
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
 import { PieceMouvementListResponse, extractContent, extractPage } from '../../shared/models';
@@ -56,6 +57,7 @@ export class HistoriqueFacturationComponent implements OnInit, OnDestroy {
   private avoirTtcService = inject(AvoirTTCService);
   private avoirHtService = inject(AvoirHTService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
+  private pdfViewer = inject(PdfViewerService);
 
   // Formulaire de recherche principal (1 date = journée exacte ; 2 dates = plage)
   filterDateDebut = this.todayIso();
@@ -415,12 +417,10 @@ export class HistoriqueFacturationComponent implements OnInit, OnDestroy {
       })
     ).subscribe({
       next: (blob: Blob) => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${prefix}_${item.numero || item.id}.pdf`;
-        a.click();
-        URL.revokeObjectURL(url);
+        void this.pdfViewer.openBlob(blob, {
+          title: `${item.typeLabel || prefix} ${item.numero || item.id}`,
+          fileName: `${prefix}_${item.numero || item.id}.pdf`,
+        });
       },
       error: () => {
         this.facturationError = `Impossible de télécharger le PDF (${item.numero}).`;

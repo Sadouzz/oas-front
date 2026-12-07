@@ -13,6 +13,7 @@ import { DevisPrevisionnel, ClientModel, VehiculeModel, extractContent } from '.
 import { LucidePlus } from '@lucide/angular';
 import { DevisPrevisionnelPrintComponent } from '../../shared/document-print';
 import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
+import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.service';
 
 @Component({
   selector: 'app-devis-previsionnels',
@@ -30,6 +31,7 @@ export class DevisPrevisionnelsComponent extends BasePaginatedComponent implemen
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
+  private pdfViewer = inject(PdfViewerService);
 
   devis: DevisPrevisionnel[] = [];
   clients: ClientModel[] = [];
@@ -205,13 +207,10 @@ export class DevisPrevisionnelsComponent extends BasePaginatedComponent implemen
     if (!layoutKey) return;
     this.service.downloadPdf(id, layoutKey).subscribe({
       next: blob => {
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.target = '_blank';
-        link.rel = 'noopener';
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        void this.pdfViewer.openBlob(blob, {
+          title: `Devis prévisionnel #${id}`,
+          fileName: `devis-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`,
+        });
       },
       error: () => this.notifyError('Impossible de télécharger le devis en PDF.'),
     });

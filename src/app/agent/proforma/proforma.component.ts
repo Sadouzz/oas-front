@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ProformaService } from './proforma.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
+import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.service';
 import { BonDeCommandeService } from '../bons-commande/bon-de-commande.service';
 import { ClientService } from '../clients/client.service';
 import { VehiculeService } from '../vehicules/vehicule.service';
@@ -67,6 +68,7 @@ export interface LigneMOFormItem {
 export class ProformaComponent extends BasePaginatedComponent implements OnInit {
   private confirmation = inject(ConfirmationService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
+  private pdfViewer = inject(PdfViewerService);
   private cdr = inject(ChangeDetectorRef);
   private service = inject(ProformaService);
   private bcService = inject(BonDeCommandeService);
@@ -1124,12 +1126,10 @@ export class ProformaComponent extends BasePaginatedComponent implements OnInit 
     const layoutKey = await this.pdfLayoutDialog.chooseLayout();
     if (!layoutKey) return;
     this.service.downloadPdf(id, layoutKey).subscribe(blob => {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `proforma-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
+      void this.pdfViewer.openBlob(blob, {
+        title: `Proforma #${id}`,
+        fileName: `proforma-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`,
+      });
     });
   }
 
@@ -1138,9 +1138,10 @@ export class ProformaComponent extends BasePaginatedComponent implements OnInit 
     if (!layoutKey) return;
     this.service.downloadPdf(id, layoutKey).subscribe({
       next: (blob) => {
-        const file = new Blob([blob], { type: 'application/pdf' });
-        const fileURL = URL.createObjectURL(file);
-        window.open(fileURL, '_blank');
+        void this.pdfViewer.openBlob(blob, {
+          title: `Proforma #${id}`,
+          fileName: `proforma-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`,
+        });
       },
       error: () => {
         window.open(`/document-viewer/proforma/${id}`, '_blank');

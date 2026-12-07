@@ -15,6 +15,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { AlertComponent } from '../../shared/components/alert/alert.component';
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
+import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.service';
 
 @Component({
   selector: 'app-tva-declaration',
@@ -35,6 +36,7 @@ export class TvaDeclarationComponent implements OnInit, OnDestroy {
   private tvaService = inject(TvaService);
   private authService = inject(AuthService);
   private confirmation = inject(ConfirmationService);
+  private pdfViewer = inject(PdfViewerService);
 
   selectedMonth = this.currentMonthIso();
   readonly pageSize = 10;
@@ -58,6 +60,8 @@ export class TvaDeclarationComponent implements OnInit, OnDestroy {
   newFactureNumero = '';
   newFactureDate = this.todayIso();
   newFactureMontantTva: number | null = null;
+  newFacturePdf: File | null = null;
+  readonly maxFacturePdfBytes = 10 * 1024 * 1024;
 
   // Modal Ajouter Avoir TVA achetée
   showAvoirAcheteModal = false;
@@ -200,15 +204,10 @@ export class TvaDeclarationComponent implements OnInit, OnDestroy {
       })
     ).subscribe({
       next: (blob) => {
-        const url = URL.createObjectURL(blob);
-        const win = window.open(url, '_blank');
-        if (!win) {
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `Liste-des-factures-${this.selectedMonth || this.currentMonthIso()}.pdf`;
-          a.click();
-        }
-        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        void this.pdfViewer.openBlob(blob, {
+          title: `Déclaration TVA (${this.selectedMonth || this.currentMonthIso()})`,
+          fileName: `Liste-des-factures-${this.selectedMonth || this.currentMonthIso()}.pdf`,
+        });
       },
       error: () => {
         this.errorMessage = 'Impossible de générer le PDF de déclaration TVA.';
@@ -222,6 +221,7 @@ export class TvaDeclarationComponent implements OnInit, OnDestroy {
     this.newFactureNumero = '';
     this.newFactureDate = this.defaultDateInSelectedMonth();
     this.newFactureMontantTva = null;
+    this.newFacturePdf = null;
     this.factureAcheteeError = '';
     this.showFactureAcheteeModal = true;
     this.cdr.markForCheck();
@@ -232,15 +232,48 @@ export class TvaDeclarationComponent implements OnInit, OnDestroy {
     this.showFactureAcheteeModal = false;
   }
 
+  onFacturePdfSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    input.value = '';
+    if (!file) return;
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+      this.factureAcheteeError = 'Le fichier joint doit être un PDF.';
+      return;
+    }
+    if (file.size > this.maxFacturePdfBytes) {
+      this.factureAcheteeError = 'Le PDF dépasse la taille maximale autorisée (10 Mo).';
+      return;
+    }
+    this.factureAcheteeError = '';
+    this.newFacturePdf = file;
+  }
+
+  removeFacturePdf(): void {
+    this.newFacturePdf = null;
+  }
+
+  formatTaille(bytes: number | null | undefined): string {
+    if (!bytes) return '';
+    if (bytes < 1024) return `${bytes} o`;
+    if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
+  }
+
+  voirPdfFactureAchetee(f: FactureAcheteeResponse): void {
+    if (!f.hasPdf) return;
+    void this.pdfViewer.openFromObservable(this.tvaService.getFactureAcheteePdf(f.id), {
+      title: `Facture achetée${f.numeroFacture ? ` ${f.numeroFacture}` : ''}`,
+      fileName: f.pdfNom || `facture-achetee-${f.id}.pdf`,
+    });
+  }
+
   saveFactureAchetee(): void {
     const numeroFacture = this.newFactureNumero.trim();
     const dateFacture = this.newFactureDate;
     const montantTva = Number(this.newFactureMontantTva);
 
-    if (!numeroFacture) {
-      this.factureAcheteeError = 'Le numéro de facture est requis.';
-      return;
-    }
     if (!dateFacture) {
       this.factureAcheteeError = 'La date de facture est requise.';
       return;
@@ -254,7 +287,7 @@ export class TvaDeclarationComponent implements OnInit, OnDestroy {
     this.factureAcheteeError = '';
     this.cdr.markForCheck();
 
-    this.tvaService.addFactureAchetee({ numeroFacture, dateFacture, montantTva }).pipe(
+    this.tvaService.addFactureAchetee({ numeroFacture: numeroFacture || null, dateFacture, montantTva }, this.newFacturePdf).pipe(
       finalize(() => {
         this.savingFactureAchetee = false;
         this.cdr.markForCheck();
@@ -262,7 +295,9 @@ export class TvaDeclarationComponent implements OnInit, OnDestroy {
     ).subscribe({
       next: () => {
         this.showFactureAcheteeModal = false;
-        this.successMessage = `Facture achetée ${numeroFacture} enregistrée.`;
+        this.successMessage = numeroFacture
+          ? `Facture achetée ${numeroFacture} enregistrée.`
+          : 'Facture achetée enregistrée.';
         if (dateFacture.slice(0, 7) !== this.selectedMonth) {
           this.selectedMonth = dateFacture.slice(0, 7);
         }
@@ -277,7 +312,7 @@ export class TvaDeclarationComponent implements OnInit, OnDestroy {
 
   async deleteFactureAchetee(item: FactureAcheteeResponse): Promise<void> {
     const ok = await this.confirmation.confirm(
-      `Supprimer la facture achetée "${item.numeroFacture}" (${item.montantTva} F CFA) ?`,
+      `Supprimer la facture achetée${item.numeroFacture ? ` "${item.numeroFacture}"` : ''} (${item.montantTva} F CFA) ?`,
       { title: 'Supprimer la facture achetée', confirmLabel: 'Supprimer', danger: true }
     );
     if (!ok) return;
@@ -286,7 +321,7 @@ export class TvaDeclarationComponent implements OnInit, OnDestroy {
     this.successMessage = '';
     this.tvaService.deleteFactureAchetee(item.id).subscribe({
       next: () => {
-        this.successMessage = `Facture achetée ${item.numeroFacture} supprimée.`;
+        this.successMessage = `Facture achetée${item.numeroFacture ? ` ${item.numeroFacture}` : ''} supprimée.`;
         this.loadDeclaration();
       },
       error: (err) => {
@@ -316,10 +351,6 @@ export class TvaDeclarationComponent implements OnInit, OnDestroy {
     const dateOperation = this.newAvoirDate;
     const montantTva = Number(this.newAvoirMontantTva);
 
-    if (!designation) {
-      this.avoirAcheteError = 'La désignation est requise.';
-      return;
-    }
     if (!dateOperation) {
       this.avoirAcheteError = "La date d'opération est requise.";
       return;
@@ -333,7 +364,7 @@ export class TvaDeclarationComponent implements OnInit, OnDestroy {
     this.avoirAcheteError = '';
     this.cdr.markForCheck();
 
-    this.tvaService.addAvoirTvaAchetee({ designation, dateOperation, montantTva }).pipe(
+    this.tvaService.addAvoirTvaAchetee({ designation: designation || null, dateOperation, montantTva }).pipe(
       finalize(() => {
         this.savingAvoirAchete = false;
         this.cdr.markForCheck();
@@ -341,7 +372,9 @@ export class TvaDeclarationComponent implements OnInit, OnDestroy {
     ).subscribe({
       next: () => {
         this.showAvoirAcheteModal = false;
-        this.successMessage = `Avoir TVA achetée "${designation}" enregistré.`;
+        this.successMessage = designation
+          ? `Avoir TVA achetée "${designation}" enregistré.`
+          : 'Avoir TVA achetée enregistré.';
         if (dateOperation.slice(0, 7) !== this.selectedMonth) {
           this.selectedMonth = dateOperation.slice(0, 7);
         }
@@ -356,7 +389,7 @@ export class TvaDeclarationComponent implements OnInit, OnDestroy {
 
   async deleteAvoirTvaAchetee(item: AvoirTvaAcheteeResponse): Promise<void> {
     const ok = await this.confirmation.confirm(
-      `Supprimer l'avoir TVA achetée "${item.designation}" (${item.montantTva} F CFA) ?`,
+      `Supprimer l'avoir TVA achetée${item.designation ? ` "${item.designation}"` : ''} (${item.montantTva} F CFA) ?`,
       { title: "Supprimer l'avoir TVA achetée", confirmLabel: 'Supprimer', danger: true }
     );
     if (!ok) return;
@@ -365,7 +398,7 @@ export class TvaDeclarationComponent implements OnInit, OnDestroy {
     this.successMessage = '';
     this.tvaService.deleteAvoirTvaAchetee(item.id).subscribe({
       next: () => {
-        this.successMessage = `Avoir TVA achetée "${item.designation}" supprimé.`;
+        this.successMessage = `Avoir TVA achetée${item.designation ? ` "${item.designation}"` : ''} supprimé.`;
         this.loadDeclaration();
       },
       error: (err) => {

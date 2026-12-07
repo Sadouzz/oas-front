@@ -15,7 +15,9 @@ import { ClientService } from '../../../../clients/client.service';
 import { NoteDePrixService } from '../../../../notes-prix/note-de-prix.service';
 import { NoteDePrixModel } from '../../../../notes-prix/models/note-de-prix.model';
 import { AlertComponent } from '../../../../../shared/components/alert/alert.component';
+import { ConfirmationService } from '../../../../../shared/components/confirmation/confirmation.service';
 import { PdfLayoutDialogService } from '../../../../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
+import { PdfViewerService } from '../../../../../shared/components/pdf-viewer/pdf-viewer.service';
 import { extractContent } from '../../../../../shared/models';
 import {
   EnrichableLignePiece,
@@ -40,7 +42,9 @@ export class StepPretALivrerComponent implements OnInit {
   private recuService = inject(RecuService);
   private clientService = inject(ClientService);
   private noteDePrixService = inject(NoteDePrixService);
+  private confirmationService = inject(ConfirmationService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
+  private pdfViewer = inject(PdfViewerService);
   private cdr = inject(ChangeDetectorRef);
 
   ordreId!: number;
@@ -57,6 +61,7 @@ export class StepPretALivrerComponent implements OnInit {
   successMessage = '';
   showFullPaymentModal = false;
   fullPaymentSaving = false;
+  validatingFacture = false;
   fullPaymentMethod = 'ESPECE';
   fullPaymentWalletBalance: number | null = null;
   loadingFullPaymentWallet = false;
@@ -77,6 +82,10 @@ export class StepPretALivrerComponent implements OnInit {
 
   get factureNecessitePaiementIntegral(): boolean {
     return !!this.facture && this.facture.statutPaiement !== 'PAYE' && this.factureResteAPayer > 0;
+  }
+
+  get facturePeutEtreValidee(): boolean {
+    return !!this.facture && this.facture.statutPaiement === 'PAYE' && !this.facture.dateValidation;
   }
 
   get fullPaymentWalletInsufficient(): boolean {
@@ -279,12 +288,10 @@ export class StepPretALivrerComponent implements OnInit {
     const layoutKey = await this.pdfLayoutDialog.chooseLayout();
     if (!layoutKey) return;
     this.factureService.downloadPdf(id, layoutKey).subscribe(blob => {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `facture-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
+      void this.pdfViewer.openBlob(blob, {
+        title: `Facture #${id}`,
+        fileName: `facture-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`,
+      });
     });
   }
 
@@ -364,12 +371,29 @@ export class StepPretALivrerComponent implements OnInit {
       modePaiement: this.fullPaymentMethod,
     }).subscribe({
       next: recu => {
-        this.fullPaymentSaving = false;
-        this.showFullPaymentModal = false;
         if (recu.factures.some(document => document.id === factureId && document.resteAPayer === 0)) {
-          void this.router.navigate(['/app/ordres-reparation', this.ordreId, 'livraison']);
+          this.factureService.valider(factureId).subscribe({
+            next: validated => {
+              this.fullPaymentSaving = false;
+              this.showFullPaymentModal = false;
+              if (this.facture) {
+                this.facture.dateValidation = validated.dateValidation ?? new Date().toISOString();
+                this.facture.statutPaiement = validated.statutPaiement;
+              }
+              void this.router.navigate(['/app/ordres-reparation', this.ordreId, 'livraison']);
+            },
+            error: (err: any) => {
+              this.fullPaymentSaving = false;
+              this.showFullPaymentModal = false;
+              this.errorMessage = err?.error?.message || 'Paiement enregistré, mais impossible de valider la facture.';
+              this.loadData();
+              this.cdr.markForCheck();
+            }
+          });
           return;
         }
+        this.fullPaymentSaving = false;
+        this.showFullPaymentModal = false;
         this.successMessage = 'Versement enregistré. Cette facture reste à solder.';
         this.loadData();
         this.cdr.markForCheck();
@@ -377,6 +401,42 @@ export class StepPretALivrerComponent implements OnInit {
       error: (err: any) => {
         this.fullPaymentSaving = false;
         this.fullPaymentErrorMessage = err?.error?.message || 'Impossible d’enregistrer le paiement intégral.';
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  async validerFactureExistante(): Promise<void> {
+    if (!this.facture?.id || !this.facturePeutEtreValidee || this.validatingFacture) return;
+    const factureId = this.facture.id;
+    const confirmed = await this.confirmationService.confirm(
+      `Voulez-vous valider la facture ${this.facture.numero} ?`,
+      {
+        title: 'Valider la facture',
+        confirmLabel: 'Valider la facture',
+      }
+    );
+    if (!confirmed) return;
+
+    this.validatingFacture = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.cdr.markForCheck();
+
+    this.factureService.valider(factureId).subscribe({
+      next: validated => {
+        this.validatingFacture = false;
+        if (this.facture) {
+          this.facture.dateValidation = validated.dateValidation ?? new Date().toISOString();
+          this.facture.statutPaiement = validated.statutPaiement;
+        }
+        this.successMessage = 'Facture validée avec succès.';
+        this.cdr.markForCheck();
+        void this.router.navigate(['/app/ordres-reparation', this.ordreId, 'livraison']);
+      },
+      error: (err: any) => {
+        this.validatingFacture = false;
+        this.errorMessage = err?.error?.message || 'Impossible de valider la facture.';
         this.cdr.markForCheck();
       }
     });

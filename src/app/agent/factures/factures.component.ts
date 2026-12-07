@@ -15,6 +15,7 @@ import { BasePaginatedComponent } from '../../shared/components/base-paginated.c
 import { extractContent } from '../../shared/models';
 import { modePaiementRecu } from './models/facture-mode-paiement';
 import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
+import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.service';
 import {
   EnrichableLignePiece,
   PieceLigneType,
@@ -40,6 +41,7 @@ export class FacturesComponent extends BasePaginatedComponent implements OnInit,
   private recuService = inject(RecuService);
   private avoirTtcService = inject(AvoirTTCService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
+  private pdfViewer = inject(PdfViewerService);
 
   factures: FactureListModel[] = [];
   filtered: FactureListModel[] = [];
@@ -573,12 +575,10 @@ export class FacturesComponent extends BasePaginatedComponent implements OnInit,
     if (!layoutKey) return;
     this.service.downloadPdf(id, layoutKey).subscribe({
       next: blob => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `facture-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`;
-        a.click();
-        URL.revokeObjectURL(url);
+        void this.pdfViewer.openBlob(blob, {
+          title: `Facture #${id}`,
+          fileName: `facture-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`,
+        });
       },
       error: (err: any) => {
         this.notifyError(err?.error?.message || 'Erreur lors du téléchargement du PDF.');

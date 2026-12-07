@@ -77,10 +77,24 @@ export class RendezVousComponent implements OnInit {
     return this.openMotifRdvId === id;
   }
 
-  @HostListener('document:click')
-  onDocumentClick(): void {
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
     if (this.openMotifRdvId !== null) {
       this.openMotifRdvId = null;
+      this.cdr.markForCheck();
+    }
+    // Ferme la liste des clients quand on clique en dehors du champ de recherche
+    const target = event.target as HTMLElement | null;
+    if (this.clientOpen && !target?.closest('.client-picker')) {
+      this.clientOpen = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.clientOpen) {
+      this.clientOpen = false;
       this.cdr.markForCheck();
     }
   }
@@ -114,6 +128,8 @@ export class RendezVousComponent implements OnInit {
   showQuickVehicleForm = false;
   quickClientError = '';
   quickVehicleError = '';
+  creatingQuickClient = false;
+  creatingQuickVehicle = false;
   quickClientForm: FormGroup = this.fb.group({
     firstName: ['', Validators.required], lastName: ['', Validators.required],
     phone: ['', Validators.required], email: ['', [Validators.required, Validators.email]], adresse: [''],
@@ -377,12 +393,19 @@ export class RendezVousComponent implements OnInit {
 
   loadingClientVehicules = false;
 
-  selectClient(c: ClientModel) {
+  selectClient(c: ClientModel, isNew = false) {
     this.selectedClientObj = c;
     this.clientPhone = c.phone || '';
     this.createForm.patchValue({ clientId: c.id, vehiculeId: null });
     this.clientFilter = '';
     this.clientOpen = false;
+    if (isNew) {
+      // Client tout juste créé : aucun véhicule, inutile d'interroger le serveur
+      this.clientVehicules = [];
+      this.loadingClientVehicules = false;
+      this.cdr.markForCheck();
+      return;
+    }
     this.loadingClientVehicules = true;
     this.clientVehicules = [];
 
@@ -423,20 +446,27 @@ export class RendezVousComponent implements OnInit {
   }
 
   createQuickClient(): void {
+    if (this.creatingQuickClient) return;
     if (this.quickClientForm.invalid) {
       this.quickClientForm.markAllAsTouched();
       return;
     }
     this.quickClientError = '';
+    this.creatingQuickClient = true;
     const raw = this.quickClientForm.getRawValue();
     this.clientService.create({ ...raw, password: '', typeClient: 'PARTICULIER' }).subscribe({
       next: (created: any) => {
         const client = created as ClientModel;
         this.clients = [client, ...this.clients.filter(c => c.id !== client.id)];
+        this.creatingQuickClient = false;
         this.showQuickClientForm = false;
-        this.selectClient(client);
+        this.selectClient(client, true);
       },
-      error: (err: any) => this.quickClientError = err.error?.message || "Impossible de créer le client.",
+      error: (err: any) => {
+        this.creatingQuickClient = false;
+        this.quickClientError = err.error?.message || "Impossible de créer le client.";
+        this.cdr.markForCheck();
+      },
     });
   }
 
@@ -445,7 +475,9 @@ export class RendezVousComponent implements OnInit {
       this.quickVehicleForm.markAllAsTouched();
       return;
     }
+    if (this.creatingQuickVehicle) return;
     this.quickVehicleError = '';
+    this.creatingQuickVehicle = true;
     const raw = this.quickVehicleForm.getRawValue();
     this.vehiculeService.create({
       immatriculation: String(raw.immatriculation).trim().toUpperCase(),
@@ -458,9 +490,15 @@ export class RendezVousComponent implements OnInit {
       next: created => {
         this.clientVehicules = [created, ...this.clientVehicules.filter(v => v.id !== created.id)];
         this.createForm.patchValue({ vehiculeId: created.id });
+        this.creatingQuickVehicle = false;
         this.showQuickVehicleForm = false;
+        this.cdr.markForCheck();
       },
-      error: (err: any) => this.quickVehicleError = err.error?.message || "Impossible de créer le véhicule.",
+      error: (err: any) => {
+        this.creatingQuickVehicle = false;
+        this.quickVehicleError = err.error?.message || "Impossible de créer le véhicule.";
+        this.cdr.markForCheck();
+      },
     });
   }
 
@@ -487,6 +525,8 @@ export class RendezVousComponent implements OnInit {
     this.showQuickVehicleForm = false;
     this.quickClientError = '';
     this.quickVehicleError = '';
+    this.creatingQuickClient = false;
+    this.creatingQuickVehicle = false;
     this.loadingClientVehicules = false;
     this.modalErrorMessage = '';
     this.showCreateModal = true;

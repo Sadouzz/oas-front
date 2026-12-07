@@ -10,7 +10,7 @@ export type PdfLayoutKey = 'AVEC_ENTETE' | 'SANS_ENTETE';
   template: `
     <section class="w-full max-w-md rounded-2xl bg-white p-6 text-oas-ink">
       <h2 class="text-lg font-bold">Choisir la présentation du PDF</h2>
-      <p class="mt-2 text-sm text-oas-muted">Sélectionnez le format à télécharger.</p>
+      <p class="mt-2 text-sm text-oas-muted">Sélectionnez le format du document PDF.</p>
       <div class="mt-6 grid gap-3 sm:grid-cols-2">
         <button type="button" (click)="choose('AVEC_ENTETE')"
           class="rounded-xl border border-oas-line bg-white px-4 py-3 text-sm font-semibold hover:border-oas-accent hover:bg-oas-accent-bg focus:outline-none focus:ring-2 focus:ring-oas-accent">

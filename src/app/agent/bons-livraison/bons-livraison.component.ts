@@ -13,6 +13,7 @@ import { OrdreReparationService } from '../ordres-reparation/ordre-reparation.se
 import { BonDeLivraison, BonDeLivraisonOrdreContext, BonDeLivraisonService, BonDeSortieDisponible } from './bon-de-livraison.service';
 import { FACTURE_MODES_PAIEMENT, FactureModePaiement } from '../factures/models/facture-mode-paiement';
 import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
+import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.service';
 
 @Component({
   selector: 'app-bons-livraison', standalone: true,
@@ -27,6 +28,7 @@ export class BonsLivraisonComponent extends BasePaginatedComponent implements On
   private router = inject(Router);
   private authService = inject(AuthService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
+  private pdfViewer = inject(PdfViewerService);
   private cdr = inject(ChangeDetectorRef);
   private ngZone = inject(NgZone);
   bons: BonDeLivraison[] = [];
@@ -392,8 +394,10 @@ export class BonsLivraisonComponent extends BasePaginatedComponent implements On
     const layoutKey = await this.pdfLayoutDialog.chooseLayout();
     if (!layoutKey) return;
     this.api.pdf(bon.id, layoutKey).subscribe({ next: blob => {
-      const url = URL.createObjectURL(blob); const link = document.createElement('a');
-      link.href = url; link.download = `${bon.numero}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`; link.click(); URL.revokeObjectURL(url);
+      void this.pdfViewer.openBlob(blob, {
+        title: `Bon de livraison ${bon.numero || '#' + bon.id}`,
+        fileName: `${bon.numero}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`,
+      });
     }, error: () => this.errorMessage = 'Le PDF du bon de livraison ne peut pas être généré.' });
   }
 }

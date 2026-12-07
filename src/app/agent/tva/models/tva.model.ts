@@ -9,30 +9,33 @@ export interface TvaVenteItemDto {
 }
 
 export interface FactureAcheteeRequest {
-  numeroFacture: string;
+  numeroFacture: string | null;
   dateFacture: string;
   montantTva: number;
 }
 
 export interface FactureAcheteeResponse {
   id: number;
-  numeroFacture: string;
+  numeroFacture: string | null;
   dateFacture: string;
   montantTva: number;
   agentId: number | null;
+  hasPdf?: boolean;
+  pdfNom?: string | null;
+  pdfTaille?: number | null;
   agentNom: string | null;
   createdAt: string;
 }
 
 export interface AvoirTvaAcheteeRequest {
-  designation: string;
+  designation: string | null;
   dateOperation: string;
   montantTva: number;
 }
 
 export interface AvoirTvaAcheteeResponse {
   id: number;
-  designation: string;
+  designation: string | null;
   dateOperation: string;
   montantTva: number;
   agentId: number | null;

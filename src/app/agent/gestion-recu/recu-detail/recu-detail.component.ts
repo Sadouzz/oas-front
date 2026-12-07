@@ -8,6 +8,7 @@ import { Observable } from 'rxjs';
 import { RecuService } from '../recu.service';
 import { RecuDetail, RecuDocument, RecuVersement, montantVersementValide } from '../models/recu.model';
 import { PdfLayoutDialogService } from '../../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
+import { PdfViewerService } from '../../../shared/components/pdf-viewer/pdf-viewer.service';
 import { AlertComponent } from '../../../shared/components/alert/alert.component';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { ConfirmationService } from '../../../shared/components/confirmation/confirmation.service';
@@ -27,6 +28,7 @@ export class RecuDetailComponent implements OnInit {
   private recuService = inject(RecuService);
   private confirmation = inject(ConfirmationService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
+  private pdfViewer = inject(PdfViewerService);
 
   recu: RecuDetail | null = null;
   loading = true;
@@ -85,7 +87,7 @@ export class RecuDetailComponent implements OnInit {
   private applyRecu(recu: RecuDetail) {
     this.recu = recu;
     this.versementsPageNum = 1;
-    this.montant = recu.enCours && recu.resteAPayer > 0 ? recu.resteAPayer : null;
+    this.montant = recu.enCours ? 0 : null;
     this.formError = '';
   }
 
@@ -200,9 +202,10 @@ export class RecuDetailComponent implements OnInit {
     this.recuService.downloadPdf(recu.id, layoutKey).subscribe({
       next: blob => {
         this.printing = false;
-        const url = URL.createObjectURL(blob);
-        window.open(url, '_blank');
-        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        void this.pdfViewer.openBlob(blob, {
+          title: `Reçu n° ${recu.numeroRecu}`,
+          fileName: `recu-${recu.numeroRecu}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`,
+        });
         this.cdr.markForCheck();
       },
       error: err => {

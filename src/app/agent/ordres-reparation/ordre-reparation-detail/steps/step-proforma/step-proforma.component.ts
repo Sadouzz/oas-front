@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { PdfLayoutDialogService } from '../../../../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
+import { PdfViewerService } from '../../../../../shared/components/pdf-viewer/pdf-viewer.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -28,6 +29,7 @@ import { StepProformaResponseDto } from '../../../models/responses';
 })
 export class StepProformaComponent implements OnInit {
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
+  private pdfViewer = inject(PdfViewerService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private ordreService = inject(OrdreReparationService);
@@ -738,12 +740,10 @@ export class StepProformaComponent implements OnInit {
     this.proformaService.downloadPdf(this.proformaChargee.id, layoutKey).subscribe({
       next: (blob) => {
         this.telechargementEnCours = false;
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `proforma-${this.proformaChargee.numero || this.proformaChargee.id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`;
-        a.click();
-        window.URL.revokeObjectURL(url);
+        void this.pdfViewer.openBlob(blob, {
+          title: `Proforma ${this.proformaChargee.numero || '#' + this.proformaChargee.id}`,
+          fileName: `proforma-${this.proformaChargee.numero || this.proformaChargee.id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`,
+        });
         this.cdr.markForCheck();
       },
       error: () => {

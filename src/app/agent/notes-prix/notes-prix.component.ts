@@ -16,6 +16,7 @@ import { PaginationComponent } from '../../shared/components/pagination/paginati
 import { BasePaginatedComponent } from '../../shared/components/base-paginated.component';
 import { UserModel, VehiculeModel, OrdreReparation, extractContent } from '../../shared/models';
 import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
+import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.service';
 import {
   EnrichableLignePiece,
   PieceLigneType,
@@ -42,6 +43,7 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
   private ordreReparationService = inject(OrdreReparationService);
   private avoirHtService = inject(AvoirHTService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
+  private pdfViewer = inject(PdfViewerService);
 
   notes: NoteDePrixModel[] = [];
   filtered: NoteDePrixModel[] = [];
@@ -727,12 +729,10 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
     if (!layoutKey) return;
     this.service.downloadPdf(id, layoutKey).subscribe({
       next: blob => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `note-de-prix-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`;
-        a.click();
-        URL.revokeObjectURL(url);
+        void this.pdfViewer.openBlob(blob, {
+          title: `Note de prix #${id}`,
+          fileName: `note-de-prix-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`,
+        });
       },
       error: (err: any) => {
         this.notifyError(err?.error?.message || 'Erreur lors du téléchargement du PDF.');
