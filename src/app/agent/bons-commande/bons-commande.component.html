@@ -1,7 +1,7 @@
 <div class="space-y-6">
 
   <!-- Header -->
-  <div class="bg-white border border-oas-line rounded-lg shadow-sm px-5 py-4 flex items-center justify-between">
+  <div class="bg-white border border-oas-line rounded-lg shadow-sm px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div>
       <h1 class="text-2xl font-bold text-oas-ink">Bons de commande</h1>
       <p class="text-sm text-oas-muted mt-1">{{ paged.length }} bon(s) affiché(s) sur {{ totalElements }}</p>
@@ -95,7 +95,7 @@
       <div class="text-center py-16 text-oas-muted text-sm">Aucun bon de commande.</div>
       } @else {
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
+        <table class="oas-cards w-full text-sm">
           <thead>
             <tr class="border-b border-oas-line">
               <th class="text-left text-xs text-oas-muted px-5 py-3">N°</th>
@@ -455,7 +455,7 @@
         @if (vehiculeOpen) {
         <div class="fixed inset-0 z-[5]" (click)="vehiculeOpen = false"></div>
         }
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-semibold text-oas-ink mb-1">Client (pour filtrer les véhicules)</label>
             <div class="relative z-[10]">
@@ -527,7 +527,7 @@
         }
 
         <!-- TVA + Observation -->
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="flex items-center gap-3 pt-6">
             <input type="checkbox" formControlName="tvaApplicable" id="tva"
               class="w-4 h-4 accent-oas-accent rounded cursor-pointer" />

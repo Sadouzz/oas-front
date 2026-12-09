@@ -1,12 +1,12 @@
 <div>
 
   <!-- Header -->
-  <div class="bg-white border border-oas-line rounded-lg shadow-sm px-5 py-4 mb-6 flex items-center justify-between">
+  <div class="bg-white border border-oas-line rounded-lg shadow-sm px-4 sm:px-5 py-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div>
       <h1 class="text-2xl font-bold text-oas-ink">Véhicules</h1>
       <p class="text-sm text-oas-muted mt-1">{{ paged.length }} véhicule(s) affiché(s) sur {{ totalElements }}</p>
     </div>
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
     <app-excel-import type="vehicules" libelle="véhicules" (imported)="loadData()" />
     <button (click)="openCreate()"
             class="flex items-center gap-2 bg-oas-accent hover:bg-oas-accent-dark text-white text-sm font-bold px-4 h-11 rounded-lg transition cursor-pointer">
@@ -89,7 +89,7 @@
   <!-- Table -->
   <div class="bg-white rounded-lg border border-oas-line shadow-card overflow-hidden">
     <div class="overflow-x-auto">
-      <table class="w-full text-sm">
+      <table class="oas-cards w-full text-sm">
         <thead>
           <tr class="border-b border-oas-line">
             <th class="text-left text-xs text-oas-muted px-5 py-3">Immatriculation</th>
@@ -271,7 +271,7 @@
         }
 
         <!-- 2. Informations du véhicule -->
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-semibold text-oas-ink mb-1">Immatriculation *</label>
             <input type="text" formControlName="immatriculation" placeholder="AA-123-BB"
@@ -288,7 +288,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-semibold text-oas-ink mb-1">Marque *</label>
             <input type="text" formControlName="marque" placeholder="Toyota"
@@ -309,7 +309,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-semibold text-oas-ink mb-1">Année</label>
             <input type="number" formControlName="annee" placeholder="2020" min="1900" max="2099"

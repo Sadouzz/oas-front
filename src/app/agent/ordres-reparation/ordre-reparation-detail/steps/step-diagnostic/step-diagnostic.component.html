@@ -308,7 +308,7 @@
                   } @else {
                     <div [formGroup]="quickTechForm" class="mt-2 rounded-xl border border-oas-line bg-oas-bg/50 p-3 space-y-2">
                       <p class="text-xs font-bold text-oas-ink">Nouveau technicien</p>
-                      <div class="grid grid-cols-2 gap-2">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <input formControlName="firstName" placeholder="Prénom *"
                           class="w-full px-3 py-2 rounded-lg border border-oas-line bg-white text-xs outline-none focus:ring-2 focus:ring-oas-accent/40"
                           [class.border-red-500]="quickTechForm.get('firstName')?.invalid && quickTechForm.get('firstName')?.touched" />

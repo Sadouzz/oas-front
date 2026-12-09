@@ -4,12 +4,12 @@
   <div class="flex-1 min-w-0 space-y-5">
 
     <!-- Header -->
-    <div class="bg-white border border-oas-line rounded-lg shadow-sm px-5 py-4 flex items-start justify-between">
+    <div class="bg-white border border-oas-line rounded-lg shadow-sm px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
       <div>
         <h1 class="text-2xl font-bold text-oas-ink">Clients</h1>
         <p class="text-sm text-oas-muted mt-1">{{ paged.length }} client(s) affiché(s) sur {{ totalElements }}</p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
       <app-excel-import type="clients" libelle="clients" (imported)="loadData()" />
       <button (click)="openCreate()"
               class="flex items-center gap-2 bg-oas-accent hover:bg-oas-accent-dark text-white text-sm font-bold px-4 h-11 rounded-lg transition cursor-pointer">
@@ -42,7 +42,7 @@
     <!-- Table -->
     <div class="bg-white rounded-lg border border-oas-line shadow-card overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
+        <table class="oas-cards w-full text-sm">
           <thead>
             <tr class="border-b border-oas-line">
               <th class="text-left text-xs text-oas-muted px-5 py-3">Matricule</th>
@@ -696,7 +696,7 @@
               </div>
             </div>
           }
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-semibold text-oas-ink mb-1">Prénom *</label>
               <input type="text" formControlName="firstName"
@@ -718,7 +718,7 @@
           </div>
           <!-- Identifiant auto-généré -->
           @if (createForm.get('typeClient')?.value === 'PARTICULIER') {
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-semibold text-oas-ink mb-1">Email *</label>
               <input type="email" formControlName="email"
@@ -737,7 +737,7 @@
             </div>
           </div>
           }
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-semibold text-oas-ink mb-1">Mot de passe *</label>
               <div class="relative">
@@ -819,7 +819,7 @@
               <div class="px-3 py-2 bg-oas-bad-bg border border-oas-bad/30 text-oas-bad text-xs rounded-lg mb-4">{{ errorMessage }}</div>
             }
             <form [formGroup]="vehicleForm" (ngSubmit)="saveVehicle()" class="space-y-4">
-              <div class="grid grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label class="block text-sm font-semibold text-oas-ink mb-1">Immatriculation *</label>
                   <input type="text" formControlName="immatriculation" placeholder="AA-123-BB"
@@ -835,7 +835,7 @@
                          class="w-full px-3 py-2.5 rounded-lg border border-oas-line bg-oas-bg text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40 transition"/>
                 </div>
               </div>
-              <div class="grid grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label class="block text-sm font-semibold text-oas-ink mb-1">Marque *</label>
                   <input type="text" formControlName="marque" placeholder="Toyota"
@@ -855,7 +855,7 @@
                   }
                 </div>
               </div>
-              <div class="grid grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label class="block text-sm font-semibold text-oas-ink mb-1">Année</label>
                   <input type="number" formControlName="annee" placeholder="2020" min="1900" max="2099"
@@ -927,7 +927,7 @@
           <div class="px-3 py-2 bg-oas-bad-bg border border-oas-bad/30 text-oas-bad text-xs rounded-lg mb-4">{{ errorMessage }}</div>
         }
         <form [formGroup]="vehicleForm" (ngSubmit)="saveVehicleFromDetail()" class="space-y-4">
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-semibold text-oas-ink mb-1">Immatriculation *</label>
               <input type="text" formControlName="immatriculation" placeholder="AA-123-BB"
@@ -940,7 +940,7 @@
                      class="w-full px-3 py-2.5 rounded-lg border border-oas-line bg-oas-bg text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40 transition"/>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-semibold text-oas-ink mb-1">Marque *</label>
               <input type="text" formControlName="marque" placeholder="Toyota"
@@ -954,7 +954,7 @@
                      [class.border-oas-bad]="fVehicle['modele'].invalid && fVehicle['modele'].touched"/>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-semibold text-oas-ink mb-1">Année</label>
               <input type="number" formControlName="annee" placeholder="2020" min="1900" max="2099"
@@ -1018,7 +1018,7 @@
             </div>
           </div>
         }
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-semibold text-oas-ink mb-1">Prénom</label>
             <input type="text" formControlName="firstName"

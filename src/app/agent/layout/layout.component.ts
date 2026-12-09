@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef, HostListener } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../core/services/auth.service';
@@ -158,6 +158,17 @@ export class LayoutComponent implements OnInit, OnDestroy {
     return new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
   }
 
+  /** Version courte pour mobile / tablette, ex. « lun. 8 déc. ». */
+  get todayShort(): string {
+    return new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date());
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.isSidebarOpen) this.closeSidebar();
+    if (this.notificationsOpen) this.notificationsOpen = false;
+  }
+
   get fullName(): string {
     return this.authService.getUsername() ?? '';
   }
@@ -196,7 +207,12 @@ export class LayoutComponent implements OnInit, OnDestroy {
     this.syncSection(this.router.url);
     this.routerSub = this.router.events
       .pipe(filter(e => e instanceof NavigationEnd))
-      .subscribe((e: any) => this.syncSection(e.url));
+      .subscribe((e: any) => {
+        this.syncSection(e.url);
+        // Sur mobile, le tiroir se referme après chaque navigation.
+        this.isSidebarOpen = false;
+        this.notificationsOpen = false;
+      });
       
     this.loadNotifications();
     this.initWebSocketNotifications();

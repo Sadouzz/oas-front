@@ -87,7 +87,7 @@
           </p>
         </div>
       } @else {
-        <table class="w-full text-left text-sm whitespace-nowrap">
+        <div class="max-w-full overflow-x-auto overscroll-x-contain"><table class="oas-cards w-full text-left text-sm whitespace-nowrap">
           <thead class="bg-oas-bg/50 border-b border-oas-line text-oas-muted font-semibold">
             <tr>
               <th class="px-5 py-3">N° Reçu</th>
@@ -144,7 +144,7 @@
               </tr>
             }
           </tbody>
-        </table>
+        </table></div>
       }
     </div>
     <app-pagination [page]="page" [totalPages]="totalPages" [total]="totalElements" [pageSize]="pageSize" (prev)="prevPage()" (next)="nextPage()" />
