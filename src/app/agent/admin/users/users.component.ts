@@ -1,4 +1,5 @@
 import { GaragePermissionOption } from '../../../shared/models/user.model';
+import { passwordPolicyValidators } from '../../../shared/validators/password-policy.validator';
 import { ConfirmationService } from '../../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -250,7 +251,7 @@ export class UsersComponent extends BasePaginatedComponent implements OnInit {
     this.permissionOverrides = {};
     this.permissionSearch = '';
     this.form.reset({ role: 'AGENT', garageId: null });
-    this.form.get('password')?.setValidators(Validators.required);
+    this.form.get('password')?.setValidators([Validators.required, ...passwordPolicyValidators()]);
     this.form.get('password')?.updateValueAndValidity();
     this.userService.getAllUnpaged().subscribe({
       next: (users) => {

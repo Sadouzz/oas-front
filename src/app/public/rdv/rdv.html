@@ -463,7 +463,7 @@
                           autocomplete="current-password"
                           [type]="showLoginPassword ? 'text' : 'password'"
                           formControlName="motDePasse"
-                          placeholder="••••••••"
+                          placeholder="Votre mot de passe"
                           [class.is-invalid]="lf['motDePasse'].invalid && lf['motDePasse'].touched">
                           <button type="button" class="toggle-visibility" (click)="showLoginPassword = !showLoginPassword" aria-label="Afficher le mot de passe">
                             <i class="fa-solid" [class.fa-eye]="!showLoginPassword" [class.fa-eye-slash]="showLoginPassword"></i>
@@ -472,7 +472,6 @@
                         _if(lf['motDePasse'].invalid && lf['motDePasse'].touched){
                         <span class="form-error">
                           _if(lf['motDePasse'].errors?.['required']){ Le mot de passe est requis. }
-                          _if(lf['motDePasse'].errors?.['minlength']){ 6 caractères minimum. }
                         </span>
                       }
                     </div>
@@ -597,7 +596,7 @@
                           </button>
                         </div>
                         _if(rf['motDePasse'].invalid && rf['motDePasse'].touched){
-                        <span class="form-error">6 caractères minimum.</span>
+                        <span class="form-error">15 caractères minimum, 72 octets UTF-8 maximum.</span>
                       }
                     </div>
 

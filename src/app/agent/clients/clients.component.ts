@@ -1,4 +1,5 @@
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
+import { passwordPolicyValidators } from '../../shared/validators/password-policy.validator';
 import { AuthService } from '../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -125,7 +126,7 @@ export class ClientsComponent extends BasePaginatedComponent implements OnInit {
     email: ['', [Validators.required, Validators.email]],
     phone: ['', Validators.required],
     username: [''],
-    password: ['', Validators.required],
+    password: ['', [Validators.required, ...passwordPolicyValidators()]],
     confirmPassword: ['', Validators.required],
     raisonSociale: [''],
     numeroEntreprise: [''],
@@ -808,20 +809,21 @@ export class ClientsComponent extends BasePaginatedComponent implements OnInit {
   openFideleModal(client: ClientListResponse) {
     this.fideleClient = client;
     this.compteFinancier = null;
-    this.fideleForm.patchValue({
-      raisonSociale: client.raisonSociale ?? '',
-      echeance: client.echeance ?? null,
-      montantPlafondEcheance: client.montantPlafondEcheance ?? null,
-      ninea: client.numeroEntreprise ?? '',
-      rccm: client.rccm ?? '',
-      rib: client.rib ?? '',
-    });
+    this.fideleForm.reset({ raisonSociale: client.raisonSociale ?? '', actif: true });
     this.errorMessage = '';
     this.showFideleModal = true;
     this.clientService.getCompteFinancier(client.id).subscribe({
       next: account => {
         this.compteFinancier = account;
-        this.fideleForm.patchValue({ actif: account.compteExiste ? account.compteActif : true });
+        this.fideleForm.patchValue({
+          raisonSociale: account.raisonSociale ?? client.raisonSociale ?? '',
+          echeance: account.echeanceJours ?? null,
+          montantPlafondEcheance: account.plafondPeriode ?? null,
+          ninea: account.ninea ?? client.numeroEntreprise ?? '',
+          rccm: account.rccm ?? '',
+          rib: account.rib ?? '',
+          actif: account.compteExiste ? account.compteActif : true,
+        });
         this.cdr.markForCheck();
       },
       error: () => { this.compteFinancier = null; }
@@ -837,12 +839,21 @@ export class ClientsComponent extends BasePaginatedComponent implements OnInit {
 
   openConditionsModal(client: ClientListResponse) {
     this.conditionsClient = client;
-    this.conditionsForm.setValue({
-      echeanceJours: client.echeance ?? null,
-      plafondPeriode: client.montantPlafondEcheance ?? null,
-    });
     this.errorMessage = '';
-    this.showConditionsModal = true;
+    this.clientService.getCompteFinancier(client.id).subscribe({
+      next: account => {
+        this.conditionsForm.setValue({
+          echeanceJours: account.echeanceJours ?? null,
+          plafondPeriode: account.plafondPeriode ?? null,
+        });
+        this.showConditionsModal = true;
+        this.cdr.markForCheck();
+      },
+      error: (err: any) => {
+        this.errorMessage = err.error?.message || 'Impossible de charger les conditions financières.';
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   closeConditionsModal() {

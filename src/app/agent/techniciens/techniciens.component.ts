@@ -1,4 +1,5 @@
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
+import { passwordPolicyValidators } from '../../shared/validators/password-policy.validator';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TechnicienService } from './technicien.service';
@@ -135,7 +136,7 @@ export class TechniciensComponent implements OnInit {
     this.editingId = null;
     this.modalErrorMessage = '';
     this.form.reset({ garageId: null, specialite: null });
-    this.form.get('password')?.setValidators(Validators.required);
+    this.form.get('password')?.setValidators([Validators.required, ...passwordPolicyValidators()]);
     this.form.get('username')?.setValidators(Validators.required);
     this.form.get('password')?.updateValueAndValidity();
     this.form.get('username')?.updateValueAndValidity();

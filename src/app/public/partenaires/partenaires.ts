@@ -4,8 +4,6 @@ import { RouterModule } from '@angular/router';
 import { register } from 'swiper/element/bundle';
 
 import { PartenaireService, PartenaireModel } from '../../services/partenaire.service';
-import { FournisseurService, FournisseurModel } from '../../agent/fournisseurs/fournisseur.service';
-import { extractContent } from '../../shared/models';
 
 import { IconComponent } from '../../shared/icon/icon';
 import { SectionTitle } from '../../shared/components/section-title/section-title';
@@ -37,12 +35,8 @@ export class Partenaires implements OnInit, AfterViewInit, OnDestroy {
 
   partenairesLocaux: PartenaireModel[] = [];
   partenairesExterieurs: PartenaireModel[] = [];
-  fournisseurs: FournisseurModel[] = [];
 
-  constructor(
-    private partenaireService: PartenaireService,
-    private fournisseurService: FournisseurService
-  ) {}
+  constructor(private partenaireService: PartenaireService) {}
 
   expertises = [
     {
@@ -93,9 +87,6 @@ export class Partenaires implements OnInit, AfterViewInit, OnDestroy {
       this.partenairesExterieurs = data.filter(p => p.type === 'EXTERIEUR' && !p.archived);
     });
 
-    this.fournisseurService.getAll().subscribe(data => {
-      this.fournisseurs = extractContent<FournisseurModel>(data).filter(f => !f.archived);
-    });
   }
 
   /* ==========================================================

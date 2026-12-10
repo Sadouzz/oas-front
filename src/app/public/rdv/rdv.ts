@@ -1,4 +1,5 @@
 import { Component, HostListener, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { passwordPolicyValidators } from '../../shared/validators/password-policy.validator';
 
 import { RouterLink, Router } from '@angular/router';
 import {
@@ -183,7 +184,7 @@ export class RdvComponent implements OnInit {
 
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      motDePasse: ['', [Validators.required, Validators.minLength(6)]],
+      motDePasse: ['', Validators.required],
       seSouvenir: [false]
     });
 
@@ -193,7 +194,7 @@ export class RdvComponent implements OnInit {
         nom: ['', [Validators.required, Validators.minLength(2)]],
         email: ['', [Validators.required, Validators.email]],
         telephone: ['', Validators.required],
-        motDePasse: ['', [Validators.required, Validators.minLength(6)]],
+        motDePasse: ['', [Validators.required, ...passwordPolicyValidators()]],
         confirmation: ['', [Validators.required]],
         cgu: [false, [Validators.requiredTrue]]
       },
@@ -326,7 +327,9 @@ export class RdvComponent implements OnInit {
       },
       error: (err) => {
         this.isSubmitting = false;
-        this.errorMessage = 'Identifiants incorrects ou erreur serveur.';
+        this.errorMessage = err.status === 429
+          ? 'Trop de tentatives de connexion. Réessayez plus tard.'
+          : 'Identifiants incorrects ou erreur serveur.';
       }
     });
 

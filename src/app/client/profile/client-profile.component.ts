@@ -1,4 +1,5 @@
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
+import { passwordPolicyValidators } from '../../shared/validators/password-policy.validator';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -93,7 +94,7 @@ export class ClientProfileComponent implements OnInit {
 
   passwordForm: FormGroup = this.fb.group({
     oldPassword: ['', Validators.required],
-    newPassword: ['', [Validators.required, Validators.minLength(6)]],
+    newPassword: ['', [Validators.required, ...passwordPolicyValidators()]],
     confirmPassword: ['', Validators.required],
   }, { validators: passwordsMatch });
 

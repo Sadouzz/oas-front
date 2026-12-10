@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, switchMap } from 'rxjs';
+import { Observable, switchMap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { CloudinaryUploadResult, MediaUploadEvent, MediaSignature } from '../../shared/models';
 
@@ -23,7 +23,13 @@ export class MediaUploadService {
    */
   upload(file: File, folder?: string): Observable<MediaUploadEvent> {
     return this.getSignature(folder).pipe(
-      switchMap(sig => this.uploadToCloudinary(file, sig)),
+      switchMap(sig => {
+        const isVideo = file.type.startsWith('video/') || /\.(mp4|mov|webm|avi)$/i.test(file.name);
+        const maxBytes = Math.min(sig.maxFileSizeBytes, isVideo ? 100 * 1024 * 1024 : 10 * 1024 * 1024);
+        return file.size > maxBytes
+          ? throwError(() => new Error(`Ce fichier dépasse la limite de ${Math.floor(maxBytes / 1024 / 1024)} Mo.`))
+          : this.uploadToCloudinary(file, sig);
+      })
     );
   }
 
@@ -38,6 +44,7 @@ export class MediaUploadService {
     formData.append('api_key', sig.apiKey);
     formData.append('timestamp', String(sig.timestamp));
     formData.append('signature', sig.signature);
+    formData.append('allowed_formats', sig.allowedFormats);
     if (sig.folder) formData.append('folder', sig.folder);
 
     const url = `https://api.cloudinary.com/v1_1/${sig.cloudName}/auto/upload`;

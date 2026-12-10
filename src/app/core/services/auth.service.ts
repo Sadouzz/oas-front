@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap, map, finalize, shareReplay } from 'rxjs';
+import { Observable, tap, map, finalize, shareReplay, from, firstValueFrom } from 'rxjs';
 import { jwtDecode } from 'jwt-decode';
 import { environment } from '../../../environments/environment';
 import { AuthResponse, LoginRequest, RegisterRequest, CheckAvailabilityResponse } from '../../shared/models';
@@ -134,7 +134,7 @@ export class AuthService {
   refreshToken(): Observable<AuthResponse> {
     if (this.refreshInFlight) return this.refreshInFlight;
 
-    this.refreshInFlight = this.http.post<any>(`${this.api}/refresh`, {}, { withCredentials: true }).pipe(
+    const refreshRequest = () => this.http.post<any>(`${this.api}/refresh`, {}, { withCredentials: true }).pipe(
       map(res => (res && res.data) ? res.data : res),
       tap((response: AuthResponse) => {
         if (response && response.token) {
@@ -148,11 +148,21 @@ export class AuthService {
           }
           this.scheduleAutoRefresh();
         }
-      }),
+      })
+    );
+
+    this.refreshInFlight = this.withCrossTabRefreshLock(refreshRequest).pipe(
       finalize(() => { this.refreshInFlight = undefined; }),
       shareReplay({ bufferSize: 1, refCount: false })
     );
     return this.refreshInFlight;
+  }
+
+  private withCrossTabRefreshLock(request: () => Observable<AuthResponse>): Observable<AuthResponse> {
+    if (typeof navigator === 'undefined' || !navigator.locks) return request();
+    // Refresh cookies are shared by tabs. Serialize rotations so two tabs cannot
+    // present the same one-time token and trigger replay revocation.
+    return from(navigator.locks.request('oas-refresh-token', () => firstValueFrom(request())));
   }
 
   register(data: RegisterRequest): Observable<void> {

@@ -46,7 +46,9 @@ export class LoginComponent {
         this.cdr.markForCheck();
 
         const response = await firstValueFrom(this.authService.login(this.loginModel())).catch(err => {
-          this.errorMessage = err.error?.message || "Impossible de se connecter.";
+          this.errorMessage = err.status === 429
+            ? "Trop de tentatives de connexion. Réessayez plus tard."
+            : err.error?.message || "Impossible de se connecter.";
           this.cdr.markForCheck();
           return null;
         });

@@ -16,5 +16,7 @@ export interface MediaSignature {
   apiKey: string;
   cloudName: string;
   folder: string | null;
+  allowedFormats: string;
+  maxFileSizeBytes: number;
 }
 

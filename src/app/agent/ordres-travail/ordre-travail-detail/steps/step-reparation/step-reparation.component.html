@@ -101,7 +101,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
           <span>Ajouter des fichiers</span>
-          <input type="file" multiple (change)="onFileSelected($event)" accept="image/*,application/pdf,.doc,.docx,.txt,.xls,.xlsx" class="hidden" />
+          <input type="file" multiple (change)="onFileSelected($event)" accept=".jpg,.jpeg,.png,.webp,.pdf,.docx,.txt,.xlsx" class="hidden" />
         </label>
       </div>
 
@@ -110,7 +110,7 @@
         <div (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)"
           class="relative rounded-2xl border-2 border-dashed p-6 text-center transition-all cursor-pointer"
           [ngClass]="dragOver ? 'border-indigo-500 bg-indigo-50/50 scale-[1.005]' : 'border-slate-200 hover:border-indigo-300 hover:bg-slate-50/60'">
-          <input type="file" multiple (change)="onFileSelected($event)" accept="image/*,application/pdf,.doc,.docx,.txt,.xls,.xlsx"
+          <input type="file" multiple (change)="onFileSelected($event)" accept=".jpg,.jpeg,.png,.webp,.pdf,.docx,.txt,.xlsx"
             class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
           <div class="mx-auto flex w-12 h-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 mb-3 shadow-2xs">
             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -121,7 +121,7 @@
             Glissez-déposez vos photos ou documents ici, ou <span class="text-indigo-600 underline">parcourez</span>
           </p>
           <p class="text-xs text-oas-muted mt-1">
-            Images (JPG, PNG, WEBP), Documents (PDF, DOCX, TXT, XLSX). Upload direct et sécurisé.
+            Images (JPG, PNG, WEBP), documents (PDF, DOCX, TXT, XLSX), maximum 10 Mo par fichier.
           </p>
         </div>
 

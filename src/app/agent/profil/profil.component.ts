@@ -1,4 +1,5 @@
 import { Component, inject, OnInit, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
+import { passwordPolicyValidators } from '../../shared/validators/password-policy.validator';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
@@ -94,7 +95,7 @@ export class ProfilComponent implements OnInit {
 
   passwordForm = this.fb.group({
     oldPassword: ['', [Validators.required]],
-    newPassword: ['', [Validators.required, Validators.minLength(4)]],
+    newPassword: ['', [Validators.required, ...passwordPolicyValidators()]],
     confirmPassword: ['', [Validators.required]],
   });
 
