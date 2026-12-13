@@ -243,8 +243,8 @@ export class DashboardComponent implements OnInit {
       etat.ORDRE_DE_TRAVAIL ??
       ((etat.proformaValide ?? 0) + (etat.attenteSortie ?? 0) + (etat.enReparation ?? 0));
     this.ficheStats.paiement = etat.paiement ?? etat.PAIEMENT ?? etat.attentePaiement ?? 0;
-    this.ficheStats.pretALivrer = etat.pretALivrer ?? etat.PRET_A_LIVRER ?? etat.termine ?? 0;
-    this.ficheStats.livre = etat.livre ?? etat.LIVRE ?? 0;
+    this.ficheStats.pretALivrer = etat.pretALivrer ?? etat.PRET_A_LIVRER ?? etat.facturation ?? etat.FACTURATION ?? 0;
+    this.ficheStats.livre = etat.livre ?? etat.LIVRE ?? etat.termine ?? 0;
     this.ficheStats.totalActives = etat.totalActifs ?? (
       this.ficheStats.reception +
       this.ficheStats.diagnostic +
