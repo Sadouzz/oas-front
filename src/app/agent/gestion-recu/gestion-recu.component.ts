@@ -8,12 +8,16 @@ import { RecuService } from './recu.service';
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
 import { AlertComponent } from '../../shared/components/alert/alert.component';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
-import { Observable, Subject, debounceTime, switchMap, of, catchError, map } from 'rxjs';
+import { Observable, Subject, debounceTime, switchMap, of, catchError, map, forkJoin } from 'rxjs';
 import { ClientService } from '../clients/client.service';
 import { ClientListResponse } from '../clients/models/client-model';
 import { extractContent } from '../../shared/models';
 
-export type RecuOnglet = 'en-cours' | 'payes';
+export type RecuOnglet = 'en-cours' | 'payes' | 'historique';
+
+export interface RecuDisplayItem extends RecuListItem {
+  enCours?: boolean;
+}
 
 @Component({
   selector: 'app-gestion-recu',
@@ -31,7 +35,8 @@ export class GestionRecuComponent implements OnInit {
   private clientService = inject(ClientService);
 
   onglet: RecuOnglet = 'en-cours';
-  recus: RecuListItem[] = [];
+  recus: RecuDisplayItem[] = [];
+  private historiqueAll: RecuDisplayItem[] = [];
   loading = true;
   busyId: number | null = null;
 
@@ -73,8 +78,14 @@ export class GestionRecuComponent implements OnInit {
     });
 
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(q => {
-      const onglet: RecuOnglet = q.get('onglet') === 'payes' ? 'payes' : 'en-cours';
-      if (onglet !== this.onglet || this.loading) {
+      const rawOnglet = q.get('onglet');
+      const onglet: RecuOnglet = rawOnglet === 'payes' ? 'payes' : rawOnglet === 'historique' ? 'historique' : 'en-cours';
+      const qNumeroClient = q.get('numeroClient')?.trim() || null;
+      const clientChanged = qNumeroClient !== null && qNumeroClient !== this.numeroClientFilter;
+      if (clientChanged) {
+        this.numeroClientFilter = qNumeroClient;
+      }
+      if (onglet !== this.onglet || clientChanged || this.loading) {
         this.onglet = onglet;
         this.page = 1;
         this.load();
@@ -87,15 +98,79 @@ export class GestionRecuComponent implements OnInit {
   }
 
   get enCours(): boolean { return this.onglet === 'en-cours'; }
+  get isHistorique(): boolean { return this.onglet === 'historique'; }
+
+  get historiqueCountEnCours(): number { return this.historiqueAll.filter(r => r.enCours).length; }
+  get historiqueCountPayes(): number { return this.historiqueAll.filter(r => !r.enCours).length; }
+  get historiqueTotalMontant(): number { return this.historiqueAll.reduce((s, r) => s + (r.montant || 0), 0); }
+  get historiqueTotalPaye(): number { return this.historiqueAll.reduce((s, r) => s + (r.montantPaye || 0), 0); }
+  get historiqueTotalReste(): number {
+    return this.historiqueAll.reduce((s, r) => s + Math.max(0, (r.montant || 0) - (r.montantPaye || 0)), 0);
+  }
 
   setOnglet(onglet: RecuOnglet) {
     if (onglet === this.onglet) return;
-    this.router.navigate([], { relativeTo: this.route, queryParams: { onglet }, replaceUrl: true });
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        onglet,
+        numeroClient: this.numeroClientFilter || undefined,
+      },
+      replaceUrl: true,
+    });
   }
 
   load() {
     this.loading = true;
     this.cdr.markForCheck();
+    const ongletCharge = this.onglet;
+
+    if (this.isHistorique) {
+      const size = this.numeroClientFilter ? 200 : 100;
+      const params = {
+        numeroRecu: this.numeroRecuFilter,
+        numeroClient: this.numeroClientFilter,
+        page: 0,
+        size,
+      };
+      forkJoin({
+        enCours: this.recuService.getEnCours(params).pipe(catchError(() => of({ content: [], totalElements: 0, totalPages: 0, number: 0, size } as RecuPage<RecuListItem>))),
+        payes: this.recuService.getPayes(params).pipe(catchError(() => of({ content: [], totalElements: 0, totalPages: 0, number: 0, size } as RecuPage<RecuListItem>))),
+      }).subscribe({
+        next: ({ enCours, payes }) => {
+          if (ongletCharge !== this.onglet) return;
+          const mapById = new Map<number, RecuDisplayItem>();
+          for (const item of enCours?.content ?? []) {
+            mapById.set(item.id, { ...item, enCours: true });
+          }
+          for (const item of payes?.content ?? []) {
+            if (!mapById.has(item.id)) {
+              mapById.set(item.id, { ...item, enCours: false });
+            }
+          }
+          this.historiqueAll = Array.from(mapById.values()).sort((a, b) => {
+            const ta = a.dateDebut ? new Date(a.dateDebut).getTime() : 0;
+            const tb = b.dateDebut ? new Date(b.dateDebut).getTime() : 0;
+            if (tb !== ta) return tb - ta;
+            return b.id - a.id;
+          });
+          this.applyHistoriquePage();
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
+        error: err => {
+          if (ongletCharge !== this.onglet) return;
+          this.historiqueAll = [];
+          this.recus = [];
+          this.totalElements = 0;
+          this.totalPages = 0;
+          this.loading = false;
+          this.notifyError(this.errMsg(err, "Impossible de charger l'historique des reçus."));
+        },
+      });
+      return;
+    }
+
     const params = {
       numeroRecu: this.numeroRecuFilter,
       numeroClient: this.numeroClientFilter,
@@ -105,11 +180,11 @@ export class GestionRecuComponent implements OnInit {
     const source: Observable<RecuPage<RecuListItem>> = this.enCours
       ? this.recuService.getEnCours(params)
       : this.recuService.getPayes(params);
-    const ongletCharge = this.onglet;
     source.subscribe({
       next: res => {
         if (ongletCharge !== this.onglet) return;
-        this.recus = res?.content ?? [];
+        this.historiqueAll = [];
+        this.recus = (res?.content ?? []).map(item => ({ ...item, enCours: this.enCours }));
         this.totalElements = res?.totalElements ?? this.recus.length;
         this.totalPages = res?.totalPages ?? 1;
         this.loading = false;
@@ -117,6 +192,7 @@ export class GestionRecuComponent implements OnInit {
       },
       error: err => {
         if (ongletCharge !== this.onglet) return;
+        this.historiqueAll = [];
         this.recus = [];
         this.totalElements = 0;
         this.totalPages = 0;
@@ -124,6 +200,14 @@ export class GestionRecuComponent implements OnInit {
         this.notifyError(this.errMsg(err, 'Impossible de charger les reçus.'));
       }
     });
+  }
+
+  private applyHistoriquePage() {
+    this.totalElements = this.historiqueAll.length;
+    this.totalPages = Math.max(1, Math.ceil(this.totalElements / this.pageSize));
+    if (this.page > this.totalPages) this.page = this.totalPages;
+    const start = (this.page - 1) * this.pageSize;
+    this.recus = this.historiqueAll.slice(start, start + this.pageSize);
   }
 
   onNumeroRecuInput(e: Event) { this.numeroRecuFilter = (e.target as HTMLInputElement).value.trim() || null; }
@@ -144,8 +228,16 @@ export class GestionRecuComponent implements OnInit {
 
   get hasFilters(): boolean { return this.numeroRecuFilter !== null || this.numeroClientFilter !== null; }
 
-  prevPage() { if (this.page > 1) { this.page--; this.load(); } }
-  nextPage() { if (this.page < this.totalPages) { this.page++; this.load(); } }
+  prevPage() {
+    if (this.page <= 1) return;
+    this.page--;
+    if (this.isHistorique) { this.applyHistoriquePage(); this.cdr.markForCheck(); } else { this.load(); }
+  }
+  nextPage() {
+    if (this.page >= this.totalPages) return;
+    this.page++;
+    if (this.isHistorique) { this.applyHistoriquePage(); this.cdr.markForCheck(); } else { this.load(); }
+  }
 
   openAddModal() {
     this.showAddModal = true;

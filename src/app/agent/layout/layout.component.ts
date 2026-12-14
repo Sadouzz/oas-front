@@ -128,6 +128,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     '/rendezvous': { label: 'Rendez-vous' },
     '/admin/users': { label: 'Utilisateurs', section: 'Administration' },
     '/admin/pdf-templates': { label: 'Modèles PDF', section: 'Administration' },
+    '/admin/email-templates': { label: "Modèles d'emails & mentions", section: 'Administration' },
     '/admin/history': { label: 'Historique connexions', section: 'Administration' },
     '/admin/activity-logs': { label: "Journal d'activité", section: 'Administration' },
   };

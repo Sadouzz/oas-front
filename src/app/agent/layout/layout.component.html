@@ -576,6 +576,10 @@
                 class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
                 Liste des reçus payés
               </a>
+              <a routerLink="/app/gestion-recu" [queryParams]="{ onglet: 'historique' }" routerLinkActive="oas-sub-active" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'exact', matrixParams: 'ignored', fragment: 'ignored' }"
+                class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
+                Historique des reçus
+              </a>
             </div>
           }
         }
@@ -651,6 +655,10 @@
               <a routerLink="/app/admin/pdf-templates" routerLinkActive="oas-sub-active"
                 class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
                 Modèles PDF
+              </a>
+              <a routerLink="/app/admin/email-templates" routerLinkActive="oas-sub-active"
+                class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
+                Modèles d'emails
               </a>
               <a routerLink="/app/admin/history" routerLinkActive="oas-sub-active"
                 class="flex items-center gap-2 px-3 py-2 rounded-lg text-[#9fb2c8] hover:text-white hover:bg-white/5 transition text-sm">
@@ -1460,6 +1468,10 @@
                 <a routerLink="/app/admin/pdf-templates" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span> Modèles PDF
+                </a>
+                <a routerLink="/app/admin/email-templates" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
+                  class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Modèles d'emails
                 </a>
                 <a routerLink="/app/admin/history" (click)="onSelectLink()" routerLinkActive="oas-sub-active"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#9fb2c8] hover:text-white hover:bg-white/10 transition text-xs font-medium">

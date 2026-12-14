@@ -379,6 +379,10 @@ export const AGENT_PORTAL_ROUTES: Routes = [
               loadComponent: () => import('./admin/pdf-templates/pdf-templates.component').then(m => m.PdfTemplatesComponent),
             },
             {
+              path: 'email-templates', title: "Modèles d'emails & mentions",
+              loadComponent: () => import('./admin/email-templates/email-templates.component').then(m => m.EmailTemplatesComponent),
+            },
+            {
               path: 'users', title: 'Utilisateurs',
               loadComponent: () =>
                 import('./admin/users/users.component').then(m => m.UsersComponent),
