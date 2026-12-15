@@ -9,7 +9,8 @@
     "prebuild": "node set-env.js",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:e2e": "playwright test"
   },
   "private": true,
   "dependencies": {
@@ -44,6 +45,7 @@
     "@angular/build": "^22.3.1",
     "@angular/cli": "^22.3.1",
     "@angular/compiler-cli": "^22.3.3",
+    "@playwright/test": "^1.66.0",
     "@types/aos": "^3.0.8",
     "@types/howler": "^2.2.13",
     "@types/jasmine": "~5.1.0",
