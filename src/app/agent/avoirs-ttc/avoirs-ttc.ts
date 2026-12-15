@@ -585,12 +585,10 @@ export class AvoirsTtc extends BasePaginatedComponent implements OnInit, OnDestr
     if (!layoutKey) return;
     this.service.downloadPdf(a.id, layoutKey).subscribe({
       next: blob => {
-        const url = window.URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = `AvoirTTC_${a.numero || a.id}_${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`;
-        anchor.click();
-        window.URL.revokeObjectURL(url);
+        void this.pdfLayoutDialog.preview(blob, `AvoirTTC_${a.numero || a.id}_${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`).catch(() => {
+          const message = 'Impossible d’ouvrir l’aperçu du PDF.';
+          this.errorMessage = message; this.cdr.markForCheck();
+        });
       },
       error: () => {
         this.errorMessage = 'Erreur lors du téléchargement du PDF.';

@@ -81,6 +81,12 @@
       </div>
     </div>
 
+    @if (recu.avanceDisponible > 0) {
+      <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
+        Avance disponible <strong>{{ fmt(recu.avanceDisponible) }} F CFA</strong>
+      </div>
+    }
+
     <!-- Documents -->
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
       <!-- Factures -->
@@ -98,7 +104,6 @@
                 <th class="px-4 py-2 text-right">Total HT</th>
                 <th class="px-4 py-2 text-right">Total TTC</th>
                 <th class="px-4 py-2 text-right">Payé</th>
-                <th class="px-4 py-2 text-right">Reste</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-oas-line">
@@ -109,17 +114,16 @@
                   <td class="px-4 py-2 text-right">{{ fmt(f.montantHT) }}</td>
                   <td class="px-4 py-2 text-right">{{ fmt(f.montantTotal) }}</td>
                   <td class="px-4 py-2 text-right text-emerald-600">{{ fmt(f.montantPaye) }}</td>
-                  <td class="px-4 py-2 text-right font-semibold" [ngClass]="f.resteAPayer > 0 ? 'text-oas-bad' : 'text-oas-muted'">{{ fmt(f.resteAPayer) }}</td>
                 </tr>
               } @empty {
-                <tr><td colspan="6" class="px-4 py-6 text-center text-oas-muted text-sm">Aucune facture</td></tr>
+                <tr><td colspan="5" class="px-4 py-6 text-center text-oas-muted text-sm">Aucune facture</td></tr>
               }
             </tbody>
             <tfoot class="border-t border-oas-line bg-oas-bg/40">
               <tr>
                 <td colspan="3" class="px-4 py-2 font-bold text-oas-ink">Total factures</td>
                 <td class="px-4 py-2 text-right font-bold text-oas-ink">{{ fmt(recu.totalFactures) }}</td>
-                <td colspan="2"></td>
+                <td></td>
               </tr>
             </tfoot>
           </table>
@@ -173,19 +177,19 @@
       <form class="bg-white rounded-lg border border-oas-line shadow-card p-5 space-y-4" (submit)="$event.preventDefault(); payer()">
         <div class="flex items-center justify-between gap-3 flex-wrap">
           <h2 class="font-bold text-oas-ink">Nouveau versement</h2>
-          <p class="text-xs text-oas-muted">Réparti automatiquement sur les documents impayés, du plus ancien au plus récent.</p>
+          <p class="text-xs text-oas-muted">Réparti automatiquement sur les documents impayés, du plus ancien au plus récent. Le surplus est conservé comme avance.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <label class="text-xs font-semibold text-oas-muted">
             Montant (F CFA)
             <div class="mt-1 flex gap-2">
-              <input type="number" name="montant" min="0.01" step="0.01" [max]="plafondVersement"
+              <input type="number" name="montant" min="0.01" step="0.01"
                      [(ngModel)]="montant" (ngModelChange)="formError = ''" [disabled]="paying" required
                      class="w-full px-3 py-2 rounded-lg border border-oas-line bg-oas-bg text-sm text-oas-ink focus:outline-none focus:ring-2 focus:ring-oas-accent/40 focus:border-oas-accent transition"/>
-              <button type="button" (click)="remplirReste()" [disabled]="paying" title="Saisir le montant maximal"
+              <button type="button" (click)="remplirReste()" [disabled]="paying" title="Saisir le solde dû"
                       class="shrink-0 border border-oas-line text-oas-ink text-xs font-bold px-3 rounded-lg hover:bg-oas-bg transition cursor-pointer">
-                Max
+                Solde dû
               </button>
             </div>
           </label>
@@ -224,15 +228,19 @@
             <li class="px-5 py-4">
               <div class="flex items-center justify-between gap-3 flex-wrap">
                 <div class="flex items-center gap-3">
-                  <span class="font-extrabold text-emerald-600">{{ fmt(v.montant) }} F</span>
+                  <span class="font-extrabold" [class.line-through]="v.dateAnnulation"
+                        [class.text-emerald-600]="!v.dateAnnulation">{{ fmt(v.montant) }} F</span>
+                  @if (v.dateAnnulation) {
+                    <span class="text-xs font-semibold text-oas-bad">Annulé le {{ formatDate(v.dateAnnulation) }}</span>
+                  }
                   @if (v.remarque) { <span class="text-xs text-oas-muted italic">{{ v.remarque }}</span> }
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="text-xs text-oas-muted">{{ formatDate(v.dateVersement) }}</span>
-                  @if (!recu.valide) {
+                  @if (!recu.valide && !v.dateAnnulation) {
                     @if (canUse('PAY')) {
                       <button type="button" (click)="annulerVersement(v)" [disabled]="annulantId !== null"
-                            title="Supprimer ce versement"
+                            title="Annuler ce versement"
                             class="p-1.5 rounded-lg text-oas-bad hover:bg-oas-bad-bg transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
                       @if (annulantId === v.id) { <svg lucideLoader2 class="w-4 h-4 animate-spin"></svg> } @else { <svg lucideTrash2 class="w-4 h-4"></svg> }
                     </button>

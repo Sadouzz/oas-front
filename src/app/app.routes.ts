@@ -5,6 +5,11 @@ import { ForbiddenComponent } from './auth/forbidden/forbidden.component';
 import { noAuthGuard } from './core/guards/no-auth.guard';
 
 export const routes: Routes = [
+  {
+    path: 'document-partage',
+    title: 'Télécharger votre document OAS',
+    loadComponent: () => import('./public/document-partage.component').then(m => m.DocumentPartageComponent),
+  },
 
   {
     path: 'agent',

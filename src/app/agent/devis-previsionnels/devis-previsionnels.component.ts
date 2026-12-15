@@ -211,13 +211,8 @@ export class DevisPrevisionnelsComponent extends BasePaginatedComponent implemen
     if (!layoutKey) return;
     this.service.downloadPdf(id, layoutKey).subscribe({
       next: blob => {
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.target = '_blank';
-        link.rel = 'noopener';
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        void this.pdfLayoutDialog.preview(blob, `devis-${id}.pdf`)
+          .catch(() => this.notifyError('Impossible d’ouvrir l’aperçu du devis.'));
       },
       error: () => this.notifyError('Impossible de télécharger le devis en PDF.'),
     });

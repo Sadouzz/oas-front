@@ -978,7 +978,7 @@ export class ClientsComponent extends BasePaginatedComponent implements OnInit {
         this.portefeuille = response;
         this.portefeuilleForm.reset({ montant: null, modePaiement: 'ESPECE', commentaire: '' });
         this.saving = false;
-        this.showSuccess('Versement ajouté au solde prépayé.');
+        this.showSuccess('Versement enregistré sur le reçu client.');
         this.cdr.markForCheck();
       },
       error: (err: any) => {

@@ -203,7 +203,7 @@
                         }
                       }
                       <button (click)="downloadPdf(f.id)"
-                              class="p-1.5 rounded-lg hover:bg-oas-info-bg text-oas-muted hover:text-oas-info transition cursor-pointer" title="Télécharger PDF">
+                              class="p-1.5 rounded-lg hover:bg-oas-info-bg text-oas-muted hover:text-oas-info transition cursor-pointer" title="Aperçu du PDF">
                         <svg lucideDownload class="w-4 h-4"></svg>
                       </button>
                       <button (click)="openDetail(f)"
@@ -408,10 +408,11 @@
           Supprimer
         </button>
         }
+        <app-document-whatsapp type="notes" [documentId]="selectedNote.id" />
         <button (click)="downloadPdf(selectedNote.id)"
                 class="px-4 py-2 rounded-xl bg-white hover:bg-oas-bg border border-oas-line text-oas-ink font-semibold transition text-xs cursor-pointer flex items-center gap-1.5">
           <svg lucideDownload class="w-4 h-4"></svg>
-          Télécharger PDF
+          Aperçu du PDF
         </button>
         @if (peutValider(selectedNote)) {
           @if (canUse('VALIDATE')) {
@@ -744,7 +745,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-oas-ink mb-1">Montant imputé à la note de prix (FCFA)</label>
-          <input type="number" [(ngModel)]="payMontant" min="1" [max]="noteToPay.resteAPayer"
+          <input type="number" [(ngModel)]="payMontant" min="1"
                  class="w-full px-4 py-3 rounded-xl bg-white border border-oas-line text-oas-ink font-semibold focus:outline-none focus:border-oas-accent focus:ring-1 focus:ring-oas-accent transition"/>
         </div>
 

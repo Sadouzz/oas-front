@@ -95,7 +95,7 @@ export class HistoriqueFacturationComponent implements OnInit, OnDestroy {
   private piecesSeq = 0;
 
   readonly tabs: { key: FacturationTabKey; label: string }[] = [
-    { key: 'ALL', label: 'Tous (5 tableaux)' },
+    { key: 'ALL', label: 'Tous les documents' },
     { key: 'BL', label: 'BL' },
     { key: 'FACTURE', label: 'Factures TTC' },
     { key: 'AVOIR_TTC', label: 'Avoirs TTC' },
@@ -415,12 +415,11 @@ export class HistoriqueFacturationComponent implements OnInit, OnDestroy {
       })
     ).subscribe({
       next: (blob: Blob) => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${prefix}_${item.numero || item.id}.pdf`;
-        a.click();
-        URL.revokeObjectURL(url);
+        void this.pdfLayoutDialog.preview(blob, `${prefix}_${item.numero || item.id}.pdf`)
+          .catch(() => {
+            this.facturationError = `Impossible d’ouvrir l’aperçu du PDF (${item.numero}).`;
+            this.cdr.markForCheck();
+          });
       },
       error: () => {
         this.facturationError = `Impossible de télécharger le PDF (${item.numero}).`;

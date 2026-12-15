@@ -1,8 +1,9 @@
+import { DocumentWhatsappComponent } from '../../shared/components/document-whatsapp.component';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { catchError, finalize, of, Subscription } from 'rxjs';
 import { CommonModule, NgClass } from '@angular/common';
 import { NoteDePrixService } from './note-de-prix.service';
@@ -28,7 +29,7 @@ import {
 @Component({
   selector: 'app-notes-prix',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, NgClass, PaginationComponent, LucideSearch, LucidePlus, LucideX, LucideDownload, LucideEye, LucideBadgeCheck],
+  imports: [DocumentWhatsappComponent, CommonModule, ReactiveFormsModule, FormsModule, NgClass, PaginationComponent, LucideSearch, LucidePlus, LucideX, LucideDownload, LucideEye, LucideBadgeCheck],
   templateUrl: './notes-prix.component.html',
 })
 export class NotesPrixComponent extends BasePaginatedComponent implements OnInit, OnDestroy {
@@ -695,7 +696,7 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
 
   submitPayment() {
     if (!this.noteToPay || this.paySaving) return;
-    if (this.payMontant <= 0 || this.payMontant > this.noteToPay.resteAPayer) {
+    if (this.payMontant <= 0) {
       this.notifyError('Montant invalide');
       return;
     }
@@ -719,7 +720,7 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
             if (this.selectedNote?.id === noteId) this.selectedNote = updated;
           });
         }
-        this.notify('Paiement enregistré avec succès !');
+        this.notify('Versement enregistré sur le reçu client.');
       },
       error: (err: any) => {
         this.paySaving = false;
@@ -733,12 +734,8 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
     if (!layoutKey) return;
     this.service.downloadPdf(id, layoutKey).subscribe({
       next: blob => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `note-de-prix-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`;
-        a.click();
-        URL.revokeObjectURL(url);
+        void this.pdfLayoutDialog.preview(blob, `note-de-prix-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`)
+          .catch(() => this.notifyError('Impossible d’ouvrir l’aperçu du PDF.'));
       },
       error: (err: any) => {
         this.notifyError(err?.error?.message || 'Erreur lors du téléchargement du PDF.');

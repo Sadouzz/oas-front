@@ -972,12 +972,10 @@ export class BonsCommandeComponent extends BasePaginatedComponent implements OnI
     const layoutKey = await this.pdfLayoutDialog.chooseLayout();
     if (!layoutKey) return;
     this.service.downloadPdf(id, layoutKey).subscribe(blob => {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `bon-commande-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
+      void this.pdfLayoutDialog.preview(blob, `bon-commande-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`).catch(() => {
+          const message = 'Impossible d’ouvrir l’aperçu du PDF.';
+          this.notifyError(message);
+        });
     });
   }
 

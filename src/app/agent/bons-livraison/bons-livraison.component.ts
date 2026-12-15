@@ -395,8 +395,10 @@ export class BonsLivraisonComponent extends BasePaginatedComponent implements On
     const layoutKey = await this.pdfLayoutDialog.chooseLayout();
     if (!layoutKey) return;
     this.api.pdf(bon.id, layoutKey).subscribe({ next: blob => {
-      const url = URL.createObjectURL(blob); const link = document.createElement('a');
-      link.href = url; link.download = `${bon.numero}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`; link.click(); URL.revokeObjectURL(url);
+      void this.pdfLayoutDialog.preview(blob, `${bon.numero}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`).catch(() => {
+          const message = 'Impossible d’ouvrir l’aperçu du PDF.';
+          this.errorMessage = message;
+        });
     }, error: () => this.errorMessage = 'Le PDF du bon de livraison ne peut pas être généré.' });
   }
 }

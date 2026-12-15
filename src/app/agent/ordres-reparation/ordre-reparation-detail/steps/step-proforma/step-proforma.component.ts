@@ -740,12 +740,10 @@ export class StepProformaComponent implements OnInit {
     this.proformaService.downloadPdf(this.proformaChargee.id, layoutKey).subscribe({
       next: (blob) => {
         this.telechargementEnCours = false;
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `proforma-${this.proformaChargee.numero || this.proformaChargee.id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`;
-        a.click();
-        window.URL.revokeObjectURL(url);
+        void this.pdfLayoutDialog.preview(blob, `proforma-${this.proformaChargee.numero || this.proformaChargee.id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`).catch(() => {
+          const message = 'Impossible d’ouvrir l’aperçu du PDF.';
+          this.errorMessage = message; this.cdr.markForCheck();
+        });
         this.cdr.markForCheck();
       },
       error: () => {

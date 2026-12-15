@@ -281,12 +281,10 @@ export class StepPretALivrerComponent implements OnInit {
     const layoutKey = await this.pdfLayoutDialog.chooseLayout();
     if (!layoutKey) return;
     this.factureService.downloadPdf(id, layoutKey).subscribe(blob => {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `facture-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
+      void this.pdfLayoutDialog.preview(blob, `facture-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`).catch(() => {
+          const message = 'Impossible d’ouvrir l’aperçu du PDF.';
+          this.errorMessage = message; this.cdr.markForCheck();
+        });
     });
   }
 

@@ -96,12 +96,10 @@ export class BonsReceptionComponent extends BasePaginatedComponent implements On
     if (!layoutKey) return;
     this.service.downloadPdf(id, layoutKey).subscribe({
       next: blob => {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `bon-reception-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
+      void this.pdfLayoutDialog.preview(blob, `bon-reception-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`).catch(() => {
+          const message = 'Impossible d’ouvrir l’aperçu du PDF.';
+          this.notifyError(message);
+        });
       },
       error: () => this.notifyError('Impossible de télécharger le bon de réception.'),
     });

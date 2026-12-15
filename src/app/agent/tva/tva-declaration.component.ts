@@ -1,3 +1,4 @@
+import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -52,6 +53,7 @@ export class TvaDeclarationComponent implements OnInit, OnDestroy {
   data: TvaDeclarationResponseDto | null = null;
   loading = false;
   printingPdf = false;
+  private readonly pdfPreview = inject(PdfLayoutDialogService);
   errorMessage = '';
   successMessage = '';
 
@@ -204,15 +206,11 @@ export class TvaDeclarationComponent implements OnInit, OnDestroy {
       })
     ).subscribe({
       next: (blob) => {
-        const url = URL.createObjectURL(blob);
-        const win = window.open(url, '_blank');
-        if (!win) {
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `Liste-des-factures-${this.selectedMonth || this.currentMonthIso()}.pdf`;
-          a.click();
-        }
-        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        void this.pdfPreview.preview(blob, `Liste-des-factures-${this.selectedMonth || this.currentMonthIso()}.pdf`)
+          .catch(() => {
+            this.errorMessage = 'Impossible d’ouvrir l’aperçu de la déclaration TVA.';
+            this.cdr.markForCheck();
+          });
       },
       error: () => {
         this.errorMessage = 'Impossible de générer le PDF de déclaration TVA.';
