@@ -48,14 +48,10 @@
     "@playwright/test": "^1.66.0",
     "@types/aos": "^3.0.8",
     "@types/howler": "^2.2.13",
-    "@types/jasmine": "~5.1.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "istanbul-lib-instrument": "^6.0.3",
-    "jasmine-core": "~5.6.0",
-    "karma": "~6.4.0",
-    "karma-chrome-launcher": "~3.2.0",
-    "karma-coverage": "~2.2.0",
-    "karma-jasmine": "~5.1.0",
-    "karma-jasmine-html-reporter": "~2.1.0",
-    "typescript": "~6.0.3"
+    "jsdom": "^31.3.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   }
 }

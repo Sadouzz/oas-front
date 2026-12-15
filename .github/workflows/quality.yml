@@ -25,17 +25,12 @@ jobs:
           cache: npm
       - name: Installer les dépendances verrouillées
         run: npm ci
-      - name: Installer Chromium pour Karma et Playwright
+      - name: Installer Chromium pour Playwright
         run: npx playwright install --with-deps chromium
-      - name: Configurer le navigateur headless des specs Angular
-        run: |
-          CHROME_BIN="$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' -print -quit)"
-          test -n "$CHROME_BIN"
-          echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
       - name: Compiler toutes les specs Angular
         run: npx tsc -p tsconfig.spec.json --noEmit
       - name: Exécuter les tests unitaires Angular
-        run: npm test -- --watch=false --browsers=ChromeHeadless --code-coverage
+        run: npm test -- --watch=false --coverage
       - name: Construire l’application
         run: npm run build
       - name: Exécuter les parcours navigateur
