@@ -35,7 +35,7 @@ jobs:
       - name: Compiler toutes les specs Angular
         run: npx tsc -p tsconfig.spec.json --noEmit
       - name: Exécuter les tests unitaires Angular
-        run: npm test -- --watch=false --browsers=ChromeHeadless
+        run: npm test -- --watch=false --browsers=ChromeHeadless --code-coverage
       - name: Construire l’application
         run: npm run build
       - name: Exécuter les parcours navigateur
@@ -46,5 +46,12 @@ jobs:
         with:
           name: frontend-playwright-results
           path: test-results/
+          if-no-files-found: ignore
+      - name: Conserver le rapport de couverture Angular
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage-report
+          path: coverage/
           if-no-files-found: ignore
 
