@@ -1,0 +1,50 @@
+name: OAS Frontend Quality
+
+on:
+  push:
+    branches: ['Sem*']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-tests:
+    name: Specs Angular, build et parcours navigateur
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Installer les dépendances verrouillées
+        run: npm ci
+      - name: Installer Chromium pour Karma et Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Configurer le navigateur headless des specs Angular
+        run: |
+          CHROME_BIN="$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' -print -quit)"
+          test -n "$CHROME_BIN"
+          echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
+      - name: Compiler toutes les specs Angular
+        run: npx tsc -p tsconfig.spec.json --noEmit
+      - name: Exécuter les tests unitaires Angular
+        run: npm test -- --watch=false --browsers=ChromeHeadless
+      - name: Construire l’application
+        run: npm run build
+      - name: Exécuter les parcours navigateur
+        run: npm run test:e2e
+      - name: Conserver les traces navigateur en cas d’échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-playwright-results
+          path: test-results/
+          if-no-files-found: ignore
+
