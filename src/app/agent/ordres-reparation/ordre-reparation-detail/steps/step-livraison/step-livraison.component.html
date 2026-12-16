@@ -10,28 +10,116 @@
   </div>
 } @else {
   <div class="space-y-6">
-    <div class="flex items-center justify-between border-b border-oas-line pb-3">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-oas-line pb-3">
       <h2 class="text-lg font-bold text-oas-ink">Étape 8 · Restitution & Livraison du Véhicule</h2>
       <span class="text-xs text-oas-muted font-mono">{{ loadedOrdre?.numero }}</span>
     </div>
 
-    <div class="p-6 bg-emerald-50 border border-emerald-200 rounded-2xl space-y-4 text-center">
-      <p class="text-base font-bold text-emerald-900">Le véhicule a été entièrement réparé, testé et nettoyé.</p>
-      <p class="text-xs text-emerald-700">Cliquez sur le bouton ci-dessous pour confirmer et enregistrer la remise du véhicule au client.</p>
-    </div>
-      <a [routerLink]="['/app/bons-livraison']" [queryParams]="{ ordreId: ordreId }"
-        class="inline-flex items-center rounded-lg bg-oas-accent px-4 py-2 text-white text-sm font-semibold">
-        Créer le bon de livraison de cet OR
-      </a>
-      <div class="space-y-3">
-        <label for="garantieMois" class="block text-sm font-semibold">Garantie à compter de la restitution (mois)</label>
-        <input id="garantieMois" type="number" min="1" max="120" step="1" [(ngModel)]="garantieMois"
-          class="w-32 rounded-lg border border-oas-line px-3 py-2" />
-        <label class="block text-sm font-semibold">Signature du client à la restitution</label>
-        <canvas #signatureCanvas width="600" height="200" class="w-full max-w-[600px] h-[200px] border border-oas-line rounded-lg touch-none"
-          (mousedown)="commencerSignature($event)" (mousemove)="dessinerSignature($event)" (mouseup)="terminerSignature()"
-          (mouseleave)="terminerSignature()" (touchstart)="commencerSignature($event)" (touchmove)="dessinerSignature($event)" (touchend)="terminerSignature()"></canvas>
-        <button type="button" (click)="effacerSignature()" class="text-sm text-oas-accent">Effacer la signature</button>
+    @if (loadedOrdre?.statut === 'LIVRE') {
+      <div class="p-6 bg-emerald-50 border border-emerald-200 rounded-2xl text-center space-y-2">
+        <p class="text-base font-bold text-emerald-900">Véhicule livré au client.</p>
+        <p class="text-xs text-emerald-700">La restitution a été enregistrée et le client a reçu un email avec son document de facturation.</p>
       </div>
+    } @else {
+      <div class="p-6 bg-emerald-50 border border-emerald-200 rounded-2xl space-y-2 text-center">
+        <p class="text-base font-bold text-emerald-900">Le véhicule a été entièrement réparé, testé et nettoyé.</p>
+        <p class="text-xs text-emerald-700">Réglez la garantie, faites lire et approuver les conditions de livraison au client, puis recueillez sa signature.</p>
+      </div>
+
+      <div class="space-y-5">
+        <!-- 1. Garantie -->
+        <div class="space-y-2">
+          <label for="garantieMois" class="block text-sm font-semibold">1. Garantie à compter de la restitution (mois)</label>
+          <input id="garantieMois" type="number" min="1" max="120" step="1" [ngModel]="garantieMois"
+            (ngModelChange)="changerGarantie($event)"
+            class="w-32 rounded-lg border border-oas-line px-3 py-2" />
+        </div>
+
+        <!-- 2. Conditions -->
+        <div class="space-y-2">
+          <p class="block text-sm font-semibold">2. Conditions de livraison</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" (click)="ouvrirConditions()" [disabled]="!garantieValide()"
+              class="inline-flex items-center gap-2 rounded-lg border border-oas-line bg-white px-4 py-2 text-sm font-semibold text-oas-ink hover:bg-oas-bg transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6M7 4h7l5 5v11a1 1 0 01-1 1H7a1 1 0 01-1-1V5a1 1 0 011-1z" />
+              </svg>
+              Lire les conditions de livraison
+            </button>
+            @if (conditionsApprouvees) {
+              <span class="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                Conditions approuvées par le client
+              </span>
+            } @else {
+              <span class="text-xs text-oas-muted">À lire et approuver avant de signer.</span>
+            }
+          </div>
+        </div>
+
+        <!-- 3. Signature -->
+        @if (conditionsApprouvees) {
+          <div class="space-y-2">
+            <p class="block text-sm font-semibold">3. Signature du client à la restitution</p>
+            <canvas #signatureCanvas width="600" height="200" class="w-full max-w-[600px] h-[200px] border border-oas-line rounded-lg touch-none bg-white"
+              (mousedown)="commencerSignature($event)" (mousemove)="dessinerSignature($event)" (mouseup)="terminerSignature()"
+              (mouseleave)="terminerSignature()" (touchstart)="commencerSignature($event)" (touchmove)="dessinerSignature($event)" (touchend)="terminerSignature()"></canvas>
+            <button type="button" (click)="effacerSignature()" class="text-sm text-oas-accent cursor-pointer">Effacer la signature</button>
+          </div>
+
+          <button type="button" (click)="livrerVehicule()" [disabled]="saving || !signatureDessinee"
+            class="bg-oas-accent hover:bg-oas-accent-dark text-white text-sm font-bold px-6 py-2.5 rounded-xl inline-flex items-center gap-2 transition shadow-lg shadow-oas-accent/25 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer">
+            @if (saving) {
+              <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+              </svg>
+              <span>Livraison en cours...</span>
+            } @else {
+              <span>Signer et livrer le véhicule</span>
+            }
+          </button>
+        }
+      </div>
+    }
+  </div>
+}
+
+@if (conditionsOuvertes) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true"
+    aria-labelledby="conditions-livraison-title" (click)="fermerConditions()">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl space-y-4" (click)="$event.stopPropagation()">
+      <h3 id="conditions-livraison-title" class="text-lg font-bold text-oas-ink">Conditions de livraison</h3>
+      <div class="space-y-3 text-sm text-oas-ink leading-relaxed max-h-[50vh] overflow-y-auto">
+        <p>
+          Pour cette réparation (ordre <span class="font-mono">{{ loadedOrdre?.numero }}</span>), le véhicule
+          <span class="font-semibold">{{ loadedOrdre?.vehicule?.immatriculation }}</span> bénéficie de
+          <span class="font-bold">{{ garantieMois }} mois de garantie</span> à compter de la date de restitution.
+        </p>
+        <p>
+          Après cette période, OAS décline toute responsabilité concernant les travaux réalisés et les pièces remplacées.
+        </p>
+        <p>
+          En signant, le client reconnaît avoir récupéré son véhicule en bon état, conformément aux travaux convenus.
+          Un email lui sera envoyé avec sa facture, ou sa note de prix si la facture n'est pas encore validée.
+        </p>
+      </div>
+      <label class="flex items-start gap-2 text-sm font-medium cursor-pointer">
+        <input type="checkbox" class="mt-0.5 h-4 w-4 accent-oas-accent" [(ngModel)]="conditionsLues" />
+        <span>Le client a lu et approuve les conditions de livraison.</span>
+      </label>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" (click)="fermerConditions()"
+          class="px-4 py-2 rounded-lg border border-oas-line text-sm font-semibold text-oas-ink hover:bg-oas-bg cursor-pointer">
+          Fermer
+        </button>
+        <button type="button" (click)="approuverConditions()" [disabled]="!conditionsLues"
+          class="px-4 py-2 rounded-lg bg-oas-accent text-white text-sm font-semibold hover:bg-oas-accent-dark disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+          Approuver
+        </button>
+      </div>
+    </div>
   </div>
 }

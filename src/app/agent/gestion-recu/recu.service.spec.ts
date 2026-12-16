@@ -16,6 +16,14 @@ describe('RecuService', () => {
 
   afterEach(() => http.verify());
 
+  it('requests the selected page of the combined receipt history', () => {
+    service.getHistorique({ numeroClient: 'CL-12', page: 2, size: 10 }).subscribe();
+    const request = http.expectOne(req => req.url === `${environment.apiUrl}/api/recus/historique`);
+    expect(request.request.params.get('page')).toBe('2');
+    expect(request.request.params.get('numeroClient')).toBe('CL-12');
+    request.flush({ content: [], totalElements: 21, totalPages: 3, number: 2, size: 10 });
+  });
+
   it('omits empty filters while preserving valid zero-based pagination values', () => {
     service.getEnCours({ numeroClient: 'CL-12', numeroRecu: '', page: 0, size: 25 }).subscribe();
 

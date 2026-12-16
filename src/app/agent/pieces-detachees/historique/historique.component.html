@@ -182,7 +182,7 @@
         <div class="flex-1 py-14 flex items-center justify-center text-oas-muted text-sm">Aucun mouvement trouvé</div>
       } @else {
         <div class="overflow-x-auto flex-1">
-          <table class="w-full text-xs min-w-[1020px]">
+          <table class="oas-cards w-full text-xs min-w-[1020px]">
             <thead>
               <tr class="bg-[#2563eb] text-white font-semibold text-[11px] uppercase tracking-wider">
                 <th class="text-left px-2.5 py-3 align-middle min-w-[70px]">Prénom</th>
@@ -405,7 +405,7 @@
             }
           </select>
         </div>
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-semibold text-oas-ink mb-1">Stock magasin *</label>
             <input type="number" formControlName="stockMagasin" min="0"

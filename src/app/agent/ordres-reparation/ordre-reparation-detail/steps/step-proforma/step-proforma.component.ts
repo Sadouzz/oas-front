@@ -1,6 +1,7 @@
 import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { PdfLayoutDialogService } from '../../../../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
+import { PdfViewerService } from '../../../../../shared/components/pdf-viewer/pdf-viewer.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -30,6 +31,7 @@ import { StepProformaResponseDto } from '../../../models/responses';
 export class StepProformaComponent implements OnInit {
   readonly permissionAuth = inject(AuthService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
+  private pdfViewer = inject(PdfViewerService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private ordreService = inject(OrdreReparationService);
@@ -740,9 +742,9 @@ export class StepProformaComponent implements OnInit {
     this.proformaService.downloadPdf(this.proformaChargee.id, layoutKey).subscribe({
       next: (blob) => {
         this.telechargementEnCours = false;
-        void this.pdfLayoutDialog.preview(blob, `proforma-${this.proformaChargee.numero || this.proformaChargee.id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`).catch(() => {
-          const message = 'Impossible d’ouvrir l’aperçu du PDF.';
-          this.errorMessage = message; this.cdr.markForCheck();
+        void this.pdfViewer.openBlob(blob, {
+          title: `Proforma ${this.proformaChargee.numero || '#' + this.proformaChargee.id}`,
+          fileName: `proforma-${this.proformaChargee.numero || this.proformaChargee.id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`,
         });
         this.cdr.markForCheck();
       },

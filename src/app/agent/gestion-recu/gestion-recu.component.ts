@@ -14,7 +14,11 @@ import { ClientService } from '../clients/client.service';
 import { ClientListResponse } from '../clients/models/client-model';
 import { extractContent } from '../../shared/models';
 
-export type RecuOnglet = 'en-cours' | 'payes';
+export type RecuOnglet = 'en-cours' | 'payes' | 'historique';
+
+export interface RecuDisplayItem extends RecuListItem {
+  enCours?: boolean;
+}
 
 @Component({
   selector: 'app-gestion-recu',
@@ -37,7 +41,7 @@ export class GestionRecuComponent implements OnInit {
   private clientService = inject(ClientService);
 
   onglet: RecuOnglet = 'en-cours';
-  recus: RecuListItem[] = [];
+  recus: RecuDisplayItem[] = [];
   loading = true;
   busyId: number | null = null;
 
@@ -79,8 +83,14 @@ export class GestionRecuComponent implements OnInit {
     });
 
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(q => {
-      const onglet: RecuOnglet = q.get('onglet') === 'payes' ? 'payes' : 'en-cours';
-      if (onglet !== this.onglet || this.loading) {
+      const rawOnglet = q.get('onglet');
+      const onglet: RecuOnglet = rawOnglet === 'payes' ? 'payes' : rawOnglet === 'historique' ? 'historique' : 'en-cours';
+      const qNumeroClient = q.get('numeroClient')?.trim() || null;
+      const clientChanged = qNumeroClient !== null && qNumeroClient !== this.numeroClientFilter;
+      if (clientChanged) {
+        this.numeroClientFilter = qNumeroClient;
+      }
+      if (onglet !== this.onglet || clientChanged || this.loading) {
         this.onglet = onglet;
         this.page = 1;
         this.load();
@@ -93,29 +103,46 @@ export class GestionRecuComponent implements OnInit {
   }
 
   get enCours(): boolean { return this.onglet === 'en-cours'; }
+  get isHistorique(): boolean { return this.onglet === 'historique'; }
+
+  get historiqueCountEnCours(): number { return this.recus.filter(r => r.enCours).length; }
+  get historiqueCountPayes(): number { return this.recus.filter(r => !r.enCours).length; }
+  get historiqueTotalMontant(): number { return this.recus.reduce((s, r) => s + (r.montant || 0), 0); }
+  get historiqueTotalPaye(): number { return this.recus.reduce((s, r) => s + (r.montantPaye || 0), 0); }
+  get historiqueTotalReste(): number {
+    return this.recus.reduce((s, r) => s + Math.max(0, (r.montant || 0) - (r.montantPaye || 0)), 0);
+  }
 
   setOnglet(onglet: RecuOnglet) {
     if (onglet === this.onglet) return;
-    this.router.navigate([], { relativeTo: this.route, queryParams: { onglet }, replaceUrl: true });
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        onglet,
+        numeroClient: this.numeroClientFilter || undefined,
+      },
+      replaceUrl: true,
+    });
   }
 
   load() {
     this.loading = true;
     this.cdr.markForCheck();
+    const ongletCharge = this.onglet;
+
     const params = {
       numeroRecu: this.numeroRecuFilter,
       numeroClient: this.numeroClientFilter,
       page: this.page - 1,
       size: this.pageSize,
     };
-    const source: Observable<RecuPage<RecuListItem>> = this.enCours
-      ? this.recuService.getEnCours(params)
-      : this.recuService.getPayes(params);
-    const ongletCharge = this.onglet;
+    const source: Observable<RecuPage<RecuListItem>> = this.isHistorique
+      ? this.recuService.getHistorique(params)
+      : this.enCours ? this.recuService.getEnCours(params) : this.recuService.getPayes(params);
     source.subscribe({
       next: res => {
         if (ongletCharge !== this.onglet) return;
-        this.recus = res?.content ?? [];
+        this.recus = (res?.content ?? []).map(item => ({ ...item, enCours: this.isHistorique ? !item.dateFin : this.enCours }));
         this.totalElements = res?.totalElements ?? this.recus.length;
         this.totalPages = res?.totalPages ?? 1;
         this.loading = false;
@@ -150,8 +177,16 @@ export class GestionRecuComponent implements OnInit {
 
   get hasFilters(): boolean { return this.numeroRecuFilter !== null || this.numeroClientFilter !== null; }
 
-  prevPage() { if (this.page > 1) { this.page--; this.load(); } }
-  nextPage() { if (this.page < this.totalPages) { this.page++; this.load(); } }
+  prevPage() {
+    if (this.page <= 1) return;
+    this.page--;
+    this.load();
+  }
+  nextPage() {
+    if (this.page >= this.totalPages) return;
+    this.page++;
+    this.load();
+  }
 
   openAddModal() {
     this.showAddModal = true;

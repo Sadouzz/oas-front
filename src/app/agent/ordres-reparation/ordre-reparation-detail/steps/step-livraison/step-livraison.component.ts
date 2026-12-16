@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { OrdreReparationService } from '../../../ordre-reparation.service';
 import { AlertComponent } from '../../../../../shared/components/alert/alert.component';
 import { OrdreReparation } from '../../../../../shared/models';
@@ -9,7 +9,7 @@ import { OrdreReparation } from '../../../../../shared/models';
 @Component({
   selector: 'app-step-livraison',
   standalone: true,
-  imports: [CommonModule, FormsModule, AlertComponent, RouterLink],
+  imports: [CommonModule, FormsModule, AlertComponent],
   templateUrl: './step-livraison.component.html'
 })
 export class StepLivraisonComponent implements OnInit {
@@ -26,7 +26,10 @@ export class StepLivraisonComponent implements OnInit {
   errorMessage = '';
   successMessage = '';
   garantieMois = 1;
-  private signatureDessinee = false;
+  conditionsOuvertes = false;
+  conditionsLues = false;
+  conditionsApprouvees = false;
+  signatureDessinee = false;
   private dessinEnCours = false;
   private canvas?: HTMLCanvasElement;
   private ctx?: CanvasRenderingContext2D | null;
@@ -39,6 +42,38 @@ export class StepLivraisonComponent implements OnInit {
       this.ctx.lineCap = 'round';
       this.ctx.strokeStyle = '#102a43';
     }
+  }
+
+  garantieValide(): boolean {
+    return Number.isInteger(this.garantieMois) && this.garantieMois >= 1 && this.garantieMois <= 120;
+  }
+
+  /** Changer la garantie invalide l'approbation : le client doit relire les conditions. */
+  changerGarantie(valeur: number): void {
+    this.garantieMois = valeur;
+    if (this.conditionsApprouvees) {
+      this.conditionsApprouvees = false;
+      this.conditionsLues = false;
+      this.signatureDessinee = false;
+    }
+  }
+
+  ouvrirConditions(): void {
+    if (!this.garantieValide()) {
+      this.errorMessage = 'Indiquez une garantie entre 1 et 120 mois.';
+      return;
+    }
+    this.errorMessage = '';
+    this.conditionsLues = this.conditionsApprouvees;
+    this.conditionsOuvertes = true;
+  }
+
+  fermerConditions(): void { this.conditionsOuvertes = false; }
+
+  approuverConditions(): void {
+    if (!this.conditionsLues) return;
+    this.conditionsApprouvees = true;
+    this.conditionsOuvertes = false;
   }
 
   commencerSignature(event: MouseEvent | TouchEvent): void {
@@ -104,7 +139,11 @@ export class StepLivraisonComponent implements OnInit {
   }
 
   livrerVehicule(): void {
-    if (!this.canvas || !this.signatureDessinee || !Number.isInteger(this.garantieMois) || this.garantieMois < 1 || this.garantieMois > 120) {
+    if (!this.conditionsApprouvees) {
+      this.errorMessage = 'Le client doit lire et approuver les conditions de livraison avant de signer.';
+      return;
+    }
+    if (!this.canvas || !this.signatureDessinee || !this.garantieValide()) {
       this.errorMessage = 'La signature et une garantie entre 1 et 120 mois sont obligatoires.';
       return;
     }
@@ -113,7 +152,7 @@ export class StepLivraisonComponent implements OnInit {
     this.ordreService.restituerVehicule(this.ordreId, this.canvas.toDataURL('image/png'), this.garantieMois).subscribe({
       next: () => {
         this.saving = false;
-        this.successMessage = 'Véhicule remis et livré au client avec succès ! Ordre de réparation clôturé.';
+        this.successMessage = 'Véhicule livré au client. Un email lui a été envoyé avec sa facture (ou sa note de prix).';
         if (this.loadedOrdre) {
           this.loadedOrdre.statut = 'LIVRE';
         }

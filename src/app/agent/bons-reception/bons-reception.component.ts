@@ -8,6 +8,7 @@ import { PaginationComponent } from '../../shared/components/pagination/paginati
 import { BasePaginatedComponent } from '../../shared/components/base-paginated.component';
 import { LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideX, LucideDownload, LucideTruck } from '@lucide/angular';
 import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
+import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.service';
 
 @Component({
   selector: 'app-bons-reception',
@@ -25,6 +26,7 @@ export class BonsReceptionComponent extends BasePaginatedComponent implements On
   private cdr = inject(ChangeDetectorRef);
   private service = inject(BonDeReceptionService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
+  private pdfViewer = inject(PdfViewerService);
 
   bons: BonDeReception[] = [];
   filtered: BonDeReception[] = [];
@@ -96,9 +98,9 @@ export class BonsReceptionComponent extends BasePaginatedComponent implements On
     if (!layoutKey) return;
     this.service.downloadPdf(id, layoutKey).subscribe({
       next: blob => {
-      void this.pdfLayoutDialog.preview(blob, `bon-reception-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`).catch(() => {
-          const message = 'Impossible d’ouvrir l’aperçu du PDF.';
-          this.notifyError(message);
+        void this.pdfViewer.openBlob(blob, {
+          title: `Bon de réception #${id}`,
+          fileName: `bon-reception-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`,
         });
       },
       error: () => this.notifyError('Impossible de télécharger le bon de réception.'),

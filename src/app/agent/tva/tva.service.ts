@@ -44,8 +44,20 @@ export class TvaService {
     });
   }
 
-  addFactureAchetee(payload: FactureAcheteeRequest): Observable<FactureAcheteeResponse> {
-    return this.http.post<FactureAcheteeResponse>(`${this.api}/factures-achetees`, payload);
+  addFactureAchetee(payload: FactureAcheteeRequest, pdf?: File | null): Observable<FactureAcheteeResponse> {
+    if (!pdf) {
+      return this.http.post<FactureAcheteeResponse>(`${this.api}/factures-achetees`, payload);
+    }
+    const form = new FormData();
+    if (payload.numeroFacture) form.append('numeroFacture', payload.numeroFacture);
+    form.append('dateFacture', payload.dateFacture);
+    form.append('montantTva', String(payload.montantTva));
+    form.append('pdf', pdf, pdf.name);
+    return this.http.post<FactureAcheteeResponse>(`${this.api}/factures-achetees`, form);
+  }
+
+  getFactureAcheteePdf(id: number): Observable<Blob> {
+    return this.http.get(`${this.api}/factures-achetees/${id}/pdf`, { responseType: 'blob' });
   }
 
   deleteFactureAchetee(id: number): Observable<void> {

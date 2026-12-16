@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, forwardRef, ElementRef, HostListener } from '@angular/core';
+import { Component, Input, Output, EventEmitter, forwardRef, ElementRef, HostListener, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
@@ -95,7 +95,7 @@ import { CommonModule } from '@angular/common';
     </div>
   `
 })
-export class SearchableSelectComponent implements ControlValueAccessor {
+export class SearchableSelectComponent implements ControlValueAccessor, OnInit, OnDestroy {
   @Input() options: any[] = [];
   @Input() bindValue: string = 'id';
   @Input() bindLabel: string | ((opt: any) => string) = 'nom';
@@ -118,11 +118,36 @@ export class SearchableSelectComponent implements ControlValueAccessor {
   onChange: any = () => {};
   onTouch: any = () => {};
 
-  constructor(private eRef: ElementRef) {}
+  constructor(private eRef: ElementRef, private zone: NgZone) {}
 
-  @HostListener('document:click', ['$event'])
-  clickout(event: any) {
-    if (!this.eRef.nativeElement.contains(event.target)) {
+  // Écoute en phase de capture : fonctionne même si un parent (modale, carte...)
+  // fait stopPropagation() sur ses clics.
+  private readonly outsidePointerListener = (event: Event) => {
+    if (!this.open) return;
+    if (!this.eRef.nativeElement.contains(event.target as Node)) {
+      this.zone.run(() => this.close());
+    }
+  };
+
+  ngOnInit(): void {
+    this.zone.runOutsideAngular(() =>
+      document.addEventListener('pointerdown', this.outsidePointerListener, true));
+  }
+
+  ngOnDestroy(): void {
+    document.removeEventListener('pointerdown', this.outsidePointerListener, true);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    if (this.open) this.close();
+  }
+
+  // Fermeture quand le focus quitte le composant (touche Tab)
+  @HostListener('focusout', ['$event'])
+  onFocusOut(event: FocusEvent) {
+    const next = event.relatedTarget as Node | null;
+    if (this.open && next && !this.eRef.nativeElement.contains(next)) {
       this.close();
     }
   }

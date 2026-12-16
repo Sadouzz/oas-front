@@ -3,7 +3,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, finalize, of, Subscription } from 'rxjs';
 import { CommonModule, NgClass } from '@angular/common';
 import { NoteDePrixService } from './note-de-prix.service';
@@ -18,6 +18,7 @@ import { PaginationComponent } from '../../shared/components/pagination/paginati
 import { BasePaginatedComponent } from '../../shared/components/base-paginated.component';
 import { UserModel, VehiculeModel, OrdreReparation, extractContent } from '../../shared/models';
 import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
+import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.service';
 import {
   EnrichableLignePiece,
   PieceLigneType,
@@ -29,7 +30,7 @@ import {
 @Component({
   selector: 'app-notes-prix',
   standalone: true,
-  imports: [DocumentWhatsappComponent, CommonModule, ReactiveFormsModule, FormsModule, NgClass, PaginationComponent, LucideSearch, LucidePlus, LucideX, LucideDownload, LucideEye, LucideBadgeCheck],
+  imports: [DocumentWhatsappComponent, CommonModule, ReactiveFormsModule, FormsModule, RouterLink, NgClass, PaginationComponent, LucideSearch, LucidePlus, LucideX, LucideDownload, LucideEye, LucideBadgeCheck],
   templateUrl: './notes-prix.component.html',
 })
 export class NotesPrixComponent extends BasePaginatedComponent implements OnInit, OnDestroy {
@@ -49,6 +50,7 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
   private ordreReparationService = inject(OrdreReparationService);
   private avoirHtService = inject(AvoirHTService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
+  private pdfViewer = inject(PdfViewerService);
 
   notes: NoteDePrixModel[] = [];
   filtered: NoteDePrixModel[] = [];
@@ -734,8 +736,10 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
     if (!layoutKey) return;
     this.service.downloadPdf(id, layoutKey).subscribe({
       next: blob => {
-        void this.pdfLayoutDialog.preview(blob, `note-de-prix-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`)
-          .catch(() => this.notifyError('Impossible d’ouvrir l’aperçu du PDF.'));
+        void this.pdfViewer.openBlob(blob, {
+          title: `Note de prix #${id}`,
+          fileName: `note-de-prix-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`,
+        });
       },
       error: (err: any) => {
         this.notifyError(err?.error?.message || 'Erreur lors du téléchargement du PDF.');

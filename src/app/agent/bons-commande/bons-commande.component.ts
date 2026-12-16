@@ -19,6 +19,7 @@ import { LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideX, LucideDo
 import { SearchableSelectComponent } from '../../shared/components/searchable-select/searchable-select.component';
 import { FiscalConfigurationService } from '../gestion-tva/fiscal-configuration.service';
 import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
+import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.service';
 
 @Component({
   selector: 'app-bons-commande',
@@ -44,6 +45,7 @@ export class BonsCommandeComponent extends BasePaginatedComponent implements OnI
   private route = inject(ActivatedRoute);
   private fiscalConfigurationService = inject(FiscalConfigurationService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
+  private pdfViewer = inject(PdfViewerService);
   tvaRate = 18;
 
   bons: BonDeCommande[] = [];
@@ -972,10 +974,10 @@ export class BonsCommandeComponent extends BasePaginatedComponent implements OnI
     const layoutKey = await this.pdfLayoutDialog.chooseLayout();
     if (!layoutKey) return;
     this.service.downloadPdf(id, layoutKey).subscribe(blob => {
-      void this.pdfLayoutDialog.preview(blob, `bon-commande-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`).catch(() => {
-          const message = 'Impossible d’ouvrir l’aperçu du PDF.';
-          this.notifyError(message);
-        });
+      void this.pdfViewer.openBlob(blob, {
+        title: `Bon de commande #${id}`,
+        fileName: `bon-commande-${id}-${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`,
+      });
     });
   }
 

@@ -17,6 +17,7 @@ import { PaginationComponent } from '../../shared/components/pagination/paginati
 import { BasePaginatedComponent } from '../../shared/components/base-paginated.component';
 import { AlertComponent } from '../../shared/components/alert/alert.component';
 import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
+import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.service';
 import { AuthService } from '../../core/services/auth.service';
 import {
   AvoirLigneMainDoeuvreInput,
@@ -76,6 +77,7 @@ export class AvoirsHt extends BasePaginatedComponent implements OnInit, OnDestro
   private noteDePrixService = inject(NoteDePrixService);
   private route = inject(ActivatedRoute);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
+  private pdfViewer = inject(PdfViewerService);
 
   avoirs: AvoirHT[] = [];
   filtered: AvoirHT[] = [];
@@ -561,9 +563,9 @@ export class AvoirsHt extends BasePaginatedComponent implements OnInit, OnDestro
     if (!layoutKey) return;
     this.service.downloadPdf(a.id, layoutKey).subscribe({
       next: blob => {
-        void this.pdfLayoutDialog.preview(blob, `AvoirHT_${a.numero || a.id}_${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`).catch(() => {
-          const message = 'Impossible d’ouvrir l’aperçu du PDF.';
-          this.errorMessage = message; this.cdr.markForCheck();
+        void this.pdfViewer.openBlob(blob, {
+          title: `Avoir HT ${a.numero || a.id}`,
+          fileName: `AvoirHT_${a.numero || a.id}_${layoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete'}.pdf`,
         });
       },
       error: () => {

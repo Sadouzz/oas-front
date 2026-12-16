@@ -16,10 +16,12 @@ import { BasePaginatedComponent } from '../../shared/components/base-paginated.c
 import { LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideX, LucideArchive, LucideArchiveRestore } from '@lucide/angular';
 import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
 
+import { ExcelImportComponent } from '../../shared/components/excel-import/excel-import.component';
+
 @Component({
   selector: 'app-pieces-detachees',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, DecimalPipe, NgClass, AlertComponent, PaginationComponent, SearchableSelectComponent],
+  imports: [ReactiveFormsModule, FormsModule, DecimalPipe, NgClass, AlertComponent, PaginationComponent, SearchableSelectComponent, ExcelImportComponent],
   templateUrl: './pieces-detachees.component.html',
 })
 export class PiecesDetacheesComponent extends BasePaginatedComponent implements OnInit {

@@ -394,6 +394,13 @@ export const AGENT_PORTAL_ROUTES: Routes = [
               loadComponent: () => import('./admin/pdf-templates/pdf-templates.component').then(m => m.PdfTemplatesComponent),
             },
             {
+              path: 'email-templates',
+              title: "Modèles d'emails & mentions",
+              canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER'])],
+              loadComponent: () =>
+                import('./admin/email-templates/email-templates.component').then(m => m.EmailTemplatesComponent),
+            },
+            {
               path: 'users',
               canActivate: [multiRoleGuard(['ROLE_SUPER_AGENT', 'ROLE_MASTER'])],
               loadComponent: () =>

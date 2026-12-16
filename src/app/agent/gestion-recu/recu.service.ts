@@ -20,6 +20,10 @@ export class RecuService {
     return this.http.get<RecuPage<RecuListItem>>(`${this.apiUrl}/payes`, { params: this.toParams(params) });
   }
 
+  getHistorique(params: RecuSearchParams = {}): Observable<RecuPage<RecuListItem>> {
+    return this.http.get<RecuPage<RecuListItem>>(`${this.apiUrl}/historique`, { params: this.toParams(params) });
+  }
+
   /** Crée ou met à jour le reçu en cours du client. */
   ouvrirPourClient(clientId: number): Observable<RecuDetail> {
     return this.http.post<RecuDetail>(`${this.apiUrl}/client/${clientId}`, null);

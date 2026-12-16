@@ -26,7 +26,14 @@ const RUBRIQUES_EXCLUES_FICHE_ATELIER = new Set(['peinture', 'tolerie']);
 const RUBRIQUES_AJOUTEES_FICHE_ATELIER = ['Carrosserie', 'Pneumatique', 'Vitrage', 'Lavage'];
 
 function normaliserRubrique(nom: string): string {
-  return nom.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr');
+  // Ignore accents, casse, ponctuation, caract\u00e8res invisibles et espaces multiples :
+  // \u00ab Lavage \u00bb, \u00ab lavage. \u00bb ou \u00ab Lavage \u00bb suivi d'un espace ins\u00e9cable sont une seule rubrique.
+  return (nom || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('fr')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
 }
 
 function preparerRubriquesFicheAtelier(rubriques: string[]): string[] {
@@ -243,7 +250,11 @@ export class FichesAtelier implements OnInit {
       this.addReception(r, existing ? existing.etat : null);
     });
 
+    const defautsVus = new Set<string>();
     this.defaultDefauts.forEach(d => {
+      const cle = normaliserRubrique(d);
+      if (!cle || defautsVus.has(cle)) return;
+      defautsVus.add(cle);
       const existing = existingDefautsMap.get(d.trim().toLowerCase());
       this.addDefaut(
         d,
@@ -641,36 +652,15 @@ export class FichesAtelier implements OnInit {
       conditionsAcceptees: this.conditionsAcceptees
     };
 
+    // Le backend passe lui-même le rendez-vous lié au statut TERMINE lors de la création.
     this.service.create(request).subscribe({
       next: () => {
-        if (rdvId) {
-          this.rdvService.updateStatut(rdvId, 'TERMINE').subscribe({
-            next: () => {
-              this.saving = false;
-              this.success = "Fiche atelier créée avec succès !";
-              this.cdr.markForCheck();
-              setTimeout(() => {
-                this.router.navigate(['/app/fiches-atelier']);
-              }, 1200);
-            },
-            error: () => {
-              this.saving = false;
-              this.success = "Fiche atelier créée avec succès !";
-              this.cdr.markForCheck();
-              setTimeout(() => {
-                this.router.navigate(['/app/fiches-atelier']);
-              }, 1200);
-            }
-          });
-        } else {
-          this.saving = false;
-          this.success = "Fiche atelier créée avec succès !";
-          
-          this.cdr.markForCheck();
-          setTimeout(() => {
-            this.router.navigate(['/app/fiches-atelier']);
-          }, 1200);
-        }
+        this.saving = false;
+        this.success = "Fiche atelier créée avec succès !";
+        this.cdr.markForCheck();
+        setTimeout(() => {
+          this.router.navigate(['/app/fiches-atelier']);
+        }, 800);
       },
       error: (err) => {
         this.saving = false;

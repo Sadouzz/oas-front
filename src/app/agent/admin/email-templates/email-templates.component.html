@@ -1,0 +1,391 @@
+<div class="space-y-5">
+  @if (accessDenied) {
+    <div class="rounded-xl border border-oas-line bg-white px-6 py-16 text-center shadow-sm">
+      <h1 class="text-xl font-bold text-oas-ink">Accès refusé</h1>
+      <p class="mt-2 text-sm text-oas-muted">
+        La configuration des modèles d'emails et mentions est réservée aux profils Super Agent et Master.
+      </p>
+    </div>
+  } @else {
+    <!-- En-tête -->
+    <header class="flex flex-col gap-3 rounded-xl border border-oas-line bg-white px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h1 class="text-2xl font-extrabold text-oas-ink">Modèles d'emails & mentions</h1>
+        <p class="mt-1 text-sm text-oas-muted">
+          Personnalisez les messages clients (garantie, factures, notifications) et les mentions légales des PDF Proforma.
+        </p>
+      </div>
+      <button
+        type="button"
+        (click)="load()"
+        [disabled]="loading || saving || resetting"
+        class="inline-flex items-center gap-2 self-start rounded-xl border border-oas-line bg-white px-4 py-2 text-sm font-semibold text-oas-ink transition hover:bg-oas-bg disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer sm:self-auto"
+      >
+        <svg class="h-4 w-4" [class.animate-spin]="loading" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span>Actualiser</span>
+      </button>
+    </header>
+
+    <app-alert [success]="successMessage" [error]="errorMessage" />
+
+    @if (loading && templates.length === 0) {
+      <div class="flex flex-col items-center justify-center rounded-xl border border-oas-line bg-white py-20 text-oas-muted shadow-sm">
+        <span class="mb-3 h-8 w-8 animate-spin rounded-full border-4 border-oas-accent/25 border-t-oas-accent"></span>
+        <p class="text-sm font-medium">Chargement des modèles...</p>
+      </div>
+    } @else {
+      <div class="grid gap-5 xl:grid-cols-[360px_minmax(0,1fr)]">
+        <!-- Colonne gauche : Filtres + liste des modèles -->
+        <aside class="flex flex-col rounded-xl border border-oas-line bg-white p-4 shadow-sm xl:max-h-[calc(100vh-11rem)]">
+          <div class="space-y-3 border-b border-oas-line pb-3">
+            <div class="relative">
+              <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-oas-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="text"
+                [(ngModel)]="searchKeyword"
+                placeholder="Rechercher un code, libellé ou texte..."
+                class="w-full rounded-lg border border-oas-line bg-oas-bg py-2 pl-9 pr-3 text-sm text-oas-ink focus:border-oas-accent focus:outline-none focus:ring-2 focus:ring-oas-accent/30"
+              />
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                (click)="activeCategory = 'ALL'"
+                class="rounded-lg px-2.5 py-1 text-xs font-bold transition cursor-pointer"
+                [class.bg-oas-accent]="activeCategory === 'ALL'"
+                [class.text-white]="activeCategory === 'ALL'"
+                [class.bg-oas-bg]="activeCategory !== 'ALL'"
+                [class.text-oas-muted]="activeCategory !== 'ALL'"
+              >
+                Tous ({{ templates.length }})
+              </button>
+              <button
+                type="button"
+                (click)="activeCategory = 'CLIENT_EMAIL'"
+                class="rounded-lg px-2.5 py-1 text-xs font-bold transition cursor-pointer"
+                [class.bg-oas-accent]="activeCategory === 'CLIENT_EMAIL'"
+                [class.text-white]="activeCategory === 'CLIENT_EMAIL'"
+                [class.bg-oas-bg]="activeCategory !== 'CLIENT_EMAIL'"
+                [class.text-oas-muted]="activeCategory !== 'CLIENT_EMAIL'"
+              >
+                Emails clients ({{ clientEmailCount }})
+              </button>
+              <button
+                type="button"
+                (click)="activeCategory = 'PROFORMA_NOTICE'"
+                class="rounded-lg px-2.5 py-1 text-xs font-bold transition cursor-pointer"
+                [class.bg-oas-accent]="activeCategory === 'PROFORMA_NOTICE'"
+                [class.text-white]="activeCategory === 'PROFORMA_NOTICE'"
+                [class.bg-oas-bg]="activeCategory !== 'PROFORMA_NOTICE'"
+                [class.text-oas-muted]="activeCategory !== 'PROFORMA_NOTICE'"
+              >
+                Mentions PDF Proforma ({{ proformaNoticeCount }})
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-3 flex-1 space-y-4 overflow-y-auto pr-1">
+            @if (filteredTemplates.length === 0) {
+              <p class="py-10 text-center text-sm text-oas-muted">Aucun modèle ne correspond à votre filtre.</p>
+            } @else {
+              @if (proformaNoticeTemplates.length > 0) {
+                <section class="space-y-1.5">
+                  <h2 class="px-1 text-[11px] font-extrabold uppercase tracking-wider text-oas-muted">
+                    Mentions PDF Proforma
+                  </h2>
+                  @for (item of proformaNoticeTemplates; track item.code) {
+                    <button
+                      type="button"
+                      (click)="selectTemplate(item)"
+                      class="w-full rounded-xl border p-3 text-left transition cursor-pointer"
+                      [class.border-oas-accent]="selected?.code === item.code"
+                      [class.bg-oas-accent-bg]="selected?.code === item.code"
+                      [class.border-oas-line]="selected?.code !== item.code"
+                      [class.hover:bg-oas-bg]="selected?.code !== item.code"
+                    >
+                      <div class="flex items-start justify-between gap-2">
+                        <span class="text-sm font-bold text-oas-ink leading-snug">{{ item.libelle }}</span>
+                        <span class="shrink-0 rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 border border-indigo-200">
+                          PDF
+                        </span>
+                      </div>
+                      <p class="mt-1 font-mono text-[11px] text-oas-muted">{{ item.code }}</p>
+                    </button>
+                  }
+                </section>
+              }
+
+              @if (clientEmailTemplates.length > 0) {
+                <section class="space-y-1.5">
+                  <h2 class="px-1 text-[11px] font-extrabold uppercase tracking-wider text-oas-muted">
+                    Emails clients
+                  </h2>
+                  @for (item of clientEmailTemplates; track item.code) {
+                    <button
+                      type="button"
+                      (click)="selectTemplate(item)"
+                      class="w-full rounded-xl border p-3 text-left transition cursor-pointer"
+                      [class.border-oas-accent]="selected?.code === item.code"
+                      [class.bg-oas-accent-bg]="selected?.code === item.code"
+                      [class.border-oas-line]="selected?.code !== item.code"
+                      [class.hover:bg-oas-bg]="selected?.code !== item.code"
+                    >
+                      <div class="flex items-start justify-between gap-2">
+                        <span class="text-sm font-bold text-oas-ink leading-snug">{{ item.libelle }}</span>
+                        @if (isKeyGuaranteeTemplate(item.code)) {
+                          <span class="shrink-0 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200">
+                            Garantie
+                          </span>
+                        }
+                      </div>
+                      <p class="mt-1 font-mono text-[11px] text-oas-muted">{{ item.code }}</p>
+                    </button>
+                  }
+                </section>
+              }
+            }
+          </div>
+        </aside>
+
+        <!-- Colonne droite : Éditeur + variables + aperçu -->
+        <main class="rounded-xl border border-oas-line bg-white p-5 shadow-sm sm:p-6">
+          @if (!selected) {
+            <div class="py-16 text-center text-sm text-oas-muted">
+              Sélectionnez un modèle dans la liste pour modifier son contenu.
+            </div>
+          } @else {
+            <!-- En-tête du modèle sélectionné -->
+            <div class="flex flex-col gap-3 border-b border-oas-line pb-4 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-lg font-extrabold text-oas-ink">{{ selected.libelle }}</h2>
+                  @if (selectedIsProformaNotice) {
+                    <span class="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">
+                      Mention PDF Proforma
+                    </span>
+                  } @else {
+                    <span class="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-sky-700">
+                      Email client
+                    </span>
+                  }
+                  @if (form.dirty) {
+                    <span class="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                      Non enregistré
+                    </span>
+                  }
+                </div>
+                <p class="mt-1 text-xs text-oas-muted">
+                  Code : <code class="rounded bg-oas-bg px-1.5 py-0.5 font-mono text-oas-ink">{{ selected.code }}</code>
+                  @if (selected.updatedAt) {
+                    <span class="ml-2">· Mis à jour le {{ selected.updatedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                  }
+                </p>
+              </div>
+
+              <button
+                type="button"
+                (click)="resetToDefault()"
+                [disabled]="saving || resetting"
+                class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+              >
+                @if (resetting) {
+                  <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-red-700 border-t-transparent"></span>
+                  <span>Réinitialisation...</span>
+                } @else {
+                  <span>Réinitialiser par défaut</span>
+                }
+              </button>
+            </div>
+
+            @if (selectedIsProformaNotice) {
+              <div class="mt-4 rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-3 text-xs leading-relaxed text-indigo-900">
+                <strong>Mention PDF Proforma :</strong> seul le champ <strong>Contenu principal de l'encadré</strong> est injecté dans le document PDF généré. Les champs <em>Introduction</em> et <em>Note de bas de message</em> restent automatiquement vides (<code>""</code>).
+              </div>
+            }
+
+            <!-- Badges variables cliquables -->
+            <div class="mt-4 rounded-xl border border-oas-line bg-oas-bg/60 p-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs font-bold text-oas-ink">
+                  Variables disponibles
+                  <span class="font-normal text-oas-muted">(cliquez sur une variable pour l'insérer dans le champ actif)</span>
+                </p>
+                @if (copiedToken) {
+                  <span class="text-xs font-semibold text-emerald-700">{{ copiedToken }} inséré</span>
+                }
+              </div>
+              @if (selectedPlaceholders.length > 0) {
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                  @for (token of selectedPlaceholders; track token) {
+                    <button
+                      type="button"
+                      (click)="insertPlaceholder(token)"
+                      [disabled]="saving || resetting"
+                      class="rounded-lg border border-oas-line bg-white px-2.5 py-1 font-mono text-xs font-semibold text-oas-accent shadow-sm transition hover:border-oas-accent hover:bg-oas-accent-bg disabled:opacity-50 cursor-pointer"
+                      title="Insérer {{ token }}"
+                    >
+                      {{ token }}
+                    </button>
+                  }
+                </div>
+              } @else {
+                <p class="mt-1.5 text-xs text-oas-muted">
+                  {{ selected.placeholdersDisponibles || 'Aucune variable dynamique pour ce modèle.' }}
+                </p>
+              }
+            </div>
+
+            <!-- Formulaire -->
+            <form [formGroup]="form" (ngSubmit)="save()" class="mt-5 space-y-4">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <label class="block text-xs font-bold text-oas-ink">
+                  Surtitre <span class="text-red-500">*</span>
+                  <input
+                    type="text"
+                    formControlName="eyebrow"
+                    maxlength="120"
+                    (focus)="onFieldFocus('eyebrow', $event)"
+                    class="mt-1.5 w-full rounded-xl border border-oas-line bg-white px-3 py-2 text-sm font-normal text-oas-ink focus:border-oas-accent focus:outline-none focus:ring-2 focus:ring-oas-accent/30"
+                    [class.border-red-500]="form.controls.eyebrow.invalid && form.controls.eyebrow.touched"
+                  />
+                  @if (form.controls.eyebrow.invalid && form.controls.eyebrow.touched) {
+                    <span class="mt-1 block text-[11px] font-normal text-red-600">Le surtitre est obligatoire.</span>
+                  }
+                </label>
+
+                <label class="block text-xs font-bold text-oas-ink">
+                  Titre de l'encadré <span class="text-red-500">*</span>
+                  <input
+                    type="text"
+                    formControlName="sectionTitle"
+                    maxlength="150"
+                    (focus)="onFieldFocus('sectionTitle', $event)"
+                    class="mt-1.5 w-full rounded-xl border border-oas-line bg-white px-3 py-2 text-sm font-normal text-oas-ink focus:border-oas-accent focus:outline-none focus:ring-2 focus:ring-oas-accent/30"
+                    [class.border-red-500]="form.controls.sectionTitle.invalid && form.controls.sectionTitle.touched"
+                  />
+                  @if (form.controls.sectionTitle.invalid && form.controls.sectionTitle.touched) {
+                    <span class="mt-1 block text-[11px] font-normal text-red-600">Le titre de l'encadré est obligatoire.</span>
+                  }
+                </label>
+              </div>
+
+              <label class="block text-xs font-bold text-oas-ink">
+                Titre principal <span class="text-red-500">*</span>
+                <input
+                  type="text"
+                  formControlName="title"
+                  maxlength="200"
+                  (focus)="onFieldFocus('title', $event)"
+                  class="mt-1.5 w-full rounded-xl border border-oas-line bg-white px-3 py-2 text-sm font-normal text-oas-ink focus:border-oas-accent focus:outline-none focus:ring-2 focus:ring-oas-accent/30"
+                  [class.border-red-500]="form.controls.title.invalid && form.controls.title.touched"
+                />
+                @if (form.controls.title.invalid && form.controls.title.touched) {
+                  <span class="mt-1 block text-[11px] font-normal text-red-600">Le titre principal est obligatoire.</span>
+                }
+              </label>
+
+              @if (!selectedIsProformaNotice) {
+                <label class="block text-xs font-bold text-oas-ink">
+                  Paragraphe d'introduction <span class="font-normal text-oas-muted">(optionnel)</span>
+                  <textarea
+                    formControlName="intro"
+                    rows="3"
+                    (focus)="onFieldFocus('intro', $event)"
+                    class="mt-1.5 w-full rounded-xl border border-oas-line bg-white px-3 py-2 text-sm font-normal text-oas-ink focus:border-oas-accent focus:outline-none focus:ring-2 focus:ring-oas-accent/30"
+                  ></textarea>
+                </label>
+              }
+
+              <label class="block text-xs font-bold text-oas-ink">
+                Contenu principal de l'encadré <span class="text-red-500">*</span>
+                <textarea
+                  formControlName="sectionBody"
+                  rows="5"
+                  (focus)="onFieldFocus('sectionBody', $event)"
+                  class="mt-1.5 w-full rounded-xl border border-oas-line bg-white px-3 py-2 text-sm font-normal leading-relaxed text-oas-ink focus:border-oas-accent focus:outline-none focus:ring-2 focus:ring-oas-accent/30"
+                  [class.border-red-500]="form.controls.sectionBody.invalid && form.controls.sectionBody.touched"
+                ></textarea>
+                @if (form.controls.sectionBody.invalid && form.controls.sectionBody.touched) {
+                  <span class="mt-1 block text-[11px] font-normal text-red-600">Le contenu principal est obligatoire.</span>
+                }
+              </label>
+
+              @if (!selectedIsProformaNotice) {
+                <label class="block text-xs font-bold text-oas-ink">
+                  Note de bas de message <span class="font-normal text-oas-muted">(optionnel)</span>
+                  <textarea
+                    formControlName="footerNote"
+                    rows="2"
+                    (focus)="onFieldFocus('footerNote', $event)"
+                    class="mt-1.5 w-full rounded-xl border border-oas-line bg-white px-3 py-2 text-sm font-normal text-oas-ink focus:border-oas-accent focus:outline-none focus:ring-2 focus:ring-oas-accent/30"
+                  ></textarea>
+                </label>
+              }
+
+              <!-- Aperçu en direct -->
+              <section class="rounded-xl border border-oas-line bg-oas-bg/50 p-4">
+                <p class="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-oas-muted">Aperçu du rendu</p>
+                @if (selectedIsProformaNotice) {
+                  <div class="rounded-lg border border-indigo-200 bg-white p-3.5 text-sm text-oas-ink whitespace-pre-line">
+                    {{ form.controls.sectionBody.value || '—' }}
+                  </div>
+                } @else {
+                  <div class="rounded-xl border border-oas-line bg-white p-4 space-y-2.5">
+                    <p class="text-[11px] font-extrabold uppercase tracking-wider text-oas-accent">
+                      {{ form.controls.eyebrow.value || '—' }}
+                    </p>
+                    <h3 class="text-base font-extrabold text-oas-ink">
+                      {{ form.controls.title.value || '—' }}
+                    </h3>
+                    @if (form.controls.intro.value) {
+                      <p class="text-sm text-oas-ink2 whitespace-pre-line">{{ form.controls.intro.value }}</p>
+                    }
+                    <div class="rounded-lg border border-oas-line bg-oas-bg/60 p-3">
+                      <p class="text-xs font-bold text-oas-ink">{{ form.controls.sectionTitle.value || '—' }}</p>
+                      <p class="mt-1 text-sm text-oas-ink2 whitespace-pre-line">{{ form.controls.sectionBody.value || '—' }}</p>
+                    </div>
+                    @if (form.controls.footerNote.value) {
+                      <p class="border-t border-oas-line pt-2 text-xs text-oas-muted whitespace-pre-line">
+                        {{ form.controls.footerNote.value }}
+                      </p>
+                    }
+                  </div>
+                }
+              </section>
+
+              <div class="flex flex-wrap items-center justify-end gap-2 border-t border-oas-line pt-4">
+                @if (form.dirty) {
+                  <button
+                    type="button"
+                    (click)="discardChanges()"
+                    [disabled]="saving || resetting"
+                    class="rounded-xl border border-oas-line bg-white px-4 py-2 text-sm font-semibold text-oas-ink hover:bg-oas-bg disabled:opacity-50 cursor-pointer"
+                  >
+                    Annuler
+                  </button>
+                }
+                <button
+                  type="submit"
+                  [disabled]="saving || resetting || form.invalid || !form.dirty"
+                  class="inline-flex items-center gap-2 rounded-xl bg-oas-accent px-5 py-2 text-sm font-bold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                >
+                  @if (saving) {
+                    <span class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                    <span>Enregistrement...</span>
+                  } @else {
+                    <span>Enregistrer</span>
+                  }
+                </button>
+              </div>
+            </form>
+          }
+        </main>
+      </div>
+    }
+  }
+</div>

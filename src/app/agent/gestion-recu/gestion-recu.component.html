@@ -3,9 +3,15 @@
   <!-- Header -->
   <div class="bg-white border border-oas-line rounded-lg shadow-sm px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div>
-      <h1 class="text-2xl font-bold text-oas-ink">{{ enCours ? 'Reçus en cours' : 'Reçus payés' }}</h1>
+      <h1 class="text-2xl font-bold text-oas-ink">
+        {{ isHistorique ? 'Historique des reçus' : (enCours ? 'Reçus en cours' : 'Reçus payés') }}
+      </h1>
       <p class="text-sm text-oas-muted mt-1">
-        {{ totalElements }} reçu(s) {{ enCours ? 'en attente de règlement' : 'soldé(s)' }}
+        @if (isHistorique) {
+          {{ totalElements }} reçu(s) {{ numeroClientFilter ? 'pour le client « ' + numeroClientFilter + ' »' : 'au total (en cours et payés)' }}
+        } @else {
+          {{ totalElements }} reçu(s) {{ enCours ? 'en attente de règlement' : 'soldé(s)' }}
+        }
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-3">
@@ -23,8 +29,13 @@
       </button>
       <button type="button" (click)="setOnglet('payes')"
               class="px-4 py-1.5 rounded-md transition cursor-pointer"
-              [ngClass]="!enCours ? 'bg-white text-oas-ink shadow-sm' : 'text-oas-muted hover:text-oas-ink'">
+              [ngClass]="onglet === 'payes' ? 'bg-white text-oas-ink shadow-sm' : 'text-oas-muted hover:text-oas-ink'">
         Payés
+      </button>
+      <button type="button" (click)="setOnglet('historique')"
+              class="px-4 py-1.5 rounded-md transition cursor-pointer"
+              [ngClass]="isHistorique ? 'bg-white text-oas-ink shadow-sm' : 'text-oas-muted hover:text-oas-ink'">
+        Historique
       </button>
     </div>
     </div>
@@ -37,14 +48,14 @@
         (submit)="$event.preventDefault(); search()">
     <label class="flex-1 text-xs font-semibold text-oas-muted">
       N° de reçu
-      <input #numeroInput type="text" (input)="onNumeroRecuInput($event)"
+      <input #numeroInput type="text" [value]="numeroRecuFilter ?? ''" (input)="onNumeroRecuInput($event)"
              placeholder="Ex. RE-2026-0012 ou 0012"
              class="mt-1 w-full px-3 py-2 rounded-lg border border-oas-line bg-oas-bg text-sm text-oas-ink focus:outline-none focus:ring-2 focus:ring-oas-accent/40 focus:border-oas-accent transition"/>
     </label>
     <label class="flex-1 text-xs font-semibold text-oas-muted">
       N° client (matricule)
-      <input #clientInput type="text" (input)="onNumeroClientInput($event)"
-             placeholder="Matricule du client"
+      <input #clientInput type="text" [value]="numeroClientFilter ?? ''" (input)="onNumeroClientInput($event)"
+             placeholder="Saisissez le numéro / matricule du client"
              class="mt-1 w-full px-3 py-2 rounded-lg border border-oas-line bg-oas-bg text-sm text-oas-ink focus:outline-none focus:ring-2 focus:ring-oas-accent/40 focus:border-oas-accent transition"/>
     </label>
     <div class="flex gap-2">
@@ -65,6 +76,30 @@
     </div>
   </form>
 
+  @if (isHistorique && !loading && totalElements > 0) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white border border-oas-line rounded-lg p-4 shadow-sm">
+        <p class="text-xs font-semibold text-oas-muted uppercase tracking-wide">Total reçus</p>
+        <p class="text-xl font-extrabold text-oas-ink mt-1">{{ totalElements }}</p>
+        <p class="text-xs text-oas-muted mt-0.5">Sur cette page : {{ historiqueCountEnCours }} en cours · {{ historiqueCountPayes }} payé(s)</p>
+      </div>
+      <div class="bg-white border border-oas-line rounded-lg p-4 shadow-sm">
+        <p class="text-xs font-semibold text-oas-muted uppercase tracking-wide">Montant de la page</p>
+        <p class="text-xl font-extrabold text-oas-ink mt-1">{{ fmt(historiqueTotalMontant) }} F</p>
+      </div>
+      <div class="bg-white border border-oas-line rounded-lg p-4 shadow-sm">
+        <p class="text-xs font-semibold text-oas-muted uppercase tracking-wide">Payé sur la page</p>
+        <p class="text-xl font-extrabold text-emerald-600 mt-1">{{ fmt(historiqueTotalPaye) }} F</p>
+      </div>
+      <div class="bg-white border border-oas-line rounded-lg p-4 shadow-sm">
+        <p class="text-xs font-semibold text-oas-muted uppercase tracking-wide">Reste sur la page</p>
+        <p class="text-xl font-extrabold mt-1" [ngClass]="historiqueTotalReste > 0 ? 'text-oas-bad' : 'text-oas-ink'">
+          {{ fmt(historiqueTotalReste) }} F
+        </p>
+      </div>
+    </div>
+  }
+
   <!-- Table -->
   <div class="bg-white rounded-lg border border-oas-line shadow-card overflow-hidden">
     <div class="overflow-x-auto">
@@ -81,23 +116,28 @@
           <div class="w-16 h-16 bg-oas-bg rounded-full flex items-center justify-center mb-4">
             <svg lucideReceipt class="w-8 h-8 text-oas-muted"></svg>
           </div>
-          <p class="text-oas-ink font-bold">Aucun reçu {{ enCours ? 'en cours' : 'payé' }}</p>
+          <p class="text-oas-ink font-bold">
+            {{ isHistorique ? 'Aucun reçu trouvé' : ('Aucun reçu ' + (enCours ? 'en cours' : 'payé')) }}
+          </p>
           <p class="text-oas-muted text-sm mt-1 max-w-sm">
             @if (hasFilters) { Aucun reçu ne correspond à la recherche. }
+            @else if (isHistorique) { Saisissez un numéro client pour afficher tous ses reçus (en cours et payés). }
             @else if (enCours) { Ouvrez un reçu depuis la fiche d'un client pour encaisser ses factures et notes de prix. }
             @else { Les reçus entièrement réglés apparaîtront ici. }
           </p>
         </div>
       } @else {
-        <table class="w-full text-left text-sm whitespace-nowrap">
+        <div class="max-w-full overflow-x-auto overscroll-x-contain"><table class="oas-cards w-full text-left text-sm whitespace-nowrap">
           <thead class="bg-oas-bg/50 border-b border-oas-line text-oas-muted font-semibold">
             <tr>
               <th class="px-5 py-3">N° Reçu</th>
               <th class="px-5 py-3">Client</th>
+              @if (isHistorique) { <th class="px-5 py-3">Statut</th> }
               <th class="px-5 py-3">Date début</th>
               @if (!enCours) { <th class="px-5 py-3">Date fin</th> }
               <th class="px-5 py-3 text-right">Total reçu</th>
               <th class="px-5 py-3 text-right">Total payé</th>
+              @if (isHistorique) { <th class="px-5 py-3 text-right">Reste</th> }
               <th class="px-5 py-3 text-center">Actions</th>
             </tr>
           </thead>
@@ -111,6 +151,17 @@
                     <span class="text-xs text-oas-muted">{{ r.numeroClient || '—' }}</span>
                   </div>
                 </td>
+                @if (isHistorique) {
+                  <td class="px-5 py-3">
+                    @if (r.enCours) {
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-800">En cours</span>
+                    } @else if (r.valide) {
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">Validé</span>
+                    } @else {
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-blue-100 text-blue-800">Payé</span>
+                    }
+                  </td>
+                }
                 <td class="px-5 py-3 text-oas-muted">{{ formatDate(r.dateDebut) }}</td>
                 @if (!enCours) { <td class="px-5 py-3 text-oas-muted">{{ formatDate(r.dateFin) }}</td> }
                 <td class="px-5 py-3 text-right font-semibold text-oas-ink">{{ fmt(r.montant) }} F</td>
@@ -118,13 +169,18 @@
                     [ngClass]="r.montantPaye >= r.montant ? 'text-emerald-600' : (r.montantPaye > 0 ? 'text-amber-600' : 'text-oas-muted')">
                   {{ fmt(r.montantPaye) }} F
                 </td>
+                @if (isHistorique) {
+                  <td class="px-5 py-3 text-right font-semibold" [ngClass]="(r.montant - r.montantPaye) > 0 ? 'text-oas-bad' : 'text-oas-muted'">
+                    {{ fmt(r.montant - r.montantPaye > 0 ? r.montant - r.montantPaye : 0) }} F
+                  </td>
+                }
                 <td class="px-5 py-3" (click)="$event.stopPropagation()">
                   <div class="flex items-center justify-center gap-1.5">
-                    <button type="button" (click)="ouvrir(r)" [title]="enCours ? 'Ouvrir le reçu' : 'Voir le reçu'"
+                    <button type="button" (click)="ouvrir(r)" [title]="r.enCours ? 'Ouvrir le reçu' : 'Voir le reçu'"
                             class="p-1.5 rounded-lg text-oas-info hover:bg-oas-info-bg transition cursor-pointer">
                       <svg lucideEye class="w-4 h-4"></svg>
                     </button>
-                    @if (enCours) {
+                    @if (r.enCours) {
                       <button type="button" (click)="supprimer(r)"
                               [disabled]="r.montantPaye > 0 || busyId !== null"
                               [title]="r.montantPaye > 0 ? 'Suppression impossible : un versement a déjà été enregistré' : 'Supprimer le reçu'"
@@ -146,7 +202,7 @@
               </tr>
             }
           </tbody>
-        </table>
+        </table></div>
       }
     </div>
     <app-pagination [page]="page" [totalPages]="totalPages" [total]="totalElements" [pageSize]="pageSize" (prev)="prevPage()" (next)="nextPage()" />
