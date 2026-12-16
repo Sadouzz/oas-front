@@ -1,3 +1,5 @@
+import { DocumentWhatsappComponent } from '../../shared/components/document-whatsapp.component';
+import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
@@ -28,10 +30,15 @@ import {
 @Component({
   selector: 'app-notes-prix',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, NgClass, PaginationComponent, LucideSearch, LucidePlus, LucideX, LucideDownload, LucideEye, LucideBadgeCheck],
+  imports: [DocumentWhatsappComponent, CommonModule, ReactiveFormsModule, FormsModule, RouterLink, NgClass, PaginationComponent, LucideSearch, LucidePlus, LucideX, LucideDownload, LucideEye, LucideBadgeCheck],
   templateUrl: './notes-prix.component.html',
 })
 export class NotesPrixComponent extends BasePaginatedComponent implements OnInit, OnDestroy {
+  canUse(action: string): boolean {
+    return this.permissionAuth.hasPermission('PRICE_NOTE_' + action);
+  }
+
+  private readonly permissionAuth = inject(AuthService);
   private confirmation = inject(ConfirmationService);
 
   private cdr = inject(ChangeDetectorRef);
@@ -691,7 +698,7 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
 
   submitPayment() {
     if (!this.noteToPay || this.paySaving) return;
-    if (this.payMontant <= 0 || this.payMontant > this.noteToPay.resteAPayer) {
+    if (this.payMontant <= 0) {
       this.notifyError('Montant invalide');
       return;
     }
@@ -715,7 +722,7 @@ export class NotesPrixComponent extends BasePaginatedComponent implements OnInit
             if (this.selectedNote?.id === noteId) this.selectedNote = updated;
           });
         }
-        this.notify('Paiement enregistré avec succès !');
+        this.notify('Versement enregistré sur le reçu client.');
       },
       error: (err: any) => {
         this.paySaving = false;

@@ -64,6 +64,7 @@ export interface RecuVersement {
   montant: number;
   modePaiement: string | null;
   remarque: string | null;
+  dateAnnulation: string | null;
   imputations: RecuImputation[];
 }
 
@@ -89,6 +90,7 @@ export interface RecuDetail {
   montant: number;
   montantPaye: number;
   resteAPayer: number;
+  avanceDisponible: number;
   versements: RecuVersement[];
 }
 

@@ -25,6 +25,10 @@ import { ExcelImportComponent } from '../../shared/components/excel-import/excel
   templateUrl: './pieces-detachees.component.html',
 })
 export class PiecesDetacheesComponent extends BasePaginatedComponent implements OnInit {
+  canUse(action: string): boolean {
+    return this.authService.hasPermission(action.includes(':') ? action.slice(1) : 'PART_' + action);
+  }
+
   private confirmation = inject(ConfirmationService);
 
   private cdr = inject(ChangeDetectorRef);
@@ -108,8 +112,7 @@ export class PiecesDetacheesComponent extends BasePaginatedComponent implements 
   get ruptures(): number { return this.stats.ruptures; }
 
   get canEdit(): boolean {
-    const r = this.authService.getRole();
-    return r === 'ROLE_SUPER_AGENT' || r === 'ROLE_MASTER' || r === 'ROLE_AGENT_MAGASIN';
+    return ['CREATE', 'UPDATE', 'DELETE', 'ARCHIVE'].some(action => this.canUse(action));
   }
 
   get isSuperAgentOrMaster(): boolean {

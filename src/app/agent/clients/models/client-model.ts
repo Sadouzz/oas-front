@@ -13,11 +13,6 @@ export interface ClientModel {
   role?: string;
   clientFidele?: boolean;
   montantRemise?: number | null;
-  echeance?: number | null;
-  montantPlafondEcheance?: number | null;
-  ninea?: string | null;
-  rccm?: string | null;
-  rib?: string | null;
   typeClient?: 'PARTICULIER' | 'ENTREPRISE';
   raisonSociale?: string | null;
   numeroEntreprise?: string | null;
@@ -38,11 +33,6 @@ export interface ClientListResponse {
     vehiculeNumbers?: number;
     clientFidele?: boolean;
     montantRemise?: number | null;
-    echeance?: number | null;
-    montantPlafondEcheance?: number | null;
-    ninea?: string | null;
-    rccm?: string | null;
-    rib?: string | null;
     typeClient?: 'PARTICULIER' | 'ENTREPRISE';
     raisonSociale?: string | null;
     numeroEntreprise?: string | null;

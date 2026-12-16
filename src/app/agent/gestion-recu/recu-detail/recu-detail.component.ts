@@ -1,3 +1,4 @@
+import { AuthService } from '../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -20,6 +21,11 @@ import { ConfirmationService } from '../../../shared/components/confirmation/con
   templateUrl: './recu-detail.component.html'
 })
 export class RecuDetailComponent implements OnInit {
+  canUse(action: string): boolean {
+    return this.permissionAuth.hasPermission('PAYMENT_RECEIPT_' + action);
+  }
+
+  private readonly permissionAuth = inject(AuthService);
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
@@ -104,11 +110,9 @@ export class RecuDetailComponent implements OnInit {
   }
 
   private validerFormulaire(): string {
-    const recu = this.recu!;
     const m = Number(this.montant);
     if (this.montant === null || !Number.isFinite(m) || m <= 0) return 'Saisissez un montant supérieur à 0.';
     if (!montantVersementValide(m)) return 'Le montant ne peut pas avoir plus de deux décimales.';
-    if (m > recu.resteAPayer) return `Le montant dépasse le total restant à payer (${this.fmt(recu.resteAPayer)} F CFA).`;
     return '';
   }
 
@@ -168,11 +172,11 @@ export class RecuDetailComponent implements OnInit {
   /* ---------- Annulation d'un versement (corbeille de l'ancien écran) ---------- */
 
   async annulerVersement(v: RecuVersement) {
-    if (!this.recu || this.recu.valide || this.annulantId !== null) return;
+    if (!this.recu || this.recu.valide || v.dateAnnulation || this.annulantId !== null) return;
     const ok = await this.confirmation.confirm(
-      `Supprimer le versement de ${this.fmt(v.montant)} F CFA du ${this.formatDate(v.dateVersement)} ? `
+      `Annuler le versement de ${this.fmt(v.montant)} F CFA du ${this.formatDate(v.dateVersement)} ? `
         + 'Les factures et notes de prix qu\'il réglait redeviennent à payer.',
-      { title: 'Supprimer le versement', confirmLabel: 'Supprimer', danger: true }
+      { title: 'Annuler le versement', confirmLabel: 'Supprimer', danger: true }
     );
     if (!ok) return;
     this.annulantId = v.id;
@@ -181,7 +185,7 @@ export class RecuDetailComponent implements OnInit {
       next: recu => {
         this.annulantId = null;
         this.applyRecu(recu);
-        this.notify(`Versement de ${this.fmt(v.montant)} F CFA supprimé.`);
+        this.notify(`Versement de ${this.fmt(v.montant)} F CFA annulé.`);
       },
       error: err => {
         this.annulantId = null;

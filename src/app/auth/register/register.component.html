@@ -203,7 +203,7 @@
               [type]="showPassword ? 'text' : 'password'"
               autocomplete="new-password"
               formControlName="password"
-              placeholder="Minimum 6 caractères"
+              placeholder="15 caractères minimum, 72 octets UTF-8 maximum"
               class="w-full px-4 py-2.5 rounded-lg border border-oas-line bg-oas-bg text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40 focus:border-oas-accent transition placeholder-oas-faint pr-10"
               [class.border-oas-bad]="f('password')?.invalid && f('password')?.touched"
             />
@@ -222,7 +222,8 @@
           @if (f('password')?.invalid && f('password')?.touched) {
             <p class="text-oas-bad text-xs mt-1">
               @if (f('password')?.errors?.['required']) { Le mot de passe est obligatoire. }
-              @else if (f('password')?.errors?.['minlength']) { Minimum 6 caractères. }
+              @else if (f('password')?.errors?.['minlength']) { Minimum 15 caractères. }
+              @else if (f('password')?.errors?.['maxlength']) { Maximum 72 octets en UTF-8. }
             </p>
           }
         </div>
@@ -235,7 +236,7 @@
               [type]="showConfirmPassword ? 'text' : 'password'"
               autocomplete="new-password"
               formControlName="confirmPassword"
-              placeholder="Minimum 6 caractères"
+              placeholder="Répétez le mot de passe"
               class="w-full px-4 py-2.5 rounded-lg border border-oas-line bg-oas-bg text-sm focus:outline-none focus:ring-2 focus:ring-oas-accent/40 focus:border-oas-accent transition placeholder-oas-faint pr-10"
               [class.border-oas-bad]="(f('confirmPassword')?.invalid || form.hasError('mismatch')) && f('confirmPassword')?.touched"
             />

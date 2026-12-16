@@ -1,3 +1,4 @@
+import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -26,6 +27,7 @@ interface UploadItemProgress {
   templateUrl: './step-reparation.component.html'
 })
 export class StepReparationComponent implements OnInit {
+  readonly permissionAuth = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private otService = inject(OrdreTravailService);
@@ -114,13 +116,13 @@ export class StepReparationComponent implements OnInit {
   }
 
   detectDocumentType(fileName: string, mimeType?: string): TypeDocumentOt {
-    if (mimeType?.startsWith('image/') || /\.(jpe?g|png|webp|gif|svg|bmp)$/i.test(fileName)) {
+    if (/\.(jpe?g|png|webp)$/i.test(fileName)) {
       return 'PHOTO';
     }
     if (mimeType === 'application/pdf' || /\.pdf$/i.test(fileName)) {
       return 'PDF';
     }
-    if (/\.(docx?|odt|txt|xlsx?|csv)$/i.test(fileName)) {
+    if (/\.(docx|txt|xlsx)$/i.test(fileName)) {
       return 'DOCUMENT';
     }
     return 'AUTRE';

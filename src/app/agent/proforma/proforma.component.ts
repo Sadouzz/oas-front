@@ -1,3 +1,4 @@
+import { AuthService } from '../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
@@ -66,6 +67,11 @@ export interface LigneMOFormItem {
   templateUrl: './proforma.component.html',
 })
 export class ProformaComponent extends BasePaginatedComponent implements OnInit {
+  canUse(action: string): boolean {
+    return this.permissionAuth.hasPermission('PROFORMA_' + action);
+  }
+
+  private readonly permissionAuth = inject(AuthService);
   private confirmation = inject(ConfirmationService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
   private pdfViewer = inject(PdfViewerService);
@@ -663,6 +669,7 @@ export class ProformaComponent extends BasePaginatedComponent implements OnInit 
   }
 
   openNew() {
+    if (!this.canUse('CREATE')) return;
     this.isNew = true;
     this.editingId = null;
     this.clientVehicules = [];
@@ -707,6 +714,7 @@ export class ProformaComponent extends BasePaginatedComponent implements OnInit 
   }
 
   openEdit(p: Proforma) {
+    if (!this.canUse('UPDATE')) return;
     this.isNew = false;
     this.editingId = p.id;
     this.selectedProforma = p;

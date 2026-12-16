@@ -19,7 +19,8 @@
       <label class="block text-sm font-bold text-oas-ink mb-3">Sélectionnez les techniciens chargés des travaux</label>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         @for (t of allTechniciens; track t.id) {
-          <button type="button" (click)="toggleTechnicienReparation(t)" [disabled]="technicienToggling !== null"
+          @if (permissionAuth.hasPermission('REPAIR_ORDER_ASSIGN')) {
+            <button type="button" (click)="toggleTechnicienReparation(t)" [disabled]="technicienToggling !== null"
             class="flex items-center gap-2.5 p-3 rounded-xl border text-xs font-semibold text-left transition cursor-pointer"
             [ngClass]="selectedTechniciensReparation.includes(t.id) ? 'bg-emerald-50 text-emerald-800 border-emerald-300 font-bold' : 'bg-oas-bg text-oas-ink border-oas-line hover:bg-oas-line/50'">
             <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold"
@@ -28,6 +29,7 @@
             </span>
             <span class="truncate">{{ t.firstName }} {{ t.lastName }}</span>
           </button>
+          }
         }
       </div>
     </div>

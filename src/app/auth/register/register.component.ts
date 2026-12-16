@@ -1,4 +1,5 @@
 import { Component, inject, ChangeDetectorRef } from '@angular/core';
+import { passwordPolicyValidators } from '../../shared/validators/password-policy.validator';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -31,7 +32,7 @@ export class RegisterComponent {
     telephoneEntreprise: [''],
     adresseEntreprise: [''],
     // login: ['', Validators.required],
-    password: ['', [Validators.required, Validators.minLength(6)]],
+    password: ['', [Validators.required, ...passwordPolicyValidators()]],
     confirmPassword: ['', Validators.required],
   }, { validators: this.passwordMatchValidator });
 

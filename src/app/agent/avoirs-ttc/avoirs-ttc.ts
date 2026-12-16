@@ -18,6 +18,7 @@ import { BasePaginatedComponent } from '../../shared/components/base-paginated.c
 import { AlertComponent } from '../../shared/components/alert/alert.component';
 import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
 import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.service';
+import { AuthService } from '../../core/services/auth.service';
 import {
   AvoirLigneMainDoeuvreInput,
   AvoirLignePieceInput,
@@ -68,6 +69,8 @@ export interface MoRetourRow extends LigneMainDoeuvreRetournableDto {
   templateUrl: './avoirs-ttc.html',
 })
 export class AvoirsTtc extends BasePaginatedComponent implements OnInit, OnDestroy {
+  private authService = inject(AuthService);
+  canUse(action: string): boolean { return this.authService.hasPermission('CREDIT_TTC_' + action); }
   private confirmation = inject(ConfirmationService);
   private cdr = inject(ChangeDetectorRef);
   private service = inject(AvoirTTCService);

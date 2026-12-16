@@ -1,3 +1,4 @@
+import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -15,6 +16,7 @@ import { getEtapeFromStatutOT, getPathFromEtapeOT } from '../../../../ordres-tra
   templateUrl: './step-ordre-travail.component.html'
 })
 export class StepOrdreTravailComponent implements OnInit {
+  readonly permissionAuth = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private ordreService = inject(OrdreReparationService);

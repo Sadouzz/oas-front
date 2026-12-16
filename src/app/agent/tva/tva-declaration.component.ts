@@ -1,3 +1,4 @@
+import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -32,6 +33,10 @@ import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.
   templateUrl: './tva-declaration.component.html',
 })
 export class TvaDeclarationComponent implements OnInit, OnDestroy {
+  canUse(action: string): boolean {
+    return this.authService.hasPermission(action.includes(':') ? action.slice(1) : 'VAT_' + action);
+  }
+
   private cdr = inject(ChangeDetectorRef);
   private tvaService = inject(TvaService);
   private authService = inject(AuthService);
@@ -50,6 +55,7 @@ export class TvaDeclarationComponent implements OnInit, OnDestroy {
   data: TvaDeclarationResponseDto | null = null;
   loading = false;
   printingPdf = false;
+  private readonly pdfPreview = inject(PdfLayoutDialogService);
   errorMessage = '';
   successMessage = '';
 

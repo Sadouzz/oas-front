@@ -24,6 +24,13 @@
       <p class="text-oas-bad font-semibold">Vous n'êtes pas assigné à cet ordre de réparation.</p>
     </div>
   } @else if (ordre) {
+    @if (ordre.statut === 'ORDRE_DE_TRAVAIL') {
+      <button type="button" (click)="signalerFinTravaux()" [disabled]="signalementEnCours || travauxSignales"
+              class="rounded-lg bg-oas-accent px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+        {{ travauxSignales ? 'Fin des travaux signalée' : 'Signaler la fin des travaux' }}
+      </button>
+    }
+
 
     <!-- En-tête -->
     @if (!isEditable) {

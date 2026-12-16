@@ -430,11 +430,13 @@
 
       <div class="flex flex-wrap justify-end gap-2">
         @if (factureNecessitePaiementIntegral) {
-          <button type="button" (click)="ouvrirConfirmationPaiementIntegral()"
-            [disabled]="saving || fullPaymentSaving || validatingFacture"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition disabled:opacity-50 cursor-pointer">
-            Valider la facture
-          </button>
+          @if (permissionAuth.hasPermission('PAYMENT_RECEIPT_PAY')) {
+            <button type="button" (click)="ouvrirConfirmationPaiementIntegral()"
+              [disabled]="saving || fullPaymentSaving || validatingFacture"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition disabled:opacity-50 cursor-pointer">
+              Valider la facture
+            </button>
+          }
         } @else if (facturePeutEtreValidee) {
           <button type="button" (click)="validerFactureExistante()"
             [disabled]="saving || fullPaymentSaving || validatingFacture"
@@ -488,7 +490,7 @@
             <strong class="text-lg text-emerald-900">{{ fmt(factureResteAPayer) }} FCFA</strong>
           </div>
           <p class="mt-2 text-xs leading-5 text-emerald-800">
-            Le versement est affecté aux impayés du client, du plus ancien au plus récent. Avec le solde prépayé, seules les factures sont prises en compte.
+            Le versement est affecté aux impayés du client, du plus ancien au plus récent.
           </p>
         </div>
 
@@ -536,7 +538,8 @@
           class="rounded-xl border border-oas-line bg-white px-4 py-2.5 text-sm font-semibold text-oas-ink hover:bg-oas-bg disabled:opacity-50">
           Annuler
         </button>
-        <button type="button" (click)="confirmerPaiementIntegral()" [disabled]="!canConfirmFullPayment"
+        @if (permissionAuth.hasPermission('PAYMENT_RECEIPT_PAY')) {
+          <button type="button" (click)="confirmerPaiementIntegral()" [disabled]="!canConfirmFullPayment"
           class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
           @if (fullPaymentSaving) {
             <span class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
@@ -545,6 +548,7 @@
             <span>Confirmer et valider la facture</span>
           }
         </button>
+        }
       </footer>
     </section>
   </div>

@@ -22,6 +22,10 @@ import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.
   templateUrl: './bons-livraison.component.html',
 })
 export class BonsLivraisonComponent extends BasePaginatedComponent implements OnInit {
+  canUse(action: string): boolean {
+    return this.authService.hasPermission('DELIVERY_NOTE_' + action);
+  }
+
   private api = inject(BonDeLivraisonService);
   private orApi = inject(OrdreReparationService);
   private route = inject(ActivatedRoute);
@@ -66,8 +70,7 @@ export class BonsLivraisonComponent extends BasePaginatedComponent implements On
   private ordreParContexte: any | null = null;
 
   get canCreate(): boolean {
-    return ['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_AGENT', 'ROLE_AGENT_MAGASIN', 'ROLE_CHEF_ATELIER']
-      .includes(this.authService.getRole() ?? '');
+    return this.canUse('CREATE');
   }
 
   ngOnInit(): void {

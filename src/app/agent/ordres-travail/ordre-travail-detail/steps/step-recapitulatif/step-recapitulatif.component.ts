@@ -1,3 +1,4 @@
+import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -37,6 +38,7 @@ import { DiagnosticResponse, PieceJointeDiagnostic, RemarqueDiagnostic } from '.
   styleUrls: ['./step-recapitulatif.component.css']
 })
 export class StepRecapitulatifComponent implements OnInit {
+  readonly permissionAuth = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private otService = inject(OrdreTravailService);

@@ -201,7 +201,8 @@
 
             <div class="flex items-center gap-1.5 pl-2 border-l border-oas-line">
               @if (bc.statut === 'EN_ATTENTE') {
-              <button type="button" (click)="envoyerBdc(bc.id)" [disabled]="actioning"
+              @if (permissionAuth.hasPermission('PURCHASE_ORDER_SEND')) {
+                <button type="button" (click)="envoyerBdc(bc.id)" [disabled]="actioning"
                 class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition shadow-2xs flex items-center gap-1.5"
                 title="Envoyer ce bon de commande au fournisseur">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -210,9 +211,11 @@
                 Envoyer
               </button>
               }
+              }
 
               @if (bc.statut === 'ENVOYE' || bc.statut === 'INCOMPLET') {
-              <button type="button" (click)="openReceptionPopup(bc.id)" [disabled]="actioning"
+              @if (permissionAuth.hasPermission('PURCHASE_ORDER_RECEIVE')) {
+                <button type="button" (click)="openReceptionPopup(bc.id)" [disabled]="actioning"
                 class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition shadow-2xs flex items-center gap-1.5"
                 title="Réceptionner ce bon et ajuster les quantités reçues">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -220,6 +223,7 @@
                 </svg>
                 Réceptionner
               </button>
+              }
               }
             </div>
           </div>
@@ -341,7 +345,8 @@
       </div>
     </div>
 
-    <button type="button" (click)="passerEtapeSuivante()" [disabled]="saving"
+    @if (permissionAuth.hasPermission('REPAIR_ORDER_STATUS')) {
+      <button type="button" (click)="passerEtapeSuivante()" [disabled]="saving"
       class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-md shadow-emerald-600/20 flex items-center gap-2">
       @if (saving) {
       <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -353,6 +358,7 @@
       </svg>
       }
     </button>
+    }
   </div>
   } @else if (hasUncommandedRuptures) {
   <!-- SITUATION B : DÉFICIT DE STOCK NON COMMANDÉ -->
@@ -399,7 +405,8 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" (click)="ajouterPiecesAuBdc(pendingBdc.id)" [disabled]="bdcSaving || actioning"
+          @if (permissionAuth.hasPermission('PURCHASE_ORDER_UPDATE')) {
+            <button type="button" (click)="ajouterPiecesAuBdc(pendingBdc.id)" [disabled]="bdcSaving || actioning"
             class="px-4 py-2 bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-sm shadow-amber-600/20 flex items-center gap-1.5">
             @if (bdcSaving) {
             <svg class="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
@@ -414,11 +421,14 @@
             <span>Ajouter au bon {{ pendingBdc.numero }}</span>
             }
           </button>
+          }
 
-          <button type="button" (click)="openBDCModal()"
+          @if (permissionAuth.hasPermission('PURCHASE_ORDER_CREATE')) {
+            <button type="button" (click)="openBDCModal()"
             class="px-3.5 py-2 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1">
             <span>+ Nouveau bon séparé</span>
           </button>
+          }
         </div>
       </div>
 
@@ -464,7 +474,8 @@
           </p>
         </div>
 
-        <button type="button" (click)="openBDCModal()"
+        @if (permissionAuth.hasPermission('PURCHASE_ORDER_CREATE')) {
+          <button type="button" (click)="openBDCModal()"
           class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-sm shadow-amber-600/20 flex items-center gap-2">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -472,6 +483,7 @@
           <span>{{ bonsDeCommandeList.length > 0 ? '+ Créer un nouveau Bon de Commande' : 'Générer le Bon de Commande'
             }}</span>
         </button>
+        }
       </div>
 
       <!-- Aperçu des pièces non commandées -->
@@ -647,13 +659,15 @@
         class="flex-1 py-2.5 rounded-xl border border-oas-line text-xs font-semibold hover:bg-oas-bg transition cursor-pointer">
         Annuler
       </button>
-      <button type="button" (click)="createBonDeCommande()" [disabled]="bdcSaving || !isAllFournisseursSelected()"
+      @if (permissionAuth.hasPermission('PURCHASE_ORDER_CREATE')) {
+        <button type="button" (click)="createBonDeCommande()" [disabled]="bdcSaving || !isAllFournisseursSelected()"
         class="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm shadow-amber-600/20">
         @if (bdcSaving) {
         <div class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
         }
         {{ bdcSaving ? 'Création...' : ('Générer les bons de commande (' + getDistinctFournisseurCount() + ')') }}
       </button>
+      }
     </div>
   </div>
 </div>
@@ -796,13 +810,15 @@
         {{ allPiecesAlreadyReceived ? 'Fermer' : 'Annuler' }}
       </button>
       @if (!allPiecesAlreadyReceived) {
-      <button type="button" (click)="saveReception()" [disabled]="receptionSaving || totalQuantiteRecueNow <= 0"
+      @if (permissionAuth.hasPermission('PURCHASE_ORDER_RECEIVE')) {
+        <button type="button" (click)="saveReception()" [disabled]="receptionSaving || totalQuantiteRecueNow <= 0"
         class="px-5 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-xs disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer flex items-center justify-center gap-2 shadow-sm">
         @if (receptionSaving) {
         <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
         }
         Confirmer la réception
       </button>
+      }
       }
     </div>
   </div>

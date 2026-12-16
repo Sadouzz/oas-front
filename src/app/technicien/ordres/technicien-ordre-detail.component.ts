@@ -131,6 +131,27 @@ export class TechnicienOrdreDetailComponent implements OnInit {
     });
   }
 
+  signalementEnCours = false;
+  travauxSignales = false;
+
+  signalerFinTravaux(): void {
+    this.signalementEnCours = true;
+    this.errorMessage = '';
+    this.service.signalerFinTravaux(this.ordreId).subscribe({
+      next: () => {
+        this.signalementEnCours = false;
+        this.travauxSignales = true;
+        this.notify('Fin des travaux signalée à l’atelier.');
+        this.loadRemarquesDiagnostic();
+      },
+      error: (err) => {
+        this.signalementEnCours = false;
+        this.errorMessage = err.error?.message || 'Impossible de signaler la fin des travaux.';
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   loadRemarquesDiagnostic() {
     this.service.getRemarquesDiagnostic(this.ordreId).subscribe({
       next: (list) => { this.remarquesDiagnostic = list; },

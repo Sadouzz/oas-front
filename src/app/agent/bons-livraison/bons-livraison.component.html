@@ -5,11 +5,13 @@
       <p class="text-sm text-oas-muted mt-1">{{ bons.length }} bon(s) affiché(s) sur {{ totalElements }}</p>
     </div>
     @if (canCreate) {
-    <button type="button" (click)="openCreate()"
+    @if (canUse('CREATE')) {
+      <button type="button" (click)="openCreate()"
       class="bg-oas-accent hover:bg-oas-accent-dark text-white font-bold px-4 h-11 rounded-lg flex items-center gap-2 transition cursor-pointer">
       <svg lucidePlus class="w-4 h-4"></svg>
       Nouveau bon
     </button>
+    }
     }
   </div>
 
@@ -161,10 +163,12 @@
                 }
               </div>
               @if (!bonExistant.factureId && !bonExistant.noteDePrixId) {
-                <button type="button" (click)="convertirFactureDuContexte()" [disabled]="actionLoading"
+                @if (canUse('CONVERT')) {
+                  <button type="button" (click)="convertirFactureDuContexte()" [disabled]="actionLoading"
                   class="px-3 py-2 rounded-lg bg-oas-ok text-white text-xs font-bold disabled:opacity-50 cursor-pointer">
                   {{ actionLoading ? 'Conversion…' : 'Créer la facture depuis ce BL' }}
                 </button>
+                }
               }
             </div>
           } @else if (bonsSortie.length) {
@@ -196,7 +200,9 @@
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button type="button" (click)="closeCreate()" class="bg-white hover:bg-oas-bg text-oas-ink font-semibold px-4 h-10 rounded-lg border border-oas-line transition cursor-pointer text-sm">Annuler</button>
-          <button type="button" (click)="create()" [disabled]="saving || loadingBs || !ordreId || !bonsSortie.length || !!contexteOrdre?.bonDeLivraison" class="bg-oas-accent hover:bg-oas-accent-dark text-white font-bold px-5 h-10 rounded-lg transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-sm">{{ saving ? 'Création...' : 'Créer le bon' }}</button>
+          @if (canUse('CREATE')) {
+            <button type="button" (click)="create()" [disabled]="saving || loadingBs || !ordreId || !bonsSortie.length || !!contexteOrdre?.bonDeLivraison" class="bg-oas-accent hover:bg-oas-accent-dark text-white font-bold px-5 h-10 rounded-lg transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-sm">{{ saving ? 'Création...' : 'Créer le bon' }}</button>
+          }
         </div>
       </div>
     </div>
@@ -287,14 +293,18 @@
               Converti en {{ selectedBon.factureNumero ? 'facture ' + selectedBon.factureNumero : 'note de prix ' + selectedBon.noteDePrixNumero }}
             </span>
           } @else {
-            <button type="button" (click)="convertNote(selectedBon)" [disabled]="actionLoading"
+            @if (canUse('CONVERT')) {
+              <button type="button" (click)="convertNote(selectedBon)" [disabled]="actionLoading"
               class="px-3 py-2 rounded-lg border border-oas-line text-oas-ink text-xs font-semibold hover:bg-oas-bg disabled:opacity-50 cursor-pointer">
               Convertir en note de prix
             </button>
-            <button type="button" (click)="convertFacture(selectedBon)" [disabled]="actionLoading"
+            }
+            @if (canUse('CONVERT')) {
+              <button type="button" (click)="convertFacture(selectedBon)" [disabled]="actionLoading"
               class="px-3 py-2 rounded-lg bg-oas-ok text-white text-xs font-bold hover:opacity-90 disabled:opacity-50 cursor-pointer">
               Convertir en facture
             </button>
+            }
           }
         </div>
         <button type="button" (click)="print(selectedBon)" class="px-3 py-2 rounded-lg bg-oas-accent hover:bg-oas-accent-dark text-white text-xs font-bold cursor-pointer">Télécharger le PDF</button>
@@ -326,7 +336,9 @@
       </div>
       <div class="px-5 py-4 border-t border-oas-line flex justify-end gap-2">
         <button type="button" (click)="closeInvoiceModal()" [disabled]="actionLoading" class="rounded-lg border border-oas-line px-4 py-2 text-sm">Annuler</button>
-        <button type="button" (click)="createInvoiceFromBon()" [disabled]="actionLoading" class="rounded-lg bg-oas-ok px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{{ actionLoading ? 'Création…' : 'Confirmer la facture' }}</button>
+        @if (canUse('CONVERT')) {
+          <button type="button" (click)="createInvoiceFromBon()" [disabled]="actionLoading" class="rounded-lg bg-oas-ok px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{{ actionLoading ? 'Création…' : 'Confirmer la facture' }}</button>
+        }
       </div>
     </div>
   </div>

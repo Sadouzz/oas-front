@@ -79,6 +79,10 @@ export interface LigneDetailStockValidation {
   templateUrl: './bons-de-sortie.component.html',
 })
 export class BonsDeSortieComponent extends BasePaginatedComponent implements OnInit {
+  canUse(action: string): boolean {
+    return this.authService.hasPermission('STOCK_ISSUE_' + action);
+  }
+
   cdr = inject(ChangeDetectorRef);
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
@@ -185,8 +189,8 @@ export class BonsDeSortieComponent extends BasePaginatedComponent implements OnI
   });
 
   get role(): string { return this.authService.getRole() ?? ''; }
-  get canCreate(): boolean { return ['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_AGENT', 'ROLE_AGENT_MAGASIN', 'ROLE_CHEF_ATELIER'].includes(this.role); }
-  get canValidate(): boolean { return ['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER'].includes(this.role); }
+  get canCreate(): boolean { return this.canUse('CREATE'); }
+  get canValidate(): boolean { return this.canUse('VALIDATE'); }
   canValidateBon(bon: BonDeSortie): boolean {
     // Si un OT existe, sa fin effective est la condition de validation.
     // Le statut OR reste le repli historique pour les anciens BS sans OT.

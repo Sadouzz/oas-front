@@ -1,3 +1,4 @@
+import { AuthService } from '../../core/services/auth.service';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -23,6 +24,7 @@ import { ConfirmationService } from '../../shared/components/confirmation/confir
   templateUrl: './ordres-travail.component.html'
 })
 export class OrdresTravailComponent implements OnInit, OnDestroy {
+  readonly permissionAuth = inject(AuthService);
   private confirmation = inject(ConfirmationService);
   private otService = inject(OrdreTravailService);
   private router = inject(Router);

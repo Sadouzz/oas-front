@@ -7,8 +7,7 @@ import { BlogPreviewComponent, BlogArticle } from '../../shared/components/blog-
 import { register } from 'swiper/element/bundle';
 import { BlogService } from '../../services/blog.service';
 import { PartenaireService } from '../../services/partenaire.service';
-import { FournisseurService } from '../../agent/fournisseurs/fournisseur.service';
-import { PartenaireModel, FournisseurModel } from '../../shared/models';
+import { PartenaireModel } from '../../shared/models';
 
 register();
 
@@ -59,7 +58,6 @@ export class Home implements OnInit {
   testimonialsData: Testimonial[] = TESTIMONIALS_DATA;
 
   partners: Partner[] = [];
-  fournisseurs: FournisseurModel[] = [];
 
   stats = [
     { value: 18, suffix: '+', max: 25, unit: 'ANS', label: "Années d'expérience" },
@@ -107,7 +105,6 @@ export class Home implements OnInit {
   blogArticles: BlogArticle[] = [];
   private blogService = inject(BlogService);
   private partenaireService = inject(PartenaireService);
-  private fournisseurService = inject(FournisseurService);
 
   ngOnInit(): void {
     const rotations = ['rotate-[-6deg]', 'rotate-[3deg]', 'rotate-[-4deg]', 'rotate-[4deg]'];
@@ -145,15 +142,6 @@ export class Home implements OnInit {
       }
     });
 
-    this.fournisseurService.getAll().subscribe({
-      next: (data: any) => {
-        // Normalise: tableau direct OU objet paginé {content: [...]}
-        this.fournisseurs = Array.isArray(data) ? data : (data?.content ?? []);
-      },
-      error: (err) => {
-        console.error('Erreur chargement fournisseurs:', err);
-      }
-    });
   }
 
   private getArticleImage(imageKey: string): string {

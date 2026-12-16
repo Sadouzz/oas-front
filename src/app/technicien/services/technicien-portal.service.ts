@@ -30,6 +30,10 @@ export class TechnicienPortalService {
   private http = inject(HttpClient);
   private api = `${environment.apiUrl}/api/technicien/portal`;
 
+  signalerFinTravaux(id: number): Observable<void> {
+    return this.http.post<void>(`${this.api}/ordres-reparation/${id}/fin-travaux`, null);
+  }
+
   getDashboard(): Observable<TechnicienDashboardMetrics> {
     return this.http.get<TechnicienDashboardMetrics>(`${this.api}/dashboard`);
   }

@@ -87,7 +87,8 @@
       </a>
 
       @if (!isAlreadyDelivered) {
-        <button (click)="confirmerLivraison()"
+        @if (permissionAuth.hasPermission('WORK_ORDER_STATUS')) {
+          <button (click)="confirmerLivraison()"
           [disabled]="saving || !kilometrageSortie"
           class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition disabled:opacity-50 cursor-pointer">
           @if (saving) {
@@ -100,6 +101,7 @@
             <span>Confirmer la Livraison & Clôturer l'OT</span>
           }
         </button>
+        }
       } @else {
         <a routerLink="/app/ordres-travail"
           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-oas-accent hover:bg-oas-accent/90 text-white font-bold text-sm shadow-sm transition cursor-pointer">

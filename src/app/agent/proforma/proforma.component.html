@@ -6,11 +6,13 @@
       <h1 class="text-2xl font-bold text-oas-ink">Factures Proforma</h1>
       <p class="text-sm text-oas-muted mt-1">{{ paged.length }} proforma(s) affiché(s) sur {{ totalElements }}</p>
     </div>
-    <button (click)="openNew()"
+    @if (canUse('CREATE')) {
+      <button (click)="openNew()"
             class="bg-oas-accent hover:bg-oas-accent-dark text-white font-bold px-4 h-11 rounded-lg flex items-center gap-2 transition cursor-pointer shadow-sm">
       <svg lucidePlus class="w-4 h-4"></svg>
       Nouveau proforma
     </button>
+    }
   </div>
 
   <!-- Alerts -->
@@ -124,14 +126,18 @@
                         </svg>
                         PDF
                       </button>
-                      <button (click)="openEdit(p)" title="Modifier ce proforma (articles, MO, prix, quantités...)"
+                      @if (canUse('UPDATE')) {
+                        <button (click)="openEdit(p)" title="Modifier ce proforma (articles, MO, prix, quantités...)"
                               class="p-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 transition cursor-pointer">
                         <svg lucidePencil class="w-3.5 h-3.5"></svg>
                       </button>
-                      <button (click)="delete(p.id)" title="Supprimer ce proforma"
+                      }
+                      @if (canUse('DELETE')) {
+                        <button (click)="delete(p.id)" title="Supprimer ce proforma"
                               class="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 transition cursor-pointer">
                         <svg lucideTrash2 class="w-3.5 h-3.5"></svg>
                       </button>
+                      }
                     </div>
                   </td>
                 </tr>
@@ -183,11 +189,13 @@
         <div class="flex-1 overflow-y-auto p-5 space-y-5 max-h-[78vh]">
 
           <!-- Bouton de modification rapide -->
-          <button (click)="openEdit(selectedProforma)"
+          @if (canUse('UPDATE')) {
+            <button (click)="openEdit(selectedProforma)"
                   class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition text-sm cursor-pointer flex items-center justify-center gap-2 shadow-sm shadow-blue-500/20">
             <svg lucidePencil class="w-4 h-4"></svg>
             Modifier ce proforma
           </button>
+          }
 
           <!-- Informations Client & Véhicule -->
           <div class="p-4 bg-oas-bg/50 rounded-xl border border-oas-line space-y-2.5 text-xs">
@@ -355,31 +363,37 @@
               <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
                 Ce proforma n'est pas encore visible côté portail client. Ajustez les prix/pièces si besoin, puis validez pour l'envoyer.
               </div>
-              <button (click)="validerEnvoi(selectedProforma.id)"
+              @if (canUse('SEND')) {
+                <button (click)="validerEnvoi(selectedProforma.id)"
                       class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition text-sm cursor-pointer flex items-center justify-center gap-2 shadow-sm shadow-emerald-600/20">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                 </svg>
                 Valider les prix et envoyer au client
               </button>
+              }
             } @else if (selectedProforma.statut === 'EN_ATTENTE' || !selectedProforma.statut) {
-              <button (click)="validerProforma(selectedProforma.id)"
+              @if (canUse('VALIDATE')) {
+                <button (click)="validerProforma(selectedProforma.id)"
                       class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition text-sm cursor-pointer flex items-center justify-center gap-2 shadow-sm shadow-emerald-600/20">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                 </svg>
                 Valider (Accord client obtenu)
               </button>
+              }
             }
 
             @if (selectedProforma.statut === 'ACCEPTE') {
-            <button (click)="convertToFacture(selectedProforma.id)"
+            @if (canUse('CONVERT')) {
+              <button (click)="convertToFacture(selectedProforma.id)"
                     class="w-full bg-oas-accent hover:bg-oas-accent-dark text-white font-bold py-2.5 rounded-xl transition text-sm cursor-pointer flex items-center justify-center gap-2 shadow-sm shadow-oas-accent/20">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
               </svg>
               Convertir en facture TTC
             </button>
+            }
             } @else if (selectedProforma.statut === 'CONVERTIE') {
               <div class="w-full rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm font-semibold text-emerald-800">
                 Ce proforma a déjà été converti en facture.

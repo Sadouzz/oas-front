@@ -128,34 +128,6 @@
         }
       </swiper-container>
 
-      <!-- NOUVELLE SECTION FOURNISSEURS -->
-      @if (fournisseurs && fournisseurs.length > 0) {
-        <div class="mt-20 mb-12">
-          <app-section-title
-            mainTitle="Nos"
-            highlightedText="fournisseurs.component"
-            subtitle="Partenaires d'approvisionnement"
-            align="center"
-            theme="light"
-          ></app-section-title>
-        </div>
-      }
-
-      @if (fournisseurs && fournisseurs.length > 0) {
-        <swiper-container slides-per-view="1" space-between="32" pagination="true" style="--swiper-pagination-color: #ef1a1a;" breakpoints='{"768": {"slidesPerView": 2}, "1024": {"slidesPerView": 3}}'>
-          @for (f of fournisseurs; track f) {
-            <swiper-slide class="pb-12 h-auto">
-              <div class="brand-card shadow-lg rounded-xl overflow-hidden bg-white h-full">
-                <div class="brand-content p-6 flex flex-col h-full justify-center text-center">
-                  <h3 class="text-xl font-bold text-oas-navy-dark mb-2 uppercase">{{ f.nomEntreprise }}</h3>
-                  <p class="text-oas-muted">Contact: {{ f.prenom }} {{ f.nom }}</p>
-                </div>
-              </div>
-            </swiper-slide>
-          }
-        </swiper-container>
-      }
-
     </div>
 
   </section>

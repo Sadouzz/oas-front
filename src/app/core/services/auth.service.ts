@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap, map, finalize, shareReplay } from 'rxjs';
+import { Observable, tap, map, finalize, shareReplay, from, firstValueFrom } from 'rxjs';
 import { jwtDecode } from 'jwt-decode';
 import { environment } from '../../../environments/environment';
 import { AuthResponse, LoginRequest, RegisterRequest, CheckAvailabilityResponse } from '../../shared/models';
@@ -14,6 +14,7 @@ export class AuthService {
   private router = inject(Router);
   private garageContext = inject(GarageContextService);
   private cookieService = inject(CookieService);
+  private permissions = new Set<string>();
   private api = `${environment.apiUrl}/api/auth`;
   private expirationTimer: any;
   private keepAliveInterval: any;
@@ -117,6 +118,7 @@ export class AuthService {
       tap((response: AuthResponse) => {
         if (response && response.token) {
           this.accessToken = response.token;
+          this.permissions = new Set(response.permissions ?? []);
           this.cookieService.set('username', response.username, 7);
           this.cookieService.set('role', response.role, 7);
 
@@ -132,11 +134,12 @@ export class AuthService {
   refreshToken(): Observable<AuthResponse> {
     if (this.refreshInFlight) return this.refreshInFlight;
 
-    this.refreshInFlight = this.http.post<any>(`${this.api}/refresh`, {}, { withCredentials: true }).pipe(
+    const refreshRequest = () => this.http.post<any>(`${this.api}/refresh`, {}, { withCredentials: true }).pipe(
       map(res => (res && res.data) ? res.data : res),
       tap((response: AuthResponse) => {
         if (response && response.token) {
           this.accessToken = response.token;
+          this.permissions = new Set(response.permissions ?? []);
           if (response.username) this.cookieService.set('username', response.username, 7);
           if (response.role) this.cookieService.set('role', response.role, 7);
 
@@ -145,11 +148,21 @@ export class AuthService {
           }
           this.scheduleAutoRefresh();
         }
-      }),
+      })
+    );
+
+    this.refreshInFlight = this.withCrossTabRefreshLock(refreshRequest).pipe(
       finalize(() => { this.refreshInFlight = undefined; }),
       shareReplay({ bufferSize: 1, refCount: false })
     );
     return this.refreshInFlight;
+  }
+
+  private withCrossTabRefreshLock(request: () => Observable<AuthResponse>): Observable<AuthResponse> {
+    if (typeof navigator === 'undefined' || !navigator.locks) return request();
+    // Refresh cookies are shared by tabs. Serialize rotations so two tabs cannot
+    // present the same one-time token and trigger replay revocation.
+    return from(navigator.locks.request('oas-refresh-token', () => firstValueFrom(request())));
   }
 
   register(data: RegisterRequest): Observable<void> {
@@ -171,6 +184,7 @@ export class AuthService {
       error: () => { }
     });
     this.accessToken = null;
+    this.permissions.clear();
     this.cookieService.delete('token');
     this.cookieService.delete('username');
     this.cookieService.delete('role');
@@ -280,6 +294,10 @@ export class AuthService {
    */
   getRole(): string | null {
     return this.cookieService.get('role');
+  }
+
+  hasPermission(permission: string): boolean {
+    return this.permissions.has(permission);
   }
 
   hasRole(role: string): boolean {

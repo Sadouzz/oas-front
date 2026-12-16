@@ -1,3 +1,4 @@
+import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule, DecimalPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -22,6 +23,7 @@ import { FACTURE_MODES_PAIEMENT, FactureModePaiement, modePaiementRecu, isModeHt
   templateUrl: './step-paiement.component.html'
 })
 export class StepPaiementComponent implements OnInit {
+  readonly permissionAuth = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private ordreService = inject(OrdreReparationService);
@@ -467,7 +469,7 @@ export class StepPaiementComponent implements OnInit {
   enregistrerPaiement(): void {
     const factureId = this.factureCourante?.id;
     const clientId = this.factureCourante?.clientId ?? this.data?.clientId;
-    if (!factureId || this.payMontant <= 0 || this.payMontant > (this.factureCourante?.montantRestant || 0)) return;
+    if (!factureId || this.payMontant <= 0) return;
     if (this.payMethode === 'SOLDE_PREPAYE'
         && (this.walletBalance === null || this.payMontant > this.walletBalance)) {
       this.errorMessage = this.walletBalance === null
@@ -573,8 +575,7 @@ export class StepPaiementComponent implements OnInit {
   enregistrerPaiementNote(): void {
     const note = this.noteDePrixInfo;
     const montant = Number(this.payNoteMontant) || 0;
-    const reste = Number(note?.resteAPayer) || 0;
-    if (!note?.id || montant <= 0 || montant > reste || this.payingNote) return;
+    if (!note?.id || montant <= 0 || this.payingNote) return;
     if (this.payNoteMethode === 'SOLDE_PREPAYE'
         && (this.noteWalletBalance === null || montant > this.noteWalletBalance)) {
       this.errorMessage = this.noteWalletBalance === null
@@ -592,7 +593,7 @@ export class StepPaiementComponent implements OnInit {
         this.ngZone.run(() => {
           this.payingNote = false;
           this.showPayNoteModal = false;
-          this.successMessage = 'Règlement de la note de prix enregistré.';
+          this.successMessage = 'Versement enregistré sur le reçu client.';
           this.loadData();
           this.cdr.detectChanges();
         });

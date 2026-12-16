@@ -1,7 +1,7 @@
+import { AuthService } from '../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { StockService, InventaireResponse } from './inventaire.service';
-import { PieceDetacheeService, PieceDetache } from '../pieces-detachees/piece-detachee.service';
+import { StockService, InventaireResponse, LigneInventaire } from './inventaire.service';
 import { AlertComponent } from '../../shared/components/alert/alert.component';
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
 import { LucideSearch, LucideRefreshCw, LucideDownload, LucidePackage, LucideAlertTriangle, LucidePlus, LucideX } from '@lucide/angular';
@@ -14,18 +14,21 @@ import { extractContent } from '../../shared/models';
   templateUrl: './inventaire.component.html',
 })
 export class InventaireComponent implements OnInit {
+  private auth = inject(AuthService);
+  get canCount(): boolean { return this.auth.hasPermission('INVENTORY_COUNT'); }
   private cdr = inject(ChangeDetectorRef);
   private fb = inject(FormBuilder);
   private stockService = inject(StockService);
-  private pieceService = inject(PieceDetacheeService);
 
-  pdps: PieceDetache[] = [];
-  filtered: PieceDetache[] = [];
+  paged: LigneInventaire[] = [];
+  totalElements = 0;
+  totalPages = 0;
+  private requestVersion = 0;
   page = 1;
   readonly pageSize = 10;
   loading = false;
 
-  selectedPiece: PieceDetache | null = null;
+  selectedPiece: LigneInventaire | null = null;
   showModal = false;
   submitting = false;
   result: InventaireResponse | null = null;
@@ -40,45 +43,41 @@ export class InventaireComponent implements OnInit {
     motif: [''],
   });
 
-  ngOnInit() {
+  ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
+    const version = ++this.requestVersion;
     this.loading = true;
-    this.pieceService.getAll({ type: 'PDP', statut: 'ACTIF' }).subscribe({
-      next: (d) => {
-        this.pdps = extractContent(d).sort((a: any, b: any) => b.id - a.id);
-        this.applyFilter();
+    this.stockService.listerInventaire(this.keyword, this.page - 1, this.pageSize).subscribe({
+      next: response => {
+        if (version !== this.requestVersion) return;
+        this.paged = extractContent(response);
+        this.totalElements = response.totalElements;
+        this.totalPages = response.totalPages;
         this.loading = false;
         this.cdr.markForCheck();
       },
-      error: () => {
+      error: err => {
+        if (version !== this.requestVersion) return;
+        this.errorMessage = err.error?.message || 'Impossible de charger l’inventaire.';
         this.loading = false;
         this.cdr.markForCheck();
       }
     });
   }
 
-  onSearch(event: Event) {
-    this.keyword = (event.target as HTMLInputElement).value.toLowerCase().trim();
-    this.applyFilter();
-    this.cdr.markForCheck();
-  }
-
-  applyFilter() {
-    this.filtered = this.keyword
-      ? this.pdps.filter(p =>
-        p.designation.toLowerCase().includes(this.keyword) ||
-        p.reference.toLowerCase().includes(this.keyword) ||
-        p.categorie.toLowerCase().includes(this.keyword)
-      )
-      : this.pdps;
+  onSearch(event: Event): void {
+    this.keyword = (event.target as HTMLInputElement).value.trim();
     this.page = 1;
+    this.load();
   }
 
-  get paged(): PieceDetache[] { return this.filtered.slice((this.page - 1) * this.pageSize, this.page * this.pageSize); }
-  get totalPages(): number { return Math.max(1, Math.ceil(this.filtered.length / this.pageSize)); }
-  prevPage(): void { if (this.page > 1) this.page--; }
-  nextPage(): void { if (this.page < this.totalPages) this.page++; }
+  prevPage(): void { if (this.page > 1) { this.page--; this.load(); } }
+  nextPage(): void { if (this.page < this.totalPages) { this.page++; this.load(); } }
 
-  openModal(p: PieceDetache) {
+  openModal(p: LigneInventaire) {
     this.selectedPiece = p;
     this.result = null;
     this.errorMessage = '';
@@ -103,12 +102,6 @@ export class InventaireComponent implements OnInit {
         this.selectedPiece!.stockMagasin = res.stockMagasinPhysique;
         this.selectedPiece!.stockAtelier = res.stockAtelierPhysique;
         this.selectedPiece!.qteReelle = res.stockMagasinPhysique + res.stockAtelierPhysique;
-        const piece = this.pdps.find(p => p.id === this.selectedPiece!.id);
-        if (piece) {
-          piece.stockMagasin = res.stockMagasinPhysique;
-          piece.stockAtelier = res.stockAtelierPhysique;
-          piece.qteReelle = res.stockMagasinPhysique + res.stockAtelierPhysique;
-        }
         if (res.ajuste) {
           this.showSuccess(`Stock de "${this.selectedPiece!.reference}" corrigé.`);
         }

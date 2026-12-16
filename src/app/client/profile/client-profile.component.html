@@ -337,7 +337,7 @@
                 </label>
                 <div class="relative flex items-center">
                   <input [type]="showNewPassword ? 'text' : 'password'" formControlName="newPassword"
-                    placeholder="Au moins 6 caractères"
+                  placeholder="15 caractères minimum, 72 octets UTF-8 maximum"
                     class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-oas-line bg-oas-bg text-sm text-oas-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-oas-accent/30 focus:border-oas-accent transition"
                     [class.border-rose-400]="passwordForm.get('newPassword')?.invalid && passwordForm.get('newPassword')?.touched" />
                   <button type="button" (click)="showNewPassword = !showNewPassword" aria-label="Afficher le mot de passe"
@@ -355,7 +355,7 @@
                   </button>
                 </div>
                 @if (passwordForm.get('newPassword')?.invalid && passwordForm.get('newPassword')?.touched) {
-                  <p class="text-xs text-rose-500 mt-1">Au moins 6 caractères requis.</p>
+                  <p class="text-xs text-rose-500 mt-1">Le mot de passe doit contenir au moins 15 caractères et au plus 72 octets UTF-8.</p>
                 }
               </div>
 
@@ -583,7 +583,7 @@
             Sécurité de votre compte
           </div>
           <p class="text-xs text-oas-muted leading-relaxed">
-            Ne partagez jamais vos identifiants d'accès. Utilisez un mot de passe robuste d'au moins 6 caractères mêlant lettres, chiffres et symboles.
+            Ne partagez jamais vos identifiants d'accès. Choisissez un mot de passe d'au moins 15 caractères.
           </p>
         </div>
 

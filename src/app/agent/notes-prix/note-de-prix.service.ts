@@ -1,3 +1,4 @@
+import { RecuDetail } from '../gestion-recu/models/recu.model';
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -33,8 +34,8 @@ export class NoteDePrixService {
     return this.http.get<PaiementNoteDePrixModel[]>(`${this.api}/${id}/paiements`);
   }
 
-  enregistrerPaiement(id: number, montant: number, modePaiement: string): Observable<PaiementNoteDePrixModel> {
-    return this.http.post<PaiementNoteDePrixModel>(`${this.api}/${id}/paiements`, { montant, modePaiement });
+  enregistrerPaiement(id: number, montant: number, modePaiement: string): Observable<RecuDetail> {
+    return this.http.post<RecuDetail>(`${this.api}/${id}/paiements`, { montant, modePaiement });
   }
 
   /** Valide une note de prix entièrement payée : elle passe de « À valider » à « Payé ». */

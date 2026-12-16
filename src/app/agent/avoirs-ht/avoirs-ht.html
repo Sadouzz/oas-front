@@ -77,14 +77,18 @@
                   class="p-1.5 rounded-lg hover:bg-emerald-50 text-oas-muted hover:text-emerald-700 transition cursor-pointer">
                   <svg lucideDownload class="w-4 h-4"></svg>
                 </button>
+                @if (canUse('UPDATE')) {
                 <button (click)="openEdit(avoir)" title="Modifier (ajouter / retirer des pièces ou de la main-d'œuvre)"
                   class="p-1.5 rounded-lg hover:bg-amber-50 text-oas-muted hover:text-amber-700 transition cursor-pointer">
                   <svg lucidePencil class="w-4 h-4"></svg>
                 </button>
+                }
+                @if (canUse('DELETE')) {
                 <button (click)="deleteAvoir(avoir)" title="Supprimer"
                   class="p-1.5 rounded-lg hover:bg-rose-50 text-oas-muted hover:text-rose-600 transition cursor-pointer">
                   <svg lucideTrash2 class="w-4 h-4"></svg>
                 </button>
+                }
               </div>
             </td>
           </tr>

@@ -19,7 +19,7 @@ import { CloudinaryUploadResult } from '../../models';
 })
 export class MediaUploaderComponent {
   @Input() folder?: string;
-  @Input() accept = 'image/*,video/*';
+  @Input() accept = '.jpg,.jpeg,.png,.webp,.gif,.mp4,.mov,.webm,.avi';
   @Input() label = 'Cliquez ou glissez un fichier ici';
   @Input() previewUrl: string | null = null;
   @Input() multiple = false;

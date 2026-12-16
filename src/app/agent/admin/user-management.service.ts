@@ -1,3 +1,4 @@
+import { GaragePermissionOption } from '../../shared/models/user.model';
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -10,6 +11,10 @@ export type { AdminUserUpdatePayload, CreateUserPayload, UserModel };
 export class UserManagementService {
   private http = inject(HttpClient);
   private api = `${environment.apiUrl}/api/users`;
+
+  getGaragePermissions(): Observable<GaragePermissionOption[]> {
+    return this.http.get<GaragePermissionOption[]>(`${this.api}/garage-permissions`);
+  }
 
   getAll(params?: PageParams | string): Observable<any> {
     const queryParams: Record<string, string> = {};

@@ -1,3 +1,4 @@
+import { AuthService } from '../../../core/services/auth.service';
 import { ConfirmationService } from '../../../shared/components/confirmation/confirmation.service';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -15,6 +16,7 @@ import { SearchableSelectComponent } from '../../../shared/components/searchable
   templateUrl: './categories.component.html'
 })
 export class CategoriesComponent implements OnInit {
+  readonly permissionAuth = inject(AuthService);
   private confirmation = inject(ConfirmationService);
 
   private categorieService = inject(CategoriePieceService);

@@ -531,11 +531,13 @@
           @for (piece of piecesJointesDiagnostic; track piece.id) {
             <div class="relative border border-oas-line rounded-xl p-2 bg-oas-bg group flex flex-col">
               @if (!isReadOnly) {
-                <button type="button" (click)="deletePieceJointeDiagnostic(piece.id)"
+                @if (permissionAuth.hasPermission('REPAIR_ORDER_ATTACH')) {
+                  <button type="button" (click)="deletePieceJointeDiagnostic(piece.id)"
                   [attr.aria-label]="'Supprimer le document du diagnostic'"
                   class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition cursor-pointer shadow-sm">
                   ✕
                 </button>
+                }
               }
               <a [href]="piece.url" target="_blank" rel="noopener" class="block">
                 @if (piece.type === 'PHOTO') {

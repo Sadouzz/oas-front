@@ -1,3 +1,4 @@
+import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, NgClass, NgStyle } from '@angular/common';
@@ -56,6 +57,7 @@ export const STATUT_STEPS: { statut: StatutOrdre; label: string }[] = [
   templateUrl: './ordres-reparation.component.html',
 })
 export class OrdresReparationComponent extends BasePaginatedComponent implements OnInit, OnDestroy {
+  readonly permissionAuth = inject(AuthService);
   private confirmation = inject(ConfirmationService);
 
   private cdr = inject(ChangeDetectorRef);

@@ -7,9 +7,11 @@ import { GarageContextService } from '../services/garage-context.service';
 
 let isRefreshing = false;
 const refreshTokenSubject = new BehaviorSubject<string | null>(null);
+export const PUBLIC_REQUEST = new HttpContextToken<boolean>(() => false);
 const AUTH_RETRY = new HttpContextToken<boolean>(() => false);
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  if (req.context.get(PUBLIC_REQUEST)) return next(req);
   const authService = inject(AuthService);
   const router = inject(Router);
   const garageContextService = inject(GarageContextService);

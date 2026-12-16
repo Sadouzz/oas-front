@@ -1,4 +1,5 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, HostListener, inject, ChangeDetectorRef } from '@angular/core';
+import { passwordPolicyValidators } from '../../shared/validators/password-policy.validator';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { Product } from '../../shared/models/product.model';
@@ -101,7 +102,7 @@ export class Marketplace implements OnInit {
   private initialiserFormulaires(): void {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      motDePasse: ['', [Validators.required, Validators.minLength(6)]],
+      motDePasse: ['', Validators.required],
       seSouvenir: [false]
     });
 
@@ -111,7 +112,7 @@ export class Marketplace implements OnInit {
         nom: ['', [Validators.required, Validators.minLength(2)]],
         email: ['', [Validators.required, Validators.email]],
         telephone: ['', Validators.required],
-        motDePasse: ['', [Validators.required, Validators.minLength(6)]],
+        motDePasse: ['', [Validators.required, ...passwordPolicyValidators()]],
         confirmation: ['', [Validators.required]],
         cgu: [false, [Validators.requiredTrue]]
       },

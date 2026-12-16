@@ -189,19 +189,23 @@
                 <div class="flex items-center gap-2 self-end sm:self-auto">
                   <!-- Bouton Archiver / Restaurer -->
                   @if (!row.item.archive) {
-                    <button type="button" (click)="archiveLigneReception(row.originalIndex, true)" [disabled]="saving"
+                    @if (permissionAuth.hasPermission('WORKSHOP_CONFIG_UPDATE')) {
+                      <button type="button" (click)="archiveLigneReception(row.originalIndex, true)" [disabled]="saving"
                       title="Archiver ce point (ne sera plus proposé pour les nouvelles fiches)"
                       class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 text-amber-700 hover:bg-amber-50 rounded-lg border border-amber-200 transition cursor-pointer">
                       <svg lucideArchive class="w-3.5 h-3.5"></svg>
                       <span>Archiver</span>
                     </button>
+                    }
                   } @else {
-                    <button type="button" (click)="archiveLigneReception(row.originalIndex, false)" [disabled]="saving"
+                    @if (permissionAuth.hasPermission('WORKSHOP_CONFIG_UPDATE')) {
+                      <button type="button" (click)="archiveLigneReception(row.originalIndex, false)" [disabled]="saving"
                       title="Restaurer ce point (sera à nouveau disponible pour les nouvelles fiches)"
                       class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 text-emerald-700 hover:bg-emerald-50 rounded-lg border border-emerald-200 transition cursor-pointer">
                       <svg lucideArchiveRestore class="w-3.5 h-3.5"></svg>
                       <span>Restaurer</span>
                     </button>
+                    }
                   }
 
                   <!-- Bouton Supprimer -->
@@ -330,19 +334,23 @@
                 <div class="flex items-center gap-2 self-end sm:self-auto">
                   <!-- Bouton Archiver / Restaurer -->
                   @if (!row.item.archive) {
-                    <button type="button" (click)="archiveRubriqueDefaut(row.originalIndex, true)" [disabled]="saving"
+                    @if (permissionAuth.hasPermission('WORKSHOP_CONFIG_UPDATE')) {
+                      <button type="button" (click)="archiveRubriqueDefaut(row.originalIndex, true)" [disabled]="saving"
                       title="Archiver cette rubrique (ne sera plus proposée pour les nouvelles fiches)"
                       class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 text-amber-700 hover:bg-amber-50 rounded-lg border border-amber-200 transition cursor-pointer">
                       <svg lucideArchive class="w-3.5 h-3.5"></svg>
                       <span>Archiver</span>
                     </button>
+                    }
                   } @else {
-                    <button type="button" (click)="archiveRubriqueDefaut(row.originalIndex, false)" [disabled]="saving"
+                    @if (permissionAuth.hasPermission('WORKSHOP_CONFIG_UPDATE')) {
+                      <button type="button" (click)="archiveRubriqueDefaut(row.originalIndex, false)" [disabled]="saving"
                       title="Restaurer cette rubrique (sera à nouveau disponible pour les nouvelles fiches)"
                       class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 text-emerald-700 hover:bg-emerald-50 rounded-lg border border-emerald-200 transition cursor-pointer">
                       <svg lucideArchiveRestore class="w-3.5 h-3.5"></svg>
                       <span>Restaurer</span>
                     </button>
+                    }
                   }
 
                   <!-- Bouton Supprimer -->
@@ -461,10 +469,12 @@
                     </td>
                     <td class="py-3.5 px-6 text-right">
                       @if (conf.id) {
-                        <button (click)="deleteConfig(conf.id)" [disabled]="saving"
+                        @if (permissionAuth.hasPermission('WORKSHOP_CONFIG_DELETE')) {
+                          <button (click)="deleteConfig(conf.id)" [disabled]="saving"
                           class="text-rose-600 hover:text-rose-800 font-semibold text-xs px-3 py-1.5 rounded-lg hover:bg-rose-50 transition cursor-pointer">
                           Supprimer
                         </button>
+                        }
                       }
                     </td>
                   </tr>

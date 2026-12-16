@@ -12,13 +12,15 @@
     </div>
     <div class="flex items-center gap-2">
       @if (canCreateBonDeCommande) {
-        <button type="button" (click)="openBDCModal()"
+        @if (permissionAuth.hasPermission('PURCHASE_ORDER_CREATE')) {
+          <button type="button" (click)="openBDCModal()"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-2xs cursor-pointer">
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
           Nouveau Bon de Commande
         </button>
+        }
       } @else if (isToutCommande) {
         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
           <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -182,13 +184,15 @@
               Toutes les pièces sont là en stock magasin
             </span>
           } @else if (canCreateBonDeCommande) {
-            <button type="button" (click)="openBDCModal()"
+            @if (permissionAuth.hasPermission('PURCHASE_ORDER_CREATE')) {
+              <button type="button" (click)="openBDCModal()"
               class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition shadow-xs cursor-pointer">
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
               </svg>
               Créer un Bon de Commande ({{ piecesRestantesACommander.length }} restant{{ piecesRestantesACommander.length > 1 ? 's' : '' }})
             </button>
+            }
           } @else if (!isAllApprovisionnementComplete) {
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold">
               <svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -379,10 +383,12 @@
             </span>
           </h3>
           @if (canCreateBonDeCommande) {
-            <button type="button" (click)="openBDCModal()"
+            @if (permissionAuth.hasPermission('PURCHASE_ORDER_CREATE')) {
+              <button type="button" (click)="openBDCModal()"
               class="text-xs font-bold text-amber-700 hover:text-amber-800 flex items-center gap-1 cursor-pointer">
               <span>+ Ajouter une commande</span>
             </button>
+            }
           }
         </div>
         <div class="overflow-x-auto">
@@ -413,7 +419,8 @@
                   <td class="px-4 py-2.5 text-right">
                     <div class="flex items-center justify-end gap-1.5">
                       @if (bc.statut === 'EN_ATTENTE') {
-                        <button type="button" (click)="envoyerBdc(bc.id)" [disabled]="actioningBdcId === bc.id"
+                        @if (permissionAuth.hasPermission('PURCHASE_ORDER_SEND')) {
+                          <button type="button" (click)="envoyerBdc(bc.id)" [disabled]="actioningBdcId === bc.id"
                           class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 text-xs font-semibold cursor-pointer transition flex items-center gap-1 shadow-2xs"
                           title="Marquer comme envoyé au fournisseur">
                           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -421,9 +428,11 @@
                           </svg>
                           Envoyer
                         </button>
+                        }
                       }
                       @if (bc.statut !== 'ANNULE' && bc.statut !== 'RECU') {
-                        <button type="button" (click)="openReceptionPopup(bc.id)" [disabled]="actioningBdcId === bc.id"
+                        @if (permissionAuth.hasPermission('PURCHASE_ORDER_RECEIVE')) {
+                          <button type="button" (click)="openReceptionPopup(bc.id)" [disabled]="actioningBdcId === bc.id"
                           class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition shadow-2xs flex items-center gap-1.5"
                           title="Réceptionner ce bon et ajuster les quantités reçues">
                           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -431,6 +440,7 @@
                           </svg>
                           Réceptionner
                         </button>
+                        }
                       } @else if (bc.statut === 'RECU') {
                         <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
                           <svg class="w-3 h-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
@@ -679,7 +689,8 @@
           class="px-4 py-2.5 rounded-xl border border-oas-line text-xs font-semibold text-oas-ink hover:bg-white transition cursor-pointer">
           Annuler
         </button>
-        <button type="button" (click)="createBonDeCommande()" [disabled]="bdcSaving || !isAllSelectedFournisseursSet"
+        @if (permissionAuth.hasPermission('PURCHASE_ORDER_CREATE')) {
+          <button type="button" (click)="createBonDeCommande()" [disabled]="bdcSaving || !isAllSelectedFournisseursSet"
           class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-bold text-xs flex items-center gap-2 shadow-md shadow-amber-600/25 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
           @if (bdcSaving) {
             <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -691,6 +702,7 @@
             <span>Générer les bons de commande ({{ getDistinctFournisseurCount() }})</span>
           }
         </button>
+        }
       </div>
 
     </div>
@@ -837,7 +849,8 @@
           {{ allPiecesAlreadyReceived ? 'Fermer' : 'Annuler' }}
         </button>
         @if (!allPiecesAlreadyReceived) {
-          <button type="button" (click)="saveReception()" [disabled]="receptionSaving || totalQuantiteRecueNow <= 0"
+          @if (permissionAuth.hasPermission('PURCHASE_ORDER_RECEIVE')) {
+            <button type="button" (click)="saveReception()" [disabled]="receptionSaving || totalQuantiteRecueNow <= 0"
             class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-bold text-xs flex items-center gap-2 shadow-md shadow-emerald-600/25 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
             @if (receptionSaving) {
               <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -849,6 +862,7 @@
               <span>Valider le Bon de Réception</span>
             }
           </button>
+          }
         }
       </div>
 

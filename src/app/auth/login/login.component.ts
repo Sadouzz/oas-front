@@ -45,12 +45,24 @@ export class LoginComponent {
         this.errorMessage = '';
         this.cdr.markForCheck();
 
-        try {
-          const response: any = await firstValueFrom(
-            this.authService.login(this.loginModel())
-          );
+        const response = await firstValueFrom(this.authService.login(this.loginModel())).catch(err => {
+          this.errorMessage = err.status === 429
+            ? "Trop de tentatives de connexion. Réessayez plus tard."
+            : err.error?.message || "Impossible de se connecter.";
+          this.cdr.markForCheck();
+          return null;
+        });
 
-          const role = response?.role || this.authService.getRole();
+        if (!response) return;
+
+        if (!response.token) {
+          this.errorMessage = "Le serveur n’a pas renvoyé de session valide.";
+          this.cdr.markForCheck();
+          return;
+        }
+
+        try {
+          const role = response.role;
           let target = '/app/dashboard';
 
           if (role === 'ROLE_CLIENT') {
@@ -59,9 +71,11 @@ export class LoginComponent {
             target = '/technicien';
           }
 
-          await this.router.navigateByUrl(target);
-        } catch (err: any) {
-          this.errorMessage = err.error?.message || "Nom d'utilisateur ou mot de passe incorrect.";
+          if (await this.router.navigateByUrl(target)) return;
+          this.errorMessage = "Connexion réussie, mais l’espace de travail n’a pas pu s’ouvrir.";
+          this.cdr.markForCheck();
+        } catch {
+          this.errorMessage = "Connexion réussie, mais l’espace de travail n’a pas pu s’ouvrir.";
           this.cdr.markForCheck();
         }
       },

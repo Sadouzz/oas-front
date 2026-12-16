@@ -64,6 +64,7 @@ export interface LigneComparaisonProformaBS {
   templateUrl: './step-bon-sortie.component.html'
 })
 export class StepBonSortieComponent implements OnInit, OnDestroy {
+  readonly permissionAuth = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private otService = inject(OrdreTravailService);

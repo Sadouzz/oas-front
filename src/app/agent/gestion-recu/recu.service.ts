@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, switchMap } from 'rxjs';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { RecuDetail, RecuListItem, RecuPage, RecuSearchParams, VersementClientRequest } from './models/recu.model';
 import type { PdfLayoutKey } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.component';
@@ -57,9 +57,7 @@ export class RecuService {
    * les documents impayés du client, du plus ancien au plus récent.
    */
   verserPourClient(clientId: number, request: VersementClientRequest): Observable<RecuDetail> {
-    return this.ouvrirPourClient(clientId).pipe(
-      switchMap(recu => this.verser(recu.id, request))
-    );
+    return this.http.post<RecuDetail>(`${this.apiUrl}/client/${clientId}/versements`, request);
   }
 
   private toParams(params: RecuSearchParams): Record<string, string> {

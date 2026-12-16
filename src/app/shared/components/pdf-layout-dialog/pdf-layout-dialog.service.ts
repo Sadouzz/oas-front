@@ -6,6 +6,31 @@ import type { PdfLayoutKey } from './pdf-layout-dialog.component';
 export class PdfLayoutDialogService {
   private readonly injector = inject(EnvironmentInjector);
 
+  async preview(blob: Blob, filename: string): Promise<void> {
+    if (blob.type.split(';')[0] !== 'application/pdf') {
+      throw new Error('Le serveur n’a pas renvoyé un document PDF.');
+    }
+    const [dialogModule, componentModule] = await Promise.all([
+      import('@angular/cdk/dialog'),
+      import('./pdf-preview-dialog.component'),
+    ]);
+    const dialogInjector = createEnvironmentInjector(
+      [importProvidersFrom(dialogModule.DialogModule)], this.injector,
+    );
+    try {
+      const ref = dialogInjector.get(dialogModule.Dialog).open(componentModule.PdfPreviewDialogComponent, {
+        data: { blob, filename },
+        width: 'min(94vw, 1100px)',
+        maxWidth: '94vw',
+        ariaLabel: 'Aperçu du PDF',
+        restoreFocus: true,
+      });
+      await firstValueFrom(ref.closed);
+    } finally {
+      dialogInjector.destroy();
+    }
+  }
+
   async chooseLayout(): Promise<PdfLayoutKey | null> {
     const [dialogModule, componentModule] = await Promise.all([
       import('@angular/cdk/dialog'),

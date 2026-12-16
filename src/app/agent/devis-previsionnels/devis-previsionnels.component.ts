@@ -1,3 +1,4 @@
+import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -22,6 +23,11 @@ import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.
   templateUrl: './devis-previsionnels.component.html',
 })
 export class DevisPrevisionnelsComponent extends BasePaginatedComponent implements OnInit {
+  canUse(action: string): boolean {
+    return this.permissionAuth.hasPermission('ESTIMATE_' + action);
+  }
+
+  private readonly permissionAuth = inject(AuthService);
   private confirmation = inject(ConfirmationService);
 
   private cdr = inject(ChangeDetectorRef);

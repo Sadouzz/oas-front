@@ -97,7 +97,7 @@ export class HistoriqueFacturationComponent implements OnInit, OnDestroy {
   private piecesSeq = 0;
 
   readonly tabs: { key: FacturationTabKey; label: string }[] = [
-    { key: 'ALL', label: 'Tous (5 tableaux)' },
+    { key: 'ALL', label: 'Tous les documents' },
     { key: 'BL', label: 'BL' },
     { key: 'FACTURE', label: 'Factures TTC' },
     { key: 'AVOIR_TTC', label: 'Avoirs TTC' },

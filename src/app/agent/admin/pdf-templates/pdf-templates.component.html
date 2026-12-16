@@ -1,7 +1,9 @@
 <div class="space-y-5">
   <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div><h1 class="text-2xl font-extrabold text-oas-ink">Modèles PDF</h1><p class="text-sm text-oas-muted mt-1">Modèles globaux pour tout le système. Chaque enregistrement crée une version distincte.</p></div>
-    <button type="button" (click)="newTemplate()" class="rounded-xl bg-oas-accent px-4 py-2.5 text-sm font-bold text-white">Créer un modèle</button>
+    @if (permissionAuth.hasPermission('PDF_TEMPLATE_CREATE')) {
+      <button type="button" (click)="newTemplate()" class="rounded-xl bg-oas-accent px-4 py-2.5 text-sm font-bold text-white">Créer un modèle</button>
+    }
   </header>
   @if (notice) { <div class="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">{{ notice }}</div> }
   @if (error) { <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ error }}</div> }
@@ -14,8 +16,12 @@
             <span class="block truncate text-sm font-semibold">{{ template.name }} <span class="text-oas-muted">v{{ template.version }}</span></span>
             <span class="block text-xs text-oas-muted">{{ labelsFor(template) }}{{ supportsLayout(template) ? ' · ' + (template.layoutKey === 'SANS_ENTETE' ? 'Sans entête' : 'Avec entête') : '' }}{{ template.active ? ' · Disponible' : '' }}</span>
           </button>
-          @if (!template.active) { <button type="button" (click)="activate(template)" class="rounded-md border border-oas-line px-2 py-1 text-xs font-semibold">Rendre disponible</button> }
-          @else if (template.documentType === 'FACTURE') { <button type="button" (click)="deactivate(template)" class="rounded-md border border-oas-line px-2 py-1 text-xs font-semibold">Retirer</button> }
+          @if (!template.active) { @if (permissionAuth.hasPermission('PDF_TEMPLATE_ACTIVATE')) {
+<button type="button" (click)="activate(template)" class="rounded-md border border-oas-line px-2 py-1 text-xs font-semibold">Rendre disponible</button>
+} }
+          @else if (template.documentType === 'FACTURE') { @if (permissionAuth.hasPermission('PDF_TEMPLATE_ACTIVATE')) {
+<button type="button" (click)="deactivate(template)" class="rounded-md border border-oas-line px-2 py-1 text-xs font-semibold">Retirer</button>
+} }
         </div>
       } @empty { <p class="text-sm text-oas-muted">Aucun modèle. Créez-en un à partir d’une page blanche.</p> }
     </aside>
@@ -60,8 +66,12 @@
       <div class="mt-4 flex flex-wrap gap-2">
         @for (kind of blockTypes; track kind.id) { <button type="button" (click)="addBlock(kind.id)" class="rounded-lg border border-oas-line px-3 py-2 text-xs font-semibold">+ {{ kind.label }}</button> }
       </div>
-      <div class="mt-6 flex flex-wrap justify-end gap-2"><button type="button" (click)="preview()" [disabled]="previewBusy" class="rounded-xl border border-oas-line px-5 py-2.5 text-sm font-bold disabled:opacity-50">{{ previewBusy ? 'Génération…' : 'Aperçu PDF' }}</button><button type="button" (click)="save()" [disabled]="busy" class="rounded-xl bg-oas-accent px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{{ busy ? 'Enregistrement…' : selectedId ? 'Enregistrer une nouvelle version' : 'Enregistrer le modèle' }}</button></div>
-      @if (previewUrl) { <section class="mt-5 overflow-hidden rounded-xl border border-oas-line"><div class="flex items-center justify-between gap-3 bg-oas-bg px-4 py-2"><h3 class="text-sm font-bold">Aperçu du document</h3><button type="button" (click)="openPreview()" class="rounded-lg border border-oas-line bg-white px-3 py-1.5 text-xs font-semibold">Ouvrir le PDF</button></div><iframe [src]="previewUrl" title="Aperçu PDF du modèle" class="h-[700px] w-full bg-white"></iframe></section> }
+      <div class="mt-6 flex flex-wrap justify-end gap-2">@if (permissionAuth.hasPermission('PDF_TEMPLATE_PREVIEW')) {
+<button type="button" (click)="preview()" [disabled]="previewBusy" class="rounded-xl border border-oas-line px-5 py-2.5 text-sm font-bold disabled:opacity-50">{{ previewBusy ? 'Génération…' : 'Aperçu PDF' }}</button>
+}<button type="button" (click)="save()" [disabled]="busy" class="rounded-xl bg-oas-accent px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{{ busy ? 'Enregistrement…' : selectedId ? 'Enregistrer une nouvelle version' : 'Enregistrer le modèle' }}</button></div>
+      @if (previewUrl) { <section class="mt-5 overflow-hidden rounded-xl border border-oas-line"><div class="flex items-center justify-between gap-3 bg-oas-bg px-4 py-2"><h3 class="text-sm font-bold">Aperçu du document</h3>@if (permissionAuth.hasPermission('PDF_TEMPLATE_PREVIEW')) {
+<button type="button" (click)="openPreview()" class="rounded-lg border border-oas-line bg-white px-3 py-1.5 text-xs font-semibold">Ouvrir le PDF</button>
+}</div><iframe [src]="previewUrl" title="Aperçu PDF du modèle" class="h-[700px] w-full bg-white"></iframe></section> }
     </main>
   </div>
 </div>

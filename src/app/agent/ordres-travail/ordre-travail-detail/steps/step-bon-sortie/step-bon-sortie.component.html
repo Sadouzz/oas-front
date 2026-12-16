@@ -657,17 +657,21 @@
           </a>
         }
         @if (hasBonDeSortie() && !isBonValide() && canValidateBonDeSortie && !hasUnsavedItems) {
-          <button type="button" (click)="openValidateModal()" [disabled]="validating || saving"
+          @if (permissionAuth.hasPermission('WORK_ORDER_STATUS')) {
+            <button type="button" (click)="openValidateModal()" [disabled]="validating || saving"
             class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-sm transition cursor-pointer disabled:opacity-50">
             ✓ Valider le Bon de Sortie & Aller au BL
           </button>
+          }
         }
 
         @if (!isReadOnly && (hasUnsavedItems || !hasBonDeSortie())) {
-          <button type="button" (click)="sauvegarderBonDeSortie(false)" [disabled]="saving || advancing || !hasAtLeastOneItem"
+          @if (permissionAuth.hasPermission('WORK_ORDER_UPDATE')) {
+            <button type="button" (click)="sauvegarderBonDeSortie(false)" [disabled]="saving || advancing || !hasAtLeastOneItem"
             class="px-6 py-2.5 bg-oas-accent hover:bg-oas-accent-hover text-white font-bold rounded-xl shadow-sm text-sm transition cursor-pointer disabled:opacity-50">
             {{ saving ? 'Enregistrement...' : (hasBonDeSortie() ? 'Mettre à jour le Bon de Sortie' : 'Enregistrer le Bon de Sortie') }}
           </button>
+          }
         }
       </div>
     </div>
@@ -849,11 +853,13 @@
             class="px-4 py-2.5 bg-white hover:bg-oas-bg border border-oas-line text-oas-ink font-semibold rounded-xl text-xs transition cursor-pointer">
             Annuler
           </button>
-          <button type="button" (click)="confirmerValidation()" [disabled]="validating"
+          @if (permissionAuth.hasPermission('WORK_ORDER_STATUS')) {
+            <button type="button" (click)="confirmerValidation()" [disabled]="validating"
             class="px-5 py-2.5 text-white font-bold rounded-xl text-xs shadow-xs transition cursor-pointer disabled:opacity-50"
             [ngClass]="hasPiecesManquantesBS ? 'bg-amber-600 hover:bg-amber-700' : 'bg-emerald-600 hover:bg-emerald-700'">
             {{ validating ? 'Validation en cours...' : (hasPiecesManquantesBS ? 'Valider malgré les manquants & Passer au BL (Étape 6 OR)' : 'Confirmer la validation & Passer au BL (Étape 6 OR)') }}
           </button>
+          }
         </div>
       </div>
     </div>

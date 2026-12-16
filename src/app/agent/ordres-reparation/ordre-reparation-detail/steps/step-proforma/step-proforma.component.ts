@@ -1,3 +1,4 @@
+import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { PdfLayoutDialogService } from '../../../../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
 import { PdfViewerService } from '../../../../../shared/components/pdf-viewer/pdf-viewer.service';
@@ -28,6 +29,7 @@ import { StepProformaResponseDto } from '../../../models/responses';
   templateUrl: './step-proforma.component.html'
 })
 export class StepProformaComponent implements OnInit {
+  readonly permissionAuth = inject(AuthService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
   private pdfViewer = inject(PdfViewerService);
   private route = inject(ActivatedRoute);

@@ -1,3 +1,4 @@
+import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { BonDeReceptionService } from './bon-de-reception.service';
@@ -15,6 +16,11 @@ import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.
   templateUrl: './bons-reception.component.html',
 })
 export class BonsReceptionComponent extends BasePaginatedComponent implements OnInit {
+  canUse(action: string): boolean {
+    return this.permissionAuth.hasPermission('GOODS_RECEIPT_' + action);
+  }
+
+  private readonly permissionAuth = inject(AuthService);
   private confirmation = inject(ConfirmationService);
 
   private cdr = inject(ChangeDetectorRef);

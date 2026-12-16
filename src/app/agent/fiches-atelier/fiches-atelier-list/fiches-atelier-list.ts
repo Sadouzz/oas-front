@@ -18,6 +18,10 @@ import { PaginationComponent } from '../../../shared/components/pagination/pagin
   templateUrl: './fiches-atelier-list.html'
 })
 export class FichesAtelierList extends BasePaginatedComponent implements OnInit, OnDestroy {
+  canUse(action: string): boolean {
+    return this.authService.hasPermission(action.includes(':') ? action.slice(1) : 'WORKSHOP_SHEET_' + action);
+  }
+
   private cdr = inject(ChangeDetectorRef);
   private service = inject(FicheAtelierService);
   private rdvService = inject(RendezVousService);
@@ -31,10 +35,8 @@ export class FichesAtelierList extends BasePaginatedComponent implements OnInit,
   openingOrdreId: number | null = null;
   private searchTimeout: any;
 
-  private readonly rolesAutorisesCreationOR = ['ROLE_SUPER_AGENT', 'ROLE_MASTER', 'ROLE_CHEF_ATELIER'];
   get canCreateOrdreReparation(): boolean {
-    const role = this.authService.getRole();
-    return !!role && this.rolesAutorisesCreationOR.includes(role);
+    return this.authService.hasPermission('REPAIR_ORDER_CREATE');
   }
 
   // Modal Nouveau Fiche Atelier (Sélection RDV)
