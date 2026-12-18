@@ -328,7 +328,7 @@
           }
         </select>
         @if (invoiceModePaiement.endsWith('_HT')) {
-          <p class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">Régime HT : aucune TVA ne sera appliquée. Le timbre fiscal au taux configuré sera inclus une seule fois au total de la facture.</p>
+          <p class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">Régime HT : aucune TVA ne sera appliquée. Le timbre fiscal ({{ timbreFiscalRate }} %) sera inclus une seule fois au total de la facture.</p>
         } @else {
           <p class="rounded-lg bg-blue-50 border border-blue-200 p-3 text-xs text-blue-900">Régime avec TVA : aucun timbre fiscal ne sera appliqué, y compris si le règlement est effectué en espèces.</p>
         }

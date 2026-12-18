@@ -14,6 +14,7 @@ import { BonDeLivraison, BonDeLivraisonOrdreContext, BonDeLivraisonService, BonD
 import { FACTURE_MODES_PAIEMENT, FactureModePaiement } from '../factures/models/facture-mode-paiement';
 import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
 import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.service';
+import { FiscalConfigurationService } from '../gestion-tva/fiscal-configuration.service';
 
 @Component({
   selector: 'app-bons-livraison', standalone: true,
@@ -33,6 +34,7 @@ export class BonsLivraisonComponent extends BasePaginatedComponent implements On
   private authService = inject(AuthService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
   private pdfViewer = inject(PdfViewerService);
+  private fiscalConfigurationService = inject(FiscalConfigurationService);
   private cdr = inject(ChangeDetectorRef);
   private ngZone = inject(NgZone);
   bons: BonDeLivraison[] = [];
@@ -61,6 +63,7 @@ export class BonsLivraisonComponent extends BasePaginatedComponent implements On
   invoiceBonId: number | null = null;
   invoiceBonNumero = '';
   readonly invoiceModesPaiement = FACTURE_MODES_PAIEMENT;
+  timbreFiscalRate = 1;
   successMessage = '';
   errorMessage = '';
   modalError = '';
@@ -75,6 +78,15 @@ export class BonsLivraisonComponent extends BasePaginatedComponent implements On
 
   ngOnInit(): void {
     this.loadData();
+    this.fiscalConfigurationService.getCurrent().subscribe({
+      next: config => {
+        if (config?.timbreFiscalRate != null) {
+          this.timbreFiscalRate = config.timbreFiscalRate;
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => {},
+    });
     this.route.queryParams.subscribe(params => {
       const ordreId = Number(params['ordreId']);
       if (ordreId > 0) {
