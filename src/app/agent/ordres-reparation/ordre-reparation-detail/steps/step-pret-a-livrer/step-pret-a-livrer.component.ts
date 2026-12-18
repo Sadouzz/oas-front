@@ -11,8 +11,6 @@ import { BonDeLivraisonService } from '../../../../bons-livraison/bon-de-livrais
 import { FactureService } from '../../../../factures/facture.service';
 import { RecuService } from '../../../../gestion-recu/recu.service';
 import { FactureModel } from '../../../../factures/models/facture.model';
-import { modePaiementRecu } from '../../../../factures/models/facture-mode-paiement';
-import { ClientService } from '../../../../clients/client.service';
 import { NoteDePrixService } from '../../../../notes-prix/note-de-prix.service';
 import { NoteDePrixModel } from '../../../../notes-prix/models/note-de-prix.model';
 import { AlertComponent } from '../../../../../shared/components/alert/alert.component';
@@ -42,7 +40,6 @@ export class StepPretALivrerComponent implements OnInit {
   private bonDeLivraisonService = inject(BonDeLivraisonService);
   private factureService = inject(FactureService);
   private recuService = inject(RecuService);
-  private clientService = inject(ClientService);
   private noteDePrixService = inject(NoteDePrixService);
   private confirmationService = inject(ConfirmationService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
@@ -64,10 +61,6 @@ export class StepPretALivrerComponent implements OnInit {
   showFullPaymentModal = false;
   fullPaymentSaving = false;
   validatingFacture = false;
-  fullPaymentMethod = 'ESPECE';
-  fullPaymentWalletBalance: number | null = null;
-  loadingFullPaymentWallet = false;
-  fullPaymentWalletLoadFailed = false;
   fullPaymentErrorMessage = '';
 
   get factureResteAPayer(): number {
@@ -90,18 +83,8 @@ export class StepPretALivrerComponent implements OnInit {
     return !!this.facture && this.facture.statutPaiement === 'PAYE' && !this.facture.dateValidation;
   }
 
-  get fullPaymentWalletInsufficient(): boolean {
-    return this.fullPaymentMethod === 'SOLDE_PREPAYE'
-      && this.fullPaymentWalletBalance !== null
-      && this.fullPaymentWalletBalance < this.factureResteAPayer;
-  }
-
   get canConfirmFullPayment(): boolean {
-    return !this.fullPaymentSaving
-      && !this.loadingFullPaymentWallet
-      && this.factureResteAPayer > 0
-      && (this.fullPaymentMethod !== 'SOLDE_PREPAYE'
-        || (this.fullPaymentWalletBalance !== null && this.fullPaymentWalletBalance >= this.factureResteAPayer));
+    return !this.fullPaymentSaving && this.factureResteAPayer > 0;
   }
 
   get stepTitle(): string {
@@ -316,45 +299,13 @@ export class StepPretALivrerComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
     this.fullPaymentErrorMessage = '';
-    this.fullPaymentMethod = modePaiementRecu(this.facture.modePaiement);
-    this.fullPaymentWalletBalance = null;
-    this.fullPaymentWalletLoadFailed = false;
     this.showFullPaymentModal = true;
-    if (this.fullPaymentMethod === 'SOLDE_PREPAYE') this.chargerSoldePrepaye();
   }
 
   fermerConfirmationPaiementIntegral(): void {
     if (this.fullPaymentSaving) return;
     this.showFullPaymentModal = false;
     this.fullPaymentErrorMessage = '';
-  }
-
-  changerModePaiementIntegral(): void {
-    this.fullPaymentWalletBalance = null;
-    this.fullPaymentWalletLoadFailed = false;
-    if (this.fullPaymentMethod === 'SOLDE_PREPAYE') this.chargerSoldePrepaye();
-  }
-
-  private chargerSoldePrepaye(): void {
-    const clientId = this.facture?.clientId;
-    if (!clientId) {
-      this.fullPaymentWalletBalance = 0;
-      return;
-    }
-    this.loadingFullPaymentWallet = true;
-    this.clientService.getPortefeuille(clientId).subscribe({
-      next: wallet => {
-        this.fullPaymentWalletBalance = Number(wallet.solde) || 0;
-        this.loadingFullPaymentWallet = false;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.fullPaymentWalletBalance = 0;
-        this.loadingFullPaymentWallet = false;
-        this.fullPaymentWalletLoadFailed = true;
-        this.cdr.markForCheck();
-      }
-    });
   }
 
   confirmerPaiementIntegral(): void {
@@ -370,7 +321,6 @@ export class StepPretALivrerComponent implements OnInit {
     // plus ancienne impayée, le serveur la règle en premier.
     this.recuService.verserPourClient(clientId, {
       montant: Math.round(this.factureResteAPayer * 100) / 100,
-      modePaiement: this.fullPaymentMethod,
     }).subscribe({
       next: recu => {
         if (recu.factures.some(document => document.id === factureId && document.resteAPayer === 0)) {

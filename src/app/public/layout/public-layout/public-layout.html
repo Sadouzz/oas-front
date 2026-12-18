@@ -3,7 +3,9 @@
 <div class="relative z-10 bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col shadow-[0_25px_60px_-15px_rgba(0,0,0,0.5)]" [style.margin-bottom.px]="footerHeight">
 
   <!-- Header (Algueye Style) -->
-  <header class="fixed top-[10px] left-1/2 -translate-x-1/2 w-[calc(100vw-32px)] lg:w-[calc(100vw-64px)] max-w-[1400px] h-[64px] z-[1000] bg-white/70 backdrop-blur-md rounded-full text-oas-navy-dark shadow-lg border border-white/40 overflow-hidden font-sans transition-all duration-300">
+  <header
+    class="fixed top-[10px] left-1/2 -translate-x-1/2 w-[calc(100vw-32px)] lg:w-[calc(100vw-64px)] max-w-[1400px] h-[64px] z-[1000] bg-white/70 backdrop-blur-md rounded-full text-oas-navy-dark shadow-lg border border-white/40 overflow-hidden font-sans transition-all duration-300 md:translate-y-0"
+    [ngClass]="{ '-translate-y-[84px]': mobileHeaderHidden && !isMenuOpen }">
     <nav class="flex w-full h-full items-center relative z-10 justify-between lg:justify-start">
 
       <!-- GAUCHE (Desktop) -->
@@ -21,7 +23,7 @@
       </div>
 
       <!-- LOGO CENTRE (Desktop/Mobile) -->
-      <a routerLink="/" class="group flex h-full w-[50%] md:w-[50%] lg:w-[400px] shrink-0 flex-col items-center justify-center overflow-hidden cursor-pointer relative mx-auto lg:mx-0 border-r border-oas-line/20 lg:border-r-0 lg:border-l-0 border-l transition-colors duration-300 bg-transparent hover:bg-oas-navy-dark">
+      <a routerLink="/" class="group flex h-full w-[50%] md:w-[50%] lg:w-[220px] xl:w-[320px] shrink-0 flex-col items-center justify-center overflow-hidden cursor-pointer relative mx-auto lg:mx-0 border-r border-oas-line/20 lg:border-r-0 lg:border-l-0 border-l transition-colors duration-300 bg-transparent hover:bg-oas-navy-dark">
         <div class="flex items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.49,0.03,0.13,0.99)] group-hover:-translate-y-[250%]">
           <img src="oas-logo.png" alt="OAS Atelier Logo" class="h-8 md:h-10 lg:h-12 object-contain" />
         </div>
@@ -49,11 +51,19 @@
             [routerLink]="[link.path]"
             routerLinkActive="bg-black/5 !text-oas-accent active-link"
             [routerLinkActiveOptions]="{exact: !!link.exact}"
-            class="group/link relative flex h-full grow items-center justify-center px-2 xl:px-4 font-bold uppercase text-[10px] xl:text-xs tracking-widest transition-all duration-300 border-r border-oas-line/40 last:border-r-0 hover:bg-black/5 text-oas-navy-dark">
+            class="group/link relative flex h-full grow items-center justify-center px-2 xl:px-3 font-bold uppercase text-[10px] xl:text-xs tracking-widest transition-all duration-300 border-r border-oas-line/40 last:border-r-0 hover:bg-black/5 text-oas-navy-dark whitespace-nowrap">
             {{ link.label }}
             <div class="absolute bottom-0 left-0 h-[3px] w-full transition-colors duration-300 bg-transparent group-hover/link:bg-oas-accent group-[.active-link]/link:bg-oas-accent"></div>
           </a>
         }
+        <a
+          [routerLink]="[accountLinkPath]"
+          class="group/link relative flex h-full shrink-0 items-center justify-center gap-1.5 pl-3.5 pr-5 xl:pl-4 xl:pr-6 font-bold uppercase text-[10px] xl:text-xs tracking-widest transition-all duration-300 bg-oas-navy-dark text-white hover:bg-oas-accent whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+          </svg>
+          <span>{{ accountLinkLabel }}</span>
+        </a>
       </div>
 
     </nav>
@@ -74,6 +84,16 @@
         @for (link of headerRightLinks; track link) {
           <a [routerLink]="[link.path]" (click)="isMenuOpen = false" class="text-oas-navy-dark hover:text-oas-accent">{{ link.label }}</a>
         }
+        <hr class="border-oas-line/50 my-2" />
+        <a
+          [routerLink]="[accountLinkPath]"
+          (click)="isMenuOpen = false"
+          class="inline-flex items-center justify-center gap-2.5 rounded-full bg-oas-navy-dark px-5 py-3.5 text-base text-white hover:bg-oas-accent transition-colors">
+          <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+          </svg>
+          <span>{{ accountLinkLabel }}</span>
+        </a>
       </div>
     </div>
   }

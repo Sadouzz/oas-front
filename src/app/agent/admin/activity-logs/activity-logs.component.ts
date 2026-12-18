@@ -1,8 +1,10 @@
 import { ChangeDetectorRef, Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { Subject, catchError, debounceTime, distinctUntilChanged, forkJoin, map, of } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 import {
   LucideSearch, LucideLoader2, LucideActivity, LucideRefreshCw, LucideX, LucideShieldAlert, LucideFilterX,
 } from '@lucide/angular';
@@ -43,6 +45,41 @@ const ROLE_LABELS: Record<string, string> = {
   TECHNICIEN: 'Technicien',
 };
 
+interface EntityLookupRule {
+  apiSegment: string;
+  modules: string[];
+  extract: (dto: any) => string | null;
+}
+
+const ENTITY_LOOKUP_RULES: EntityLookupRule[] = [
+  { apiSegment: 'ordres-reparation', modules: ['ORDRE_REPARATION', 'ORDRES_REPARATION', 'OR'], extract: d => d?.numero || null },
+  { apiSegment: 'ordres-travail', modules: ['ORDRE_TRAVAIL', 'ORDRES_TRAVAIL', 'OT'], extract: d => d?.numero || null },
+  { apiSegment: 'fiches-atelier', modules: ['FICHE_ATELIER', 'FICHES_ATELIER'], extract: d => d?.numero || null },
+  { apiSegment: 'factures', modules: ['FACTURE', 'FACTURES'], extract: d => d?.numero || null },
+  { apiSegment: 'notes-de-prix', modules: ['NOTE_DE_PRIX', 'NOTE_PRIX', 'NOTES_DE_PRIX', 'NOTES_PRIX'], extract: d => d?.numero || null },
+  { apiSegment: 'proformas', modules: ['PROFORMA', 'PROFORMAS'], extract: d => d?.numero || null },
+  { apiSegment: 'devis-previsionnels', modules: ['DEVIS', 'DEVIS_PREVISIONNEL', 'DEVIS_PREVISIONNELS'], extract: d => d?.numero || null },
+  { apiSegment: 'bons-de-commande', modules: ['BON_COMMANDE', 'BON_DE_COMMANDE', 'BONS_COMMANDE', 'BC'], extract: d => d?.numero || null },
+  { apiSegment: 'bons-de-sortie', modules: ['BON_SORTIE', 'BON_DE_SORTIE', 'BONS_SORTIE', 'BS'], extract: d => d?.reference || d?.numero || null },
+  { apiSegment: 'bons-de-livraison', modules: ['BON_LIVRAISON', 'BON_DE_LIVRAISON', 'BONS_LIVRAISON', 'BL'], extract: d => d?.numero || null },
+  { apiSegment: 'bons-de-reception', modules: ['BON_RECEPTION', 'BON_DE_RECEPTION', 'BONS_RECEPTION', 'BR'], extract: d => d?.numero || null },
+  { apiSegment: 'avoirs-ttc', modules: ['AVOIR_TTC', 'AVOIRS_TTC'], extract: d => d?.numero || null },
+  { apiSegment: 'avoirs-ht', modules: ['AVOIR_HT', 'AVOIRS_HT'], extract: d => d?.numero || null },
+  { apiSegment: 'recus', modules: ['RECU', 'RECUS', 'GESTION_RECU'], extract: d => d?.numeroRecu || d?.numero || null },
+  { apiSegment: 'rendez-vous', modules: ['RENDEZ_VOUS', 'RENDEZVOUS', 'RDV'], extract: d => d?.numero || null },
+  { apiSegment: 'vehicules', modules: ['VEHICULE', 'VEHICULES'], extract: d => d?.immatriculation || null },
+  {
+    apiSegment: 'clients',
+    modules: ['CLIENT', 'CLIENTS'],
+    extract: d => d?.matricule || d?.codeClient || ([d?.firstName, d?.lastName].filter(Boolean).join(' ') || null),
+  },
+  { apiSegment: 'pieces-detachees', modules: ['PIECE', 'PIECE_DETACHEE', 'PIECES_DETACHEES', 'STOCK'], extract: d => d?.numero || d?.reference || null },
+  { apiSegment: 'diagnostics', modules: ['DIAGNOSTIC', 'DIAGNOSTICS'], extract: d => d?.numero || d?.ordreReparationNumero || null },
+  { apiSegment: 'fournisseurs', modules: ['FOURNISSEUR', 'FOURNISSEURS'], extract: d => d?.nom || null },
+  { apiSegment: 'techniciens', modules: ['TECHNICIEN', 'TECHNICIENS'], extract: d => [d?.firstName, d?.lastName].filter(Boolean).join(' ') || d?.matricule || null },
+  { apiSegment: 'users', modules: ['USER', 'USERS', 'UTILISATEUR', 'UTILISATEURS'], extract: d => [d?.firstName, d?.lastName].filter(Boolean).join(' ') || d?.login || d?.username || null },
+];
+
 @Component({
   selector: 'app-activity-logs',
   standalone: true,
@@ -55,6 +92,7 @@ const ROLE_LABELS: Record<string, string> = {
 export class ActivityLogsComponent extends BasePaginatedComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
+  private http = inject(HttpClient);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private service = inject(ActivityLogService);
@@ -90,6 +128,8 @@ export class ActivityLogsComponent extends BasePaginatedComponent implements OnI
   selected: ActivityLog | null = null;
 
   private keyword$ = new Subject<string>();
+  private readonly entityNumberCache = new Map<string, string | null>();
+  private readonly pendingEntityLookups = new Set<string>();
 
   ngOnInit() {
     this.keyword$
@@ -119,7 +159,11 @@ export class ActivityLogsComponent extends BasePaginatedComponent implements OnI
     const id = Number(this.route.snapshot.queryParamMap.get('id'));
     if (id) {
       this.service.getById(id).subscribe({
-        next: log => { this.selected = log; this.cdr.markForCheck(); },
+        next: log => {
+          this.selected = log;
+          this.resolveEntityNumbers([log]);
+          this.cdr.markForCheck();
+        },
         error: () => {},
       });
     }
@@ -135,6 +179,7 @@ export class ActivityLogsComponent extends BasePaginatedComponent implements OnI
         this.logs = this.applyPageResponse<ActivityLog>(res);
         this.accessDenied = false;
         this.loading = false;
+        this.resolveEntityNumbers(this.logs);
         this.cdr.markForCheck();
       },
       error: err => {
@@ -262,5 +307,105 @@ export class ActivityLogsComponent extends BasePaginatedComponent implements OnI
     if (id == null) return '–';
     const g = this.garages.find(x => x.id === id);
     return g ? (g.nom || g.libelle || `#${id}`) : `#${id}`;
+  }
+
+  resolvedNumero(log: ActivityLog): string | null {
+    if (log.resourceNumero) return log.resourceNumero;
+    if (log.resourceLabel) return log.resourceLabel;
+    const target = this.getLookupTarget(log);
+    if (!target) return null;
+    return this.entityNumberCache.get(target.cacheKey) ?? null;
+  }
+
+  resourceDisplay(log: ActivityLog): string {
+    const numero = this.resolvedNumero(log);
+    if (numero) return numero;
+    const target = this.getLookupTarget(log);
+    const id = log.resourceId ?? target?.id ?? null;
+    return id != null && id !== '' ? `#${id}` : '–';
+  }
+
+  descriptionDisplay(log: ActivityLog): string {
+    const desc = log.description || '';
+    const numero = this.resolvedNumero(log);
+    if (!numero || !desc) return desc;
+
+    const target = this.getLookupTarget(log);
+    const rawId = log.resourceId ?? target?.id;
+    if (rawId == null || rawId === '') return desc;
+
+    const escapedId = String(rawId).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const idPattern = new RegExp(`(?:#|id\\s*[:=#]?\\s*|ID\\s*[:=#]?\\s*)${escapedId}(?![\\d/-])`, 'g');
+    return desc.replace(idPattern, numero);
+  }
+
+  showNumeroBadge(log: ActivityLog): boolean {
+    const numero = this.resolvedNumero(log);
+    if (!numero) return false;
+    return !this.descriptionDisplay(log).includes(numero);
+  }
+
+  private getLookupTarget(log: ActivityLog): { apiSegment: string; id: string; cacheKey: string; rule: EntityLookupRule } | null {
+    const uriMatch = (log.uri || '').match(/^\/api\/([a-z0-9-]+)(?:\/(\d+))?/i);
+    const uriSegment = uriMatch?.[1]?.toLowerCase() ?? '';
+    const uriId = uriMatch?.[2] ?? null;
+
+    const rawResourceId = log.resourceId != null ? String(log.resourceId).trim() : '';
+    const id = /^\d+$/.test(rawResourceId) ? rawResourceId : uriId;
+    if (!id) return null;
+
+    const normalizedModule = (log.module || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, '_');
+
+    const rule =
+      ENTITY_LOOKUP_RULES.find(r => r.apiSegment === uriSegment) ??
+      ENTITY_LOOKUP_RULES.find(r => r.modules.includes(normalizedModule));
+
+    if (!rule) return null;
+    return {
+      apiSegment: rule.apiSegment,
+      id,
+      cacheKey: `${rule.apiSegment}:${id}`,
+      rule,
+    };
+  }
+
+  private resolveEntityNumbers(logs: ActivityLog[]): void {
+    const tasks: Array<{ cacheKey: string; url: string; rule: EntityLookupRule }> = [];
+
+    for (const log of logs) {
+      if (log.resourceNumero || log.resourceLabel) continue;
+      const target = this.getLookupTarget(log);
+      if (!target) continue;
+      if (this.entityNumberCache.has(target.cacheKey) || this.pendingEntityLookups.has(target.cacheKey)) continue;
+      this.pendingEntityLookups.add(target.cacheKey);
+      tasks.push({
+        cacheKey: target.cacheKey,
+        url: `${environment.apiUrl}/api/${target.apiSegment}/${target.id}`,
+        rule: target.rule,
+      });
+    }
+
+    if (tasks.length === 0) return;
+
+    forkJoin(
+      tasks.map(t =>
+        this.http.get<any>(t.url).pipe(
+          map(res => ({ cacheKey: t.cacheKey, numero: t.rule.extract(res?.data ?? res) })),
+          catchError(() => of({ cacheKey: t.cacheKey, numero: null })),
+        ),
+      ),
+    )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(results => {
+        for (const r of results) {
+          this.pendingEntityLookups.delete(r.cacheKey);
+          this.entityNumberCache.set(r.cacheKey, r.numero);
+        }
+        this.cdr.markForCheck();
+      });
   }
 }

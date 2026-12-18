@@ -1,4 +1,4 @@
-<div class="flex h-dvh min-h-screen bg-oas-bg overflow-hidden relative">
+<div class="flex h-dvh bg-oas-bg overflow-hidden relative">
 
   <!-- Backdrop for mobile sidebar -->
   @if (isSidebarOpen) {
@@ -1758,8 +1758,10 @@
   <!-- ── Zone Principale (. . .) ── -->
   <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
 
-    <!-- Topbar 72px -->
-    <header class="h-16 sm:h-[72px] bg-white border-b border-oas-line flex items-center gap-2 sm:gap-4 px-3 sm:px-7 flex-shrink-0 shadow-sm relative z-30">
+    <!-- Topbar 72px (masquée au scroll bas sur mobile, réapparaît immédiatement au scroll haut) -->
+    <header
+      class="fixed top-0 inset-x-0 md:static md:inset-auto h-16 sm:h-[72px] bg-white border-b border-oas-line flex items-center gap-2 sm:gap-4 px-3 sm:px-7 flex-shrink-0 shadow-sm z-30 transition-transform duration-200 ease-out md:translate-y-0"
+      [class.-translate-y-full]="mobileHeaderHidden && !isSidebarOpen && !notificationsOpen">
 
       <!-- Hamburger menu (mobile) -->
       <button type="button" (click)="toggleSidebar()" class="md:hidden p-2 -ml-2 text-oas-ink hover:bg-oas-bg rounded-lg transition" title="Menu mobile" aria-label="Ouvrir le menu" [attr.aria-expanded]="isSidebarOpen">
@@ -1895,7 +1897,7 @@
       </div>
     </header>
 
-    <main class="flex-1 overflow-auto p-3 sm:p-5 lg:p-7 bg-oas-bg">
+    <main (scroll)="onMainScroll($event)" class="flex-1 overflow-auto px-3 pb-3 pt-[76px] sm:px-5 sm:pb-5 sm:pt-[92px] md:p-5 lg:p-7 bg-oas-bg">
       <router-outlet></router-outlet>
     </main>
   </div>

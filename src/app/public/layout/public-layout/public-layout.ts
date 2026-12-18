@@ -3,7 +3,9 @@ import { RouterModule, Router, NavigationEnd } from '@angular/router';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { filter } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
+import { AuthService } from '../../../core/services/auth.service';
 import { WrenchCursorComponent } from '../../../shared/components/wrench-cursor/wrench-cursor';
+import { MobileScrollHeaderController } from '../../../shared/utils/mobile-scroll-header';
 
 @Component({
   selector: 'app-public-layout',
@@ -17,6 +19,10 @@ export class PublicLayout implements OnInit, AfterViewInit, OnDestroy {
   footerHeight = 0;
   isCurtain = true;
   isMenuOpen = false;
+  readonly mobileHeaderScroll = new MobileScrollHeaderController(80);
+  get mobileHeaderHidden(): boolean {
+    return this.mobileHeaderScroll.hidden;
+  }
 
   private resizeObserver?: ResizeObserver;
   private routerSub?: Subscription;
@@ -50,7 +56,8 @@ export class PublicLayout implements OnInit, AfterViewInit, OnDestroy {
       links: [
         { label: 'Accueil', path: '/' },
         { label: 'A propos', path: '/a-propos' },
-        { label: 'Demande de devis', path: '/contact' }
+        { label: 'Demande de devis', path: '/contact' },
+        { label: 'Connexion', path: '/login' }
       ]
     },
     {
@@ -98,8 +105,25 @@ export class PublicLayout implements OnInit, AfterViewInit, OnDestroy {
     private cdr: ChangeDetectorRef,
     private renderer: Renderer2,
     private router: Router,
+    private authService: AuthService,
     @Inject(DOCUMENT) private document: Document
   ) {}
+
+  get isAuthenticated(): boolean {
+    return this.authService.isAuthenticated();
+  }
+
+  get accountLinkLabel(): string {
+    return this.isAuthenticated ? 'Mon espace' : 'Connexion';
+  }
+
+  get accountLinkPath(): string {
+    if (!this.isAuthenticated) return '/login';
+    const role = this.authService.getRole();
+    if (role === 'ROLE_CLIENT') return '/mon-compte';
+    if (role === 'ROLE_TECHNICIEN') return '/technicien';
+    return '/app/dashboard';
+  }
 
   ngOnInit() {
     this.renderer.addClass(this.document.body, 'public-cursor');
@@ -108,6 +132,7 @@ export class PublicLayout implements OnInit, AfterViewInit, OnDestroy {
     this.routerSub = this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => {
+        this.mobileHeaderScroll.reset();
         setTimeout(() => this.updateFooterHeight(), 100);
       });
   }
@@ -131,6 +156,11 @@ export class PublicLayout implements OnInit, AfterViewInit, OnDestroy {
       });
       this.resizeObserver.observe(this.footerRef.nativeElement);
     }
+  }
+
+  @HostListener('window:scroll')
+  onWindowScroll() {
+    this.mobileHeaderScroll.onWindowScroll();
   }
 
   @HostListener('window:resize')

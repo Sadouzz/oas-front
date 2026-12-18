@@ -23,6 +23,8 @@ export interface ActivityLog {
   module: string | null;
   actionType: ActivityActionType | string;
   resourceId: string | number | null;
+  resourceNumero?: string | null;
+  resourceLabel?: string | null;
   description: string;
   statusCode: number;
   success: boolean;
