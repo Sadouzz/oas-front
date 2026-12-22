@@ -184,7 +184,12 @@
                     {{ actionLabel(log.actionType) }}
                   </span>
                 </td>
-                <td class="px-4 py-3 text-oas-ink2 max-w-xs truncate" [title]="log.description">{{ log.description }}</td>
+                <td class="px-4 py-3 text-oas-ink2 max-w-xs truncate" [title]="descriptionDisplay(log)">
+                  <span>{{ descriptionDisplay(log) }}</span>
+                  @if (showNumeroBadge(log)) {
+                    <span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded bg-oas-bg border border-oas-line text-[11px] font-mono text-oas-ink">{{ resolvedNumero(log) }}</span>
+                  }
+                </td>
                 <td class="px-4 py-3">
                   <button type="button" (click)="filterByIp(log, $event)" title="Filtrer sur cette IP"
                           class="font-mono text-xs text-oas-ink2 hover:underline cursor-pointer whitespace-nowrap">
@@ -225,8 +230,8 @@
     <aside class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl border-l border-oas-line flex flex-col">
       <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-oas-line">
         <div class="min-w-0">
-          <p class="text-xs text-oas-muted font-mono">#{{ s.id }} · {{ formatDate(s.timestamp) }}</p>
-          <h2 class="text-base font-bold text-oas-ink mt-1">{{ s.description }}</h2>
+          <p class="text-xs text-oas-muted font-mono">{{ formatDate(s.timestamp) }}</p>
+          <h2 class="text-base font-bold text-oas-ink mt-1">{{ descriptionDisplay(s) }}</h2>
         </div>
         <button type="button" (click)="closeDetail()" class="p-1.5 rounded-lg text-oas-muted hover:bg-oas-bg hover:text-oas-ink transition cursor-pointer" title="Fermer">
           <svg lucideX class="w-5 h-5"></svg>
@@ -264,7 +269,7 @@
             <dt class="text-oas-muted">URI</dt><dd class="text-oas-ink font-mono break-all">{{ s.uri }}</dd>
             <dt class="text-oas-muted">Paramètres</dt><dd class="text-oas-ink font-mono break-all">{{ s.queryString || '–' }}</dd>
             <dt class="text-oas-muted">Module</dt><dd class="text-oas-ink">{{ s.module || '–' }}</dd>
-            <dt class="text-oas-muted">Ressource</dt><dd class="text-oas-ink font-mono">{{ s.resourceId ?? '–' }}</dd>
+            <dt class="text-oas-muted">Ressource</dt><dd class="text-oas-ink font-mono">{{ resourceDisplay(s) }}</dd>
             <dt class="text-oas-muted">Durée</dt><dd class="text-oas-ink">{{ s.durationMs }} ms</dd>
           </dl>
         </section>

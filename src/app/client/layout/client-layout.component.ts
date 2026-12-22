@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef, HostListener } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { filter, Subscription } from 'rxjs';
@@ -8,6 +8,7 @@ import { ClientNotification } from '../models';
 import { CLIENT_PORTAL_PATHS } from '../client-portal.paths';
 import { ClientMessagerieWidgetComponent } from '../messagerie/client-messagerie-widget.component';
 import { PushOptInComponent } from '../../shared/components/push-opt-in/push-opt-in.component';
+import { MobileScrollHeaderController } from '../../shared/utils/mobile-scroll-header';
 import { LiveNotificationService } from '../../core/services/live-notification.service';
 import { NotificationWsService } from '../../core/services/notification-ws.service';
 
@@ -37,6 +38,10 @@ export class ClientLayoutComponent implements OnInit, OnDestroy {
   notifications: ClientNotification[] = [];
   sidebarCollapsed = false;
   moreDrawerOpen = false;
+  readonly mobileHeaderScroll = new MobileScrollHeaderController();
+  get mobileHeaderHidden(): boolean {
+    return this.mobileHeaderScroll.hidden;
+  }
 
   get unreadCount(): number {
     return this.totalUnreadNotifications;
@@ -95,6 +100,7 @@ export class ClientLayoutComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.profileMenuOpen = false;
         this.moreDrawerOpen = false;
+        this.mobileHeaderScroll.reset();
       });
 
     this.loadNotifications();
@@ -102,6 +108,15 @@ export class ClientLayoutComponent implements OnInit, OnDestroy {
     this.notificationInterval = setInterval(() => {
       if (!this.notificationWsService.active) this.loadNotifications();
     }, 60000);
+  }
+
+  @HostListener('window:scroll')
+  onWindowScroll(): void {
+    this.mobileHeaderScroll.onWindowScroll();
+  }
+
+  onMainScroll(event: Event): void {
+    this.mobileHeaderScroll.onElementScroll(event.target);
   }
 
   toggleMoreDrawer(): void {

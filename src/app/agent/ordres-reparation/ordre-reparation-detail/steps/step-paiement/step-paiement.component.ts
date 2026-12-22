@@ -15,6 +15,7 @@ import { PaiementNoteDePrixModel } from '../../../../notes-prix/models/note-de-p
 import { ClientService } from '../../../../clients/client.service';
 import { AlertComponent } from '../../../../../shared/components/alert/alert.component';
 import { FACTURE_MODES_PAIEMENT, FactureModePaiement, modePaiementRecu, isModeHt } from '../../../../factures/models/facture-mode-paiement';
+import { FiscalConfigurationService } from '../../../../gestion-tva/fiscal-configuration.service';
 
 @Component({
   selector: 'app-step-paiement',
@@ -32,6 +33,7 @@ export class StepPaiementComponent implements OnInit {
   private bonDeLivraisonService = inject(BonDeLivraisonService);
   private noteDePrixService = inject(NoteDePrixService);
   private clientService = inject(ClientService);
+  private fiscalConfigurationService = inject(FiscalConfigurationService);
   private cdr = inject(ChangeDetectorRef);
   private ngZone = inject(NgZone);
   selectedFilter: 'TOUS' | 'PDP' | 'PDG' | 'PDS' | 'MO' = 'TOUS';
@@ -123,6 +125,7 @@ export class StepPaiementComponent implements OnInit {
   modePaiementNote: FactureModePaiement = 'ESPECE_TTC';
   remarqueNote = '';
   readonly isModeHt = isModeHt;
+  timbreFiscalRate = 1;
 
   showPayModal = false;
   payMontant = 0;
@@ -177,6 +180,15 @@ export class StepPaiementComponent implements OnInit {
     this.ordreId = +idParam;
     const navigationState = this.router.getCurrentNavigation()?.extras.state as { conversionMessage?: string } | undefined;
     this.successMessage = navigationState?.conversionMessage || '';
+    this.fiscalConfigurationService.getCurrent().subscribe({
+      next: config => {
+        if (config?.timbreFiscalRate != null) {
+          this.timbreFiscalRate = config.timbreFiscalRate;
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => {},
+    });
     this.loadData();
   }
 

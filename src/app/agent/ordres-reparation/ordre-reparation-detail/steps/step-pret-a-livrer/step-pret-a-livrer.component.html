@@ -490,41 +490,9 @@
             <strong class="text-lg text-emerald-900">{{ fmt(factureResteAPayer) }} FCFA</strong>
           </div>
           <p class="mt-2 text-xs leading-5 text-emerald-800">
-            Le versement est affecté aux impayés du client, du plus ancien au plus récent.
+            Le versement est affecté aux impayés du client, du plus ancien au plus récent, puis la facture est validée.
           </p>
         </div>
-
-        <div>
-          <label for="or-full-payment-method" class="mb-1.5 block text-sm font-semibold text-oas-ink">Mode d'encaissement</label>
-          <select id="or-full-payment-method" [(ngModel)]="fullPaymentMethod" (ngModelChange)="changerModePaiementIntegral()"
-            [disabled]="fullPaymentSaving"
-            class="w-full rounded-xl border border-oas-line bg-white px-4 py-3 text-sm text-oas-ink focus:border-oas-accent focus:outline-none">
-            <option value="ESPECE">Espèces</option>
-            <option value="CHEQUE">Chèque</option>
-            <option value="VIREMENT">Virement bancaire</option>
-            <option value="SOLDE_PREPAYE">Solde prépayé</option>
-            <option value="WAVE">Wave</option>
-            <option value="ORANGE_MONEY">Orange Money</option>
-            <option value="CARTE_BANCAIRE">Carte bancaire</option>
-            <option value="AUTRE">Autre</option>
-          </select>
-        </div>
-
-        @if (fullPaymentMethod === 'SOLDE_PREPAYE') {
-          <div class="rounded-xl border p-4 text-sm"
-            [ngClass]="fullPaymentWalletInsufficient || fullPaymentWalletLoadFailed ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'">
-            @if (loadingFullPaymentWallet) {
-              <span>Vérification du solde prépayé...</span>
-            } @else if (fullPaymentWalletLoadFailed) {
-              <span>Impossible de vérifier le portefeuille. Choisissez un autre mode d'encaissement ou réessayez.</span>
-            } @else {
-              <div class="flex justify-between gap-4"><span>Solde prépayé disponible</span><strong>{{ fmt(fullPaymentWalletBalance) }} FCFA</strong></div>
-              @if (fullPaymentWalletInsufficient) {
-                <p class="mt-2 text-xs">Le solde est inférieur au montant à encaisser.</p>
-              }
-            }
-          </div>
-        }
 
         @if (fullPaymentErrorMessage) {
           <p class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">

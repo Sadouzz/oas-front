@@ -614,7 +614,7 @@
             @for (mode of modesPaiementFacture; track mode.value) { <option [value]="mode.value">{{ mode.label }}</option> }
           </select>
           @if (isModeHt(modePaiementFacture)) {
-            <p class="mt-1 text-[11px] text-oas-muted">Régime HT : la TVA n’est pas appliquée et le timbre fiscal au taux configuré est inclus une seule fois au total de la facture.</p>
+            <p class="mt-1 text-[11px] text-oas-muted">Régime HT : la TVA n’est pas appliquée et le timbre fiscal ({{ timbreFiscalRate }} %) est inclus une seule fois au total de la facture.</p>
           } @else {
             <p class="mt-1 text-[11px] text-oas-muted">Régime avec TVA : aucun timbre fiscal n’est appliqué, y compris si le règlement est effectué en espèces.</p>
           }

@@ -9,5 +9,14 @@
   "theme_color": "#d97706",
   "icons": [
     { "src": "/oas-logo.png", "sizes": "any", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Connexion",
+      "short_name": "Connexion",
+      "description": "Accéder à votre espace OAS",
+      "url": "/login",
+      "icons": [{ "src": "/oas-logo.png", "sizes": "any", "type": "image/png" }]
+    }
   ]
 }

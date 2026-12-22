@@ -8,6 +8,7 @@ import { LiveNotificationService } from '../../core/services/live-notification.s
 import { AgentNotification } from '../../shared/models/agent-notification.model';
 import { GarageContextService } from '../../core/services/garage-context.service';
 import { PushOptInComponent } from '../../shared/components/push-opt-in/push-opt-in.component';
+import { MobileScrollHeaderController } from '../../shared/utils/mobile-scroll-header';
 import { filter, Subscription } from 'rxjs';
 import {
   LucideHouse,
@@ -52,6 +53,10 @@ export class LayoutComponent implements OnInit, OnDestroy {
   openSubSection: string | null = 'pieces';
   
   isSidebarOpen = false;
+  readonly mobileHeaderScroll = new MobileScrollHeaderController();
+  get mobileHeaderHidden(): boolean {
+    return this.mobileHeaderScroll.hidden;
+  }
   retractableMode = false;
   get isCollapsed(): boolean { return this.retractableMode; }
   set isCollapsed(val: boolean) { this.retractableMode = val; }
@@ -165,6 +170,15 @@ export class LayoutComponent implements OnInit, OnDestroy {
     return new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date());
   }
 
+  @HostListener('window:scroll')
+  onWindowScroll(): void {
+    this.mobileHeaderScroll.onWindowScroll();
+  }
+
+  onMainScroll(event: Event): void {
+    this.mobileHeaderScroll.onElementScroll(event.target);
+  }
+
   @HostListener('document:keydown.escape')
   onEscapeKey(): void {
     if (this.isSidebarOpen) this.closeSidebar();
@@ -218,6 +232,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
         // Sur mobile, le tiroir se referme après chaque navigation.
         this.isSidebarOpen = false;
         this.notificationsOpen = false;
+        this.mobileHeaderScroll.reset();
       });
       
     this.loadNotifications();
