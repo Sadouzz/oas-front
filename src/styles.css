@@ -70,6 +70,112 @@ html, body {
   background: linear-gradient(180deg, #0c2742 0%, #0a1f36 100%);
 }
 
+/* Sidebar agent rétractable : repliée, seules les icônes restent visibles */
+.oas-sidebar-label,
+.oas-sidebar nav span,
+.oas-sidebar nav button > svg {
+  transition: opacity .15s ease, transform .15s ease;
+}
+.oas-sidebar-collapsed .oas-sidebar-label,
+.oas-sidebar-collapsed nav span,
+.oas-sidebar-collapsed nav button > svg {
+  opacity: 0;
+}
+.oas-sidebar-collapsed nav {
+  scrollbar-width: none;
+}
+.oas-sidebar-collapsed nav::-webkit-scrollbar {
+  display: none;
+}
+
+/* Section contenant la page courante */
+.oas-nav-section-current {
+  background: rgba(255,255,255,.12);
+  color: #fff !important;
+}
+
+/* Desktop déverrouillé : sous-menus en panneaux latéraux successifs (verrouillé ou mobile : accordéon) */
+@media (min-width: 768px) {
+  .oas-sidebar-panels .oas-subpanel {
+    position: absolute;
+    inset: 0 auto 0 100%;
+    width: 250px;
+    margin: 0 !important;
+    padding: 14px 12px;
+    background: #fff;
+    border: 0;
+    border-left: 1px solid #e6eaf0;
+    box-shadow: 8px 0 24px rgba(10,31,54,.16);
+    animation: oas-subpanel-in .15s ease-out;
+  }
+  .oas-sidebar-panels .oas-subpanel-2 {
+    overflow-y: auto;
+  }
+  /* Pointe reliant le panneau à l'élément survolé */
+  .oas-sidebar-panels .oas-subpanel:not(.oas-subpanel-2)::before,
+  .oas-sidebar-panels .oas-subpanel button[aria-expanded="true"]::after {
+    content: '';
+    position: absolute;
+    left: -9px;
+    top: var(--caret-y);
+    transform: translateY(-50%);
+    border: 9px solid transparent;
+    border-left-width: 0;
+    border-right-color: #fff;
+  }
+  .oas-sidebar-panels .oas-subpanel button[aria-expanded="true"]::after {
+    left: calc(100% - 9px);
+    top: var(--sub-caret-y);
+    border-right-color: #e6eaf0;
+  }
+  .oas-sidebar-panels .oas-subpanel a,
+  .oas-sidebar-panels .oas-subpanel button {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    color: #33445a;
+  }
+  .oas-sidebar-panels .oas-subpanel a:hover,
+  .oas-sidebar-panels .oas-subpanel button:hover,
+  .oas-sidebar-panels .oas-subpanel button[aria-expanded="true"] {
+    background: #f1f4f8;
+    color: #0c2742;
+  }
+  .oas-sidebar-panels .oas-subpanel button.oas-sub-current {
+    color: #ef6c1a;
+    font-weight: 700;
+  }
+  .oas-sidebar-panels nav > button[aria-expanded="true"] {
+    background: rgba(255,255,255,.12);
+    color: #fff;
+  }
+  .oas-sidebar-panels .oas-subpanel .oas-sub-icon {
+    width: 18px;
+    height: 18px;
+    margin-right: 4px;
+  }
+  /* Les chevrons pointent vers le panneau */
+  .oas-sidebar-panels nav button > svg {
+    flex-shrink: 0;
+    transform: rotate(-90deg);
+  }
+  .oas-sidebar-panels .oas-subpanel button > svg {
+    box-sizing: content-box;
+    padding: 8px;
+    border-radius: 9999px;
+    color: #33445a;
+  }
+  .oas-sidebar-panels .oas-subpanel button[aria-expanded="true"] > svg {
+    background: #dfe5ec;
+  }
+}
+@keyframes oas-subpanel-in {
+  from { opacity: 0; }
+}
+
 /* Lien actif sidebar : gradient orange */
 .oas-nav-active {
   background: linear-gradient(90deg, #ef6c1a 0%, #f0853f 100%) !important;
