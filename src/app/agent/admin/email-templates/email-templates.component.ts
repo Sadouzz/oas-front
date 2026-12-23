@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { AbstractControl, FormBuilder, FormsModule, ReactiveFormsModule, ValidationErrors } from '@angular/forms';
@@ -24,7 +25,7 @@ function nonBlankValidator(control: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-email-templates',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, DatePipe, AlertComponent],
+  imports: [SkeletonComponent, CommonModule, FormsModule, ReactiveFormsModule, DatePipe, AlertComponent],
   templateUrl: './email-templates.component.html',
 })
 export class EmailTemplatesComponent implements OnInit {

@@ -57,6 +57,8 @@
           </div>
         }
       </div>
+    } @else if (loading) {
+      <div class="w-full max-w-xs rounded-xl border border-oas-line"><app-skeleton variant="list" [rows]="1" /></div>
     }
   </div>
 

@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { ChangeDetectorRef, Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -6,7 +7,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, catchError, debounceTime, distinctUntilChanged, forkJoin, map, of } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
-  LucideSearch, LucideLoader2, LucideActivity, LucideRefreshCw, LucideX, LucideShieldAlert, LucideFilterX,
+  LucideSearch, LucideActivity, LucideRefreshCw, LucideX, LucideShieldAlert, LucideFilterX,
 } from '@lucide/angular';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { BasePaginatedComponent } from '../../../shared/components/base-paginated.component';
@@ -84,8 +85,9 @@ const ENTITY_LOOKUP_RULES: EntityLookupRule[] = [
   selector: 'app-activity-logs',
   standalone: true,
   imports: [
+    SkeletonComponent,
     FormsModule, PaginationComponent,
-    LucideSearch, LucideLoader2, LucideActivity, LucideRefreshCw, LucideX, LucideShieldAlert, LucideFilterX,
+    LucideSearch, LucideActivity, LucideRefreshCw, LucideX, LucideShieldAlert, LucideFilterX,
   ],
   templateUrl: './activity-logs.component.html',
 })

@@ -23,7 +23,10 @@
 <button type="button" (click)="deactivate(template)" class="rounded-md border border-oas-line px-2 py-1 text-xs font-semibold">Retirer</button>
 } }
         </div>
-      } @empty { <p class="text-sm text-oas-muted">Aucun modèle. Créez-en un à partir d’une page blanche.</p> }
+      } @empty {
+        @if (loading) { <app-skeleton variant="list" [rows]="4" label="Chargement des modèles…" /> }
+        @else { <p class="text-sm text-oas-muted">Aucun modèle. Créez-en un à partir d’une page blanche.</p> }
+      }
     </aside>
     <main class="rounded-xl border border-oas-line bg-white p-4 sm:p-6">
       <div class="grid gap-4 sm:grid-cols-2">

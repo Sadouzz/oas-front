@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { Component, inject, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -51,7 +52,7 @@ function preparerRubriquesFicheAtelier(rubriques: string[]): string[] {
 @Component({
   selector: 'app-fiches-atelier',
   standalone: true,
-  imports: [ReactiveFormsModule, LucidePlus, LucideTrash2, LucideArrowLeft, LucideSave, LucideX, SearchableSelectComponent, PhoneInputComponent, DatePipe],
+  imports: [SkeletonComponent, ReactiveFormsModule, LucidePlus, LucideTrash2, LucideArrowLeft, LucideSave, LucideX, SearchableSelectComponent, PhoneInputComponent, DatePipe],
   templateUrl: './fiches-atelier.html',
   styleUrl: './fiches-atelier.css',
 })
@@ -157,9 +158,9 @@ export class FichesAtelier implements OnInit {
     this.form = this.fb.group({
       clientId: [null, this.rendezVousId ? [] : [Validators.required]],
       vehiculeId: [null, this.rendezVousId ? [] : [Validators.required]],
-      nomChauffeur: ['', Validators.required],
-      telephoneChauffeur: [''],
-      kilometrage: [null, [Validators.required, Validators.min(0)]],
+      nomChauffeur: ['', [Validators.required, Validators.pattern(/\S/)]],
+      telephoneChauffeur: ['', Validators.required],
+      kilometrage: [null, [Validators.required, Validators.min(1)]],
       niveauEssence: [''],
       designationTravaux: ['', Validators.required],
       nb: [''],
@@ -574,8 +575,10 @@ export class FichesAtelier implements OnInit {
   onSubmit() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.error = 'Veuillez renseigner correctement les champs obligatoires signalés en rouge.';
       return;
     }
+    this.error = '';
 
     const clientId = this.rdvData ? this.rdvData.clientId : Number(this.form.value.clientId);
     const vehiculeId = this.rdvData ? this.rdvData.vehiculeId : Number(this.form.value.vehiculeId);

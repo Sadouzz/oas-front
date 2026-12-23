@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { PdfLayoutDialogService } from '../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
@@ -22,6 +23,7 @@ import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.
   selector: 'app-tva-declaration',
   standalone: true,
   imports: [
+    SkeletonComponent,
     CommonModule,
     FormsModule,
     RouterLink,

@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -50,6 +51,7 @@ export interface MoRetourHtRow extends LigneMainDoeuvreRetournableDto {
   selector: 'app-avoirs-ht',
   standalone: true,
   imports: [
+    SkeletonComponent,
     CommonModule,
     FormsModule,
     RouterLink,

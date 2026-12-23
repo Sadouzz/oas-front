@@ -239,14 +239,9 @@
         </thead>
         <tbody>
           @if (loading) {
-          <tr>
-            <td [attr.colspan]="tableColumnsCount" class="text-center py-14 text-oas-muted">
-              <svg class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-              </svg>Chargement...
-            </td>
-          </tr>
+            <tr>
+              <td [attr.colspan]="tableColumnsCount" class="!p-0"><app-skeleton variant="table" [columns]="tableColumnsCount" /></td>
+            </tr>
           } @else {
           @for (p of paged; track p.id) {
           <tr class="hover:bg-oas-bg transition border-b border-oas-line">

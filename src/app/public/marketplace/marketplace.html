@@ -58,6 +58,9 @@
       </div>
 
       <div class="w-full relative">
+        @if (isLoading) {
+          <app-skeleton variant="cards" [rows]="2" [image]="true" label="Chargement des produits en vedette…" />
+        } @else {
         <swiper-container
           slides-per-view="1"
           space-between="30"
@@ -91,6 +94,7 @@
             </swiper-slide>
           }
         </swiper-container>
+        }
       </div>
     </div>
   </section>
@@ -151,7 +155,9 @@
         </div>
       }
       
-      @if (filteredProducts.length === 0) {
+      @if (isLoading) {
+        <div class="col-span-full"><app-skeleton variant="cards" [rows]="8" [image]="true" label="Chargement des produits…" /></div>
+      } @else if (filteredProducts.length === 0) {
         <div class="col-span-full py-12 text-center text-oas-muted text-lg">
           Aucun produit trouvé dans cette catégorie pour le moment.
         </div>

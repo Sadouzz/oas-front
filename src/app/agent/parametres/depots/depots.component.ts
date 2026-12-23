@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../../core/services/auth.service';
 import { ConfirmationService } from '../../../shared/components/confirmation/confirmation.service';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
@@ -10,7 +11,7 @@ import { PaginationComponent } from '../../../shared/components/pagination/pagin
 @Component({
   selector: 'app-depots',
   standalone: true,
-  imports: [CommonModule, FormsModule, PaginationComponent],
+  imports: [SkeletonComponent, CommonModule, FormsModule, PaginationComponent],
   templateUrl: './depots.component.html'
 })
 export class DepotsComponent implements OnInit {

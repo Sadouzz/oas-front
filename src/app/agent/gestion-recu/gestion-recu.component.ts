@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -23,7 +24,7 @@ export interface RecuDisplayItem extends RecuListItem {
 @Component({
   selector: 'app-gestion-recu',
   standalone: true,
-  imports: [NgClass, LucideSearch, LucideReceipt, LucideEye, LucideTrash2, LucideCheck, LucideRefreshCw, LucidePlus, LucideX, LucideLoader2, PaginationComponent, AlertComponent],
+  imports: [SkeletonComponent, NgClass, LucideSearch, LucideReceipt, LucideEye, LucideTrash2, LucideCheck, LucideRefreshCw, LucidePlus, LucideX, LucideLoader2, PaginationComponent, AlertComponent],
   templateUrl: './gestion-recu.component.html'
 })
 export class GestionRecuComponent implements OnInit {

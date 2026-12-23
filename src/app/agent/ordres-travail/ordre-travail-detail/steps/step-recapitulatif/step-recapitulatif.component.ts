@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
@@ -33,7 +34,7 @@ import { DiagnosticResponse, PieceJointeDiagnostic, RemarqueDiagnostic } from '.
 @Component({
   selector: 'app-step-recapitulatif',
   standalone: true,
-  imports: [CommonModule, AlertComponent, DatePipe, FormsModule],
+  imports: [SkeletonComponent, CommonModule, AlertComponent, DatePipe, FormsModule],
   templateUrl: './step-recapitulatif.component.html',
   styleUrls: ['./step-recapitulatif.component.css']
 })

@@ -1,14 +1,15 @@
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { HistoryService } from './history.service';
 import { ConnectionHistoryModel } from '../../../shared/models/index';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { BasePaginatedComponent } from '../../../shared/components/base-paginated.component';
-import { LucideSearch, LucideClock, LucideLoader2 } from '@lucide/angular';
+import { LucideSearch, LucideClock } from '@lucide/angular';
 
 @Component({
   selector: 'app-history',
   standalone: true,
-  imports: [PaginationComponent, LucideSearch, LucideClock, LucideLoader2],
+  imports: [SkeletonComponent, PaginationComponent, LucideSearch, LucideClock],
   templateUrl: './history.component.html',
 })
 export class HistoryComponent extends BasePaginatedComponent implements OnInit {

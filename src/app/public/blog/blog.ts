@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
@@ -23,7 +24,7 @@ interface Article {
 @Component({
   selector: 'app-blog',
   standalone: true,
-  imports: [FormsModule, SectionTitle, RouterLink, MechanicalGearsComponent],
+  imports: [SkeletonComponent, FormsModule, SectionTitle, RouterLink, MechanicalGearsComponent],
   templateUrl: './blog.html',
   styleUrl: './blog.css',
 })
@@ -79,10 +80,12 @@ export class Blog implements OnInit {
           this.articles.unshift(featured);
         }
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       error: (err) => {
         console.error('Erreur lors de la récupération des articles du blog:', err);
         this.isLoading = false;
+        this.cdr.markForCheck();
       }
     });
   }

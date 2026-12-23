@@ -121,7 +121,7 @@
     <app-alert [error]="piecesError" />
 
     @if (loadingPieces) {
-      <div class="py-10 text-center text-sm text-oas-muted">Chargement des mouvements de pièces...</div>
+      <app-skeleton variant="table" [header]="true" [columns]="6" [rows]="5" label="Chargement des mouvements de pièces..." />
     } @else if (pieceMouvements.length === 0) {
       <div class="py-10 text-center text-sm text-oas-muted">Aucun mouvement de pièce détachée pour {{ periodeLibelle }}.</div>
     } @else {
@@ -210,13 +210,7 @@
     <app-alert [error]="facturationError" />
 
     @if (loadingFacturation) {
-      <div class="bg-white rounded-xl border border-oas-line p-12 text-center text-sm text-oas-muted shadow-card">
-        <svg class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-        </svg>
-        Chargement de l'historique des factures TTC et HT...
-      </div>
+      <div class="overflow-hidden rounded-xl border border-oas-line bg-white shadow-sm"><app-skeleton variant="table" [header]="true" [columns]="7" [rows]="6" label="Chargement de l'historique des factures TTC et HT..." /></div>
     } @else if (activeTab === 'ALL') {
       <!-- Vue des 5 tableaux séparés : BL, FACTURE, AVOIR TTC, NOTE DE PRIX, AVOIR NOTE DE PRIX -->
       @for (group of groupedSections; track group.type) {

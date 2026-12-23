@@ -159,13 +159,7 @@
       <!-- Mobile : cartes -->
       <div class="md:hidden divide-y divide-oas-line">
         @if (loading) {
-          <div class="text-center py-14 text-oas-muted text-sm">
-            <svg class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
-            </svg>
-            Chargement...
-          </div>
+          <app-skeleton variant="list" [rows]="5" />
         } @else if (paged.length === 0) {
           <div class="text-center py-16 text-oas-muted text-sm">Aucune note de prix.</div>
         } @else {
@@ -230,13 +224,7 @@
           <tbody>
             @if (loading) {
               <tr>
-                <td colspan="8" class="text-center py-14 text-oas-muted">
-                  <svg class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
-                  </svg>
-                  Chargement...
-                </td>
+                <td colspan="8" class="!p-0"><app-skeleton variant="table" [columns]="8" /></td>
               </tr>
             } @else if (paged.length === 0) {
               <tr>
@@ -305,10 +293,7 @@
       <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
 
         @if (selectedNoteLoading) {
-          <div class="flex items-center gap-2 text-sm text-oas-muted">
-            <span class="w-4 h-4 rounded-full border-2 border-oas-accent border-t-transparent animate-spin"></span>
-            Chargement des détails de la note de prix…
-          </div>
+          <app-skeleton variant="line" label="Chargement des détails de la note de prix…" />
         }
 
           <!-- Infos -->
@@ -802,7 +787,7 @@
         <div class="rounded-xl border border-oas-line overflow-hidden">
           <div class="px-4 py-2.5 bg-oas-bg/60 text-xs font-bold text-oas-ink">Paiements déjà enregistrés</div>
           @if (paiementsNoteLoading) {
-            <p class="p-3 text-xs text-oas-muted">Chargement de l’historique…</p>
+            <app-skeleton variant="list" [rows]="2" label="Chargement de l’historique…" />
           } @else if (paiementsNoteError) {
             <p class="p-3 border-t border-oas-line text-xs text-oas-bad">Impossible de charger l’historique. Ferme puis rouvre la fiche pour réessayer.</p>
           } @else {

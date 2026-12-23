@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { DocumentWhatsappComponent } from '../../shared/components/document-whatsapp.component';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
@@ -29,7 +30,7 @@ import {
 @Component({
   selector: 'app-factures',
   standalone: true,
-  imports: [DocumentWhatsappComponent, CommonModule, FormsModule, RouterLink, NgClass, PaginationComponent, LucideSearch, LucidePlus, LucideX, LucideDownload, LucideEye, LucideBadgeCheck],
+  imports: [SkeletonComponent, DocumentWhatsappComponent, CommonModule, FormsModule, RouterLink, NgClass, PaginationComponent, LucideSearch, LucidePlus, LucideX, LucideDownload, LucideEye, LucideBadgeCheck],
   templateUrl: './factures.component.html',
 })
 export class FacturesComponent extends BasePaginatedComponent implements OnInit, OnDestroy {

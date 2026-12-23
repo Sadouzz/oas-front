@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -34,7 +35,7 @@ const STATUT_TONES: Record<RendezVousStatus, BadgeTone> = {
 @Component({
   selector: 'app-client-rendezvous',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, AlertComponent, StatusBadgeComponent, ModalComponent, VehicleAvatarComponent],
+  imports: [SkeletonComponent, CommonModule, ReactiveFormsModule, AlertComponent, StatusBadgeComponent, ModalComponent, VehicleAvatarComponent],
   templateUrl: './client-rendezvous.component.html',
 })
 export class ClientRendezVousComponent implements OnInit {

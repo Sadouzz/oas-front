@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
@@ -12,7 +13,7 @@ import { getEtapeFromStatutOT, getPathFromEtapeOT } from '../../../../ordres-tra
 @Component({
   selector: 'app-step-ordre-travail',
   standalone: true,
-  imports: [CommonModule, RouterLink, AlertComponent, DatePipe],
+  imports: [SkeletonComponent, CommonModule, RouterLink, AlertComponent, DatePipe],
   templateUrl: './step-ordre-travail.component.html'
 })
 export class StepOrdreTravailComponent implements OnInit {

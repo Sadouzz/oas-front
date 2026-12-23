@@ -59,10 +59,7 @@
           <tbody>
             @if (loading) {
               <tr>
-                <td colspan="7" class="text-center py-14 text-oas-muted">
-                  <svg lucideLoader2 class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent"></svg>
-                  Chargement...
-                </td>
+                <td colspan="7" class="!p-0"><app-skeleton variant="table" [columns]="7" /></td>
               </tr>
             } @else if (paged.length === 0) {
               <tr>
@@ -299,7 +296,7 @@
                 }
               </div>
               @if (loadingSituationFinanciere) {
-                <div class="px-3 py-5 text-center text-xs text-oas-muted">Chargement de la situation financière…</div>
+                <app-skeleton variant="stats" [rows]="4" label="Chargement de la situation financière…" />
               } @else if (situationFinanciereError) {
                 <div class="px-3 py-4 space-y-2">
                   <p class="text-xs text-oas-bad">{{ situationFinanciereError }}</p>
@@ -464,9 +461,7 @@
             </div>
 
             @if (loadingVehicules) {
-              <div class="flex items-center justify-center py-8">
-                <svg lucideLoader2 class="animate-spin h-5 w-5 text-oas-accent"></svg>
-              </div>
+              <app-skeleton variant="list" [rows]="3" />
             } @else if (vehiculesError) {
               <div class="text-center py-8 text-sm text-oas-bad">{{ vehiculesError }}</div>
             } @else if (clientVehicules.length === 0) {
@@ -532,7 +527,7 @@
               <p class="text-xs text-oas-muted mt-0.5">Ordres de réparation associés à ce client</p>
             </div>
             @if (loadingClientHistorique) {
-              <div class="py-10 text-center text-sm text-oas-muted">Chargement de l’historique…</div>
+              <app-skeleton variant="list" [rows]="4" label="Chargement de l’historique…" />
             } @else if (clientHistoriqueError) {
               <div class="py-6 text-center space-y-2">
                 <p class="text-sm text-oas-bad">{{ clientHistoriqueError }}</p>
@@ -577,7 +572,7 @@
               </div>
             </div>
             @if (loadingClientFactures) {
-              <div class="py-10 text-center text-sm text-oas-muted">Chargement des factures…</div>
+              <app-skeleton variant="table" [header]="true" [columns]="5" [rows]="4" label="Chargement des factures…" />
             } @else if (clientFacturesError) {
               <div class="py-6 text-center space-y-2">
                 <p class="text-sm text-oas-bad">{{ clientFacturesError }}</p>
@@ -1088,10 +1083,7 @@
       <!-- Corps scrollable -->
       <div class="overflow-y-auto flex-1 px-6 py-5 space-y-5">
         @if (riskLoading) {
-          <div class="flex flex-col items-center gap-3 py-10 text-oas-muted">
-            <svg lucideLoader2 class="animate-spin h-6 w-6 text-oas-accent"></svg>
-            <p class="text-sm">Vérification des informations du client…</p>
-          </div>
+          <app-skeleton variant="list" [rows]="3" label="Vérification des informations du client…" />
         } @else {
           <div class="bg-oas-bad-bg border border-oas-bad/25 rounded-lg p-4">
             <p class="text-sm font-bold text-oas-bad mb-1">Qu'est-ce que ça veut dire ?</p>

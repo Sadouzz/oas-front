@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
@@ -19,7 +20,7 @@ import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.
 @Component({
   selector: 'app-devis-previsionnels',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, DecimalPipe, AlertComponent, PaginationComponent, LucidePlus, DevisPrevisionnelPrintComponent],
+  imports: [SkeletonComponent, CommonModule, ReactiveFormsModule, DecimalPipe, AlertComponent, PaginationComponent, LucidePlus, DevisPrevisionnelPrintComponent],
   templateUrl: './devis-previsionnels.component.html',
 })
 export class DevisPrevisionnelsComponent extends BasePaginatedComponent implements OnInit {

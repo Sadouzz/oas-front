@@ -112,9 +112,9 @@
         </thead>
         <tbody class="divide-y divide-oas-line">
           @if (loading) {
-            <tr><td colspan="12" class="text-center py-14 text-oas-muted">
-              <svg lucideLoader2 class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent"></svg>Chargement de l'historique...
-            </td></tr>
+            <tr>
+              <td colspan="12" class="!p-0"><app-skeleton variant="table" [columns]="12" label="Chargement de l'historique..." /></td>
+            </tr>
           } @else {
             @for (h of paged; track h.id) {
               <tr class="hover:bg-blue-50/40 transition border-b border-oas-line last:border-0 text-oas-ink">

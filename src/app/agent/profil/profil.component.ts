@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { Component, inject, OnInit, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
 import { passwordPolicyValidators } from '../../shared/validators/password-policy.validator';
 import { CommonModule } from '@angular/common';
@@ -27,6 +28,7 @@ import {
   selector: 'app-profil',
   standalone: true,
   imports: [
+    SkeletonComponent,
     CommonModule,
     ReactiveFormsModule,
     AlertComponent,

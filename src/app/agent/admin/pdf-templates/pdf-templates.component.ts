@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../../core/services/auth.service';
 import { Component, ChangeDetectorRef, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -9,7 +10,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 @Component({
   selector: 'app-pdf-templates',
   standalone: true,
-  imports: [CommonModule, FormsModule, MediaUploaderComponent],
+  imports: [SkeletonComponent, CommonModule, FormsModule, MediaUploaderComponent],
   templateUrl: './pdf-templates.component.html'
 })
 export class PdfTemplatesComponent implements OnInit, OnDestroy {
@@ -57,13 +58,14 @@ export class PdfTemplatesComponent implements OnInit, OnDestroy {
   previewOpenUrl: string | null = null;
   private previewObjectUrl: string | null = null;
   previewBusy = false;
+  loading = true;
 
   ngOnInit(): void { this.load(); }
   ngOnDestroy(): void { if (this.previewObjectUrl) URL.revokeObjectURL(this.previewObjectUrl); }
   load(): void {
     this.service.list().subscribe({
-      next: templates => { this.templates = templates; this.cdr.markForCheck(); },
-      error: () => { this.error = 'Impossible de charger les modèles.'; this.cdr.markForCheck(); }
+      next: templates => { this.templates = templates; this.loading = false; this.cdr.markForCheck(); },
+      error: () => { this.error = 'Impossible de charger les modèles.'; this.loading = false; this.cdr.markForCheck(); }
     });
   }
   newTemplate(): void {

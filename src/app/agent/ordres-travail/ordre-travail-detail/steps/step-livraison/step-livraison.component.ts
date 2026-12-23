@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -10,7 +11,7 @@ import { AlertComponent } from '../../../../../shared/components/alert/alert.com
 @Component({
   selector: 'app-step-livraison',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, AlertComponent],
+  imports: [SkeletonComponent, CommonModule, FormsModule, RouterLink, AlertComponent],
   templateUrl: './step-livraison.component.html'
 })
 export class StepLivraisonComponent implements OnInit {

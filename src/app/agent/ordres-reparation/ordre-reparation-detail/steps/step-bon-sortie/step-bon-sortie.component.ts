@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../../../shared/components/skeleton/skeleton.component';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -9,7 +10,7 @@ import { OrdreReparation } from '../../../../../shared/models';
 @Component({
   selector: 'app-step-bon-sortie',
   standalone: true,
-  imports: [CommonModule, AlertComponent],
+  imports: [SkeletonComponent, CommonModule, AlertComponent],
   templateUrl: './step-bon-sortie.component.html'
 })
 export class StepBonSortieComponent implements OnInit {

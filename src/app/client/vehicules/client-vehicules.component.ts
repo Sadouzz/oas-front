@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -19,7 +20,7 @@ type SortOrder = 'recent' | 'ancien';
 @Component({
   selector: 'app-client-vehicules',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, AlertComponent, VehicleAvatarComponent, StatusBadgeComponent, ProgressStepperComponent, ModalComponent],
+  imports: [SkeletonComponent, CommonModule, ReactiveFormsModule, AlertComponent, VehicleAvatarComponent, StatusBadgeComponent, ProgressStepperComponent, ModalComponent],
   templateUrl: './client-vehicules.component.html',
 })
 export class ClientVehiculesComponent implements OnInit {

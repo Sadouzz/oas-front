@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -14,7 +15,7 @@ import { DiagnosticListResponse } from './models/diagnostic.model';
 @Component({
   selector: 'app-diagnostics',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, AlertComponent, PaginationComponent],
+  imports: [SkeletonComponent, CommonModule, FormsModule, RouterLink, AlertComponent, PaginationComponent],
   templateUrl: './diagnostics.component.html'
 })
 export class DiagnosticsComponent extends BasePaginatedComponent implements OnInit, OnDestroy {

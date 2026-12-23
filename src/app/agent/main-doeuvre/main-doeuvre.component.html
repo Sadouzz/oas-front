@@ -89,10 +89,7 @@
 <!-- ── Tableau ────────────────────────────────────────── -->
 <div class="bg-white rounded-lg border border-oas-line shadow-card overflow-hidden">
   @if (loading) {
-    <div class="flex flex-col items-center justify-center py-20 text-oas-muted">
-      <div class="w-6 h-6 border-2 border-oas-accent border-t-transparent rounded-full animate-spin mb-4"></div>
-      <p class="text-sm">Chargement...</p>
-    </div>
+    <app-skeleton variant="table" [header]="true" [columns]="5" [rows]="6" />
   } @else if (items.length === 0) {
     <div class="flex flex-col items-center justify-center py-20 text-center">
       <div class="w-16 h-16 rounded-full bg-oas-bg flex items-center justify-center mx-auto mb-4">

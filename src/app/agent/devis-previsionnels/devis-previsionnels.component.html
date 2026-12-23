@@ -42,9 +42,7 @@
   <!-- Table -->
   <div class="bg-white rounded-lg border border-oas-line shadow-card">
     @if (loading) {
-      <div class="flex items-center justify-center py-16">
-        <div class="w-6 h-6 border-2 border-oas-accent border-t-transparent rounded-full animate-spin"></div>
-      </div>
+      <app-skeleton variant="table" [header]="true" [columns]="6" [rows]="6" />
     } @else if (devis.length === 0) {
       <div class="text-center py-16 text-oas-muted text-sm">Aucun devis prévisionnel trouvé.</div>
     } @else {

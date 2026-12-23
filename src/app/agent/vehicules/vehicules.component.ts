@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
@@ -20,7 +21,7 @@ import { ExcelImportComponent } from '../../shared/components/excel-import/excel
 @Component({
   selector: 'app-vehicules',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, RouterLink, DecimalPipe, DatePipe, AlertComponent, PaginationComponent, SearchableSelectComponent, ExcelImportComponent],
+  imports: [SkeletonComponent, FormsModule, ReactiveFormsModule, RouterLink, DecimalPipe, DatePipe, AlertComponent, PaginationComponent, SearchableSelectComponent, ExcelImportComponent],
   templateUrl: './vehicules.component.html',
 })
 export class VehiculesComponent extends BasePaginatedComponent implements OnInit, OnDestroy {

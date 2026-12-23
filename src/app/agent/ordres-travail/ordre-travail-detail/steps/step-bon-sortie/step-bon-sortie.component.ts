@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../../../shared/components/skeleton/skeleton.component';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -60,7 +61,7 @@ export interface LigneComparaisonProformaBS {
 @Component({
   selector: 'app-step-bon-sortie',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, AlertComponent, SearchableSelectComponent],
+  imports: [SkeletonComponent, CommonModule, FormsModule, RouterLink, AlertComponent, SearchableSelectComponent],
   templateUrl: './step-bon-sortie.component.html'
 })
 export class StepBonSortieComponent implements OnInit, OnDestroy {

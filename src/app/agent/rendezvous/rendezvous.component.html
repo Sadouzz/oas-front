@@ -39,7 +39,7 @@
             <p role="alert" class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ quotaDerogationError }}</p>
           }
           @if (loadingQuotaDerogations) {
-            <div class="py-6 text-center text-sm text-oas-muted">Chargement des demandes…</div>
+            <app-skeleton variant="list" [rows]="2" label="Chargement des demandes…" />
           } @else if (quotaDerogations.length === 0) {
             <div class="rounded-lg border border-dashed border-oas-line px-4 py-6 text-center text-sm text-oas-muted">
               Aucune demande de dérogation en attente.
@@ -141,9 +141,7 @@
   <!-- Table -->
   <div class="bg-white rounded-lg border border-oas-line shadow-card overflow-hidden">
     @if (loading) {
-      <div class="flex items-center justify-center py-16">
-        <div class="w-6 h-6 border-2 border-oas-accent border-t-transparent rounded-full animate-spin"></div>
-      </div>
+      <app-skeleton variant="table" [header]="true" [columns]="7" [rows]="6" />
     } @else if (paged.length === 0) {
       <div class="text-center py-16 text-oas-muted text-sm">Aucun rendez-vous trouvé.</div>
     } @else {
@@ -409,10 +407,7 @@
                 @if (clientOpen) {
                   <div class="absolute z-50 w-full mt-1 bg-white border border-oas-line rounded-xl shadow-xl max-h-52 overflow-y-auto">
                     @if (loadingClients) {
-                      <div class="px-4 py-3 text-center text-xs text-oas-muted flex items-center justify-center gap-2">
-                        <div class="w-4 h-4 border-2 border-oas-accent border-t-transparent rounded-full animate-spin"></div>
-                        <span>Recherche des clients...</span>
-                      </div>
+                      <app-skeleton variant="list" [rows]="3" label="Recherche des clients..." />
                     } @else {
                       @for (c of filteredClients; track c.id) {
                         <div (click)="selectClient(c)"
@@ -470,10 +465,7 @@
                   Sélectionnez d'abord un client
                 </div>
               } @else if (loadingClientVehicules) {
-                <div class="px-3 py-2.5 rounded-xl border border-oas-line bg-gray-50 text-sm text-oas-muted italic flex items-center gap-2">
-                  <div class="w-4 h-4 border-2 border-oas-accent border-t-transparent rounded-full animate-spin"></div>
-                  Chargement des véhicules...
-                </div>
+                <app-skeleton variant="line" label="Chargement des véhicules..." />
               } @else if (clientVehicules.length === 0) {
                 <div class="px-3 py-2.5 rounded-xl border border-oas-line bg-gray-50 text-sm text-amber-600 italic">
                   Aucun véhicule pour ce client

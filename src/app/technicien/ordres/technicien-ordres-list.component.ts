@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +12,7 @@ export type TechnicienFilterTab = 'ALL' | 'DIAGNOSTIC' | 'REPARATION' | 'TERMINE
 @Component({
   selector: 'app-technicien-ordres-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, PaginationComponent],
+  imports: [SkeletonComponent, CommonModule, FormsModule, PaginationComponent],
   templateUrl: './technicien-ordres-list.component.html',
 })
 export class TechnicienOrdresListComponent extends BasePaginatedComponent implements OnInit {

@@ -61,10 +61,7 @@
 
   <!-- Loading State -->
   @if (loading) {
-  <div class="flex-1 flex flex-col items-center justify-center p-12 space-y-4">
-    <div class="w-10 h-10 border-4 border-oas-line border-t-oas-accent rounded-full animate-spin"></div>
-    <p class="text-oas-faint font-medium animate-pulse">Chargement de la fiche...</p>
-  </div>
+    <app-skeleton variant="detail" [rows]="8" label="Chargement de la fiche..." />
   }
 
   <!-- Error Message -->

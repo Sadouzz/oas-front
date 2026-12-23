@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../../../shared/components/skeleton/skeleton.component';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
@@ -24,7 +25,7 @@ import {
 @Component({
   selector: 'app-step-reception',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, AlertComponent],
+  imports: [SkeletonComponent, CommonModule, ReactiveFormsModule, FormsModule, RouterLink, AlertComponent],
   templateUrl: './step-reception.component.html'
 })
 export class StepReceptionComponent implements OnInit {
@@ -284,7 +285,7 @@ export class StepReceptionComponent implements OnInit {
       nomChauffeur: this.ficheAtelier.nomChauffeur,
       telephoneChauffeur: this.ficheAtelier.telephoneChauffeur,
       niveauEssence: this.ficheAtelier.niveauEssence,
-      kilometrage: this.selectedVehicule?.kilometrage || this.ficheAtelier.kilometrage,
+      kilometrage: this.ficheAtelier.kilometrage ?? this.selectedVehicule?.kilometrage,
       designationTravaux: this.ficheAtelier.designationTravaux,
       nb: (this.notesFicheAtelier || '').trim(),
       signatureReceptionnaireBase64: this.ficheAtelier.signatureReceptionnaireBase64,

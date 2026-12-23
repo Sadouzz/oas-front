@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../skeleton/skeleton.component';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -24,7 +25,7 @@ export interface PdfViewerDialogData {
 @Component({
   selector: 'app-pdf-viewer-dialog',
   standalone: true,
-  imports: [DialogModule],
+  imports: [SkeletonComponent, DialogModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
@@ -107,10 +108,7 @@ export interface PdfViewerDialogData {
 
       <div class="relative flex-1 min-h-0 bg-slate-200/70">
         @if (loading) {
-          <div class="flex h-full flex-col items-center justify-center gap-3 text-oas-muted">
-            <span class="h-8 w-8 animate-spin rounded-full border-4 border-oas-accent/25 border-t-oas-accent"></span>
-            <p class="text-sm font-semibold">Chargement du PDF...</p>
-          </div>
+          <app-skeleton variant="document" [rows]="5" label="Chargement du PDF..." />
         } @else if (error) {
           <div class="flex h-full flex-col items-center justify-center p-6 text-center">
             <div class="max-w-md rounded-xl border border-oas-bad/30 bg-white p-6 shadow-sm">

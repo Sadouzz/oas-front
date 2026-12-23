@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, OnDestroy, Pipe, PipeTransform, ChangeDetectorRef } from '@angular/core';
@@ -8,7 +9,7 @@ import { CategorieMainDoeuvreService } from './categorie-main-doeuvre.service';
 import { AlertComponent } from '../../shared/components/alert/alert.component';
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
 import { MainDoeuvreModel, MainDoeuvreRequest, CategorieMainDoeuvreModel, extractContent, extractPage } from '../../shared/models';
-import { LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideX, LucideArchive, LucideArchiveRestore, LucideLoader2 } from '@lucide/angular';
+import { LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideX, LucideArchive, LucideArchiveRestore } from '@lucide/angular';
 
 // Pipe inline pour compter par catégorie dans le template
 @Pipe({ name: 'categorieCount', standalone: true, pure: false })
@@ -22,7 +23,7 @@ export class CategorieCountPipe implements PipeTransform {
 @Component({
   selector: 'app-main-doeuvre',
   standalone: true,
-  imports: [ReactiveFormsModule, DecimalPipe, NgClass, UpperCasePipe, AlertComponent, PaginationComponent, CategorieCountPipe],
+  imports: [SkeletonComponent, ReactiveFormsModule, DecimalPipe, NgClass, UpperCasePipe, AlertComponent, PaginationComponent, CategorieCountPipe],
   templateUrl: './main-doeuvre.component.html',
 })
 export class MainDoeuvreComponent implements OnInit, OnDestroy {

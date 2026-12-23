@@ -83,10 +83,7 @@
 
   <!-- ── Loading State ── -->
   @if (loading) {
-    <div class="bg-white rounded-2xl border border-oas-line p-16 flex flex-col items-center justify-center text-center space-y-4 shadow-sm">
-      <svg lucideLoader2 class="w-9 h-9 animate-spin text-oas-accent"></svg>
-      <p class="text-sm font-medium text-oas-muted">Chargement de votre profil en cours…</p>
-    </div>
+    <div class="overflow-hidden rounded-xl border border-oas-line bg-white shadow-sm"><app-skeleton variant="detail" [rows]="6" label="Chargement de votre profil en cours…" /></div>
   } @else {
 
     <!-- Alerte globale si erreur initiale -->

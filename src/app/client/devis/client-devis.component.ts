@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -32,7 +33,7 @@ const STATUT_TONES: Record<StatutDevis, BadgeTone> = {
 @Component({
   selector: 'app-client-devis',
   standalone: true,
-  imports: [CommonModule, AlertComponent, StatusBadgeComponent, VehicleAvatarComponent],
+  imports: [SkeletonComponent, CommonModule, AlertComponent, StatusBadgeComponent, VehicleAvatarComponent],
   templateUrl: './client-devis.component.html',
 })
 export class ClientDevisComponent implements OnInit {

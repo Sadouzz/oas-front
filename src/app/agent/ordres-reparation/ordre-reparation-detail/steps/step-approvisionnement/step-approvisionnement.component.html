@@ -1,13 +1,7 @@
 <app-alert [success]="successMessage" [error]="errorMessage" />
 
 @if (loading) {
-<div class="flex flex-col items-center justify-center py-12 text-oas-muted">
-  <svg class="animate-spin h-8 w-8 text-oas-accent mb-2" fill="none" viewBox="0 0 24 24">
-    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-  </svg>
-  <span>Vérification des disponibilités en stock et calcul des besoins...</span>
-</div>
+  <app-skeleton variant="table" [header]="true" [columns]="6" [rows]="5" label="Vérification des disponibilités en stock et calcul des besoins..." />
 } @else {
 <div class="space-y-6">
   <!-- En-tête de l'étape -->

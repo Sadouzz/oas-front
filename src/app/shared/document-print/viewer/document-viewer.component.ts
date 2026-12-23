@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
 import { Component, inject, OnInit, ChangeDetectorRef, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
@@ -10,7 +11,7 @@ import { montantEnLettresFCFA } from '../utils/montant-en-lettres.util';
 @Component({
   selector: 'app-document-viewer',
   standalone: true,
-  imports: [CommonModule, DevisPrevisionnelPrintComponent, ProformaPrintComponent],
+  imports: [SkeletonComponent, CommonModule, DevisPrevisionnelPrintComponent, ProformaPrintComponent],
   templateUrl: './document-viewer.component.html',
   styleUrls: ['./document-viewer.component.css'],
   encapsulation: ViewEncapsulation.None

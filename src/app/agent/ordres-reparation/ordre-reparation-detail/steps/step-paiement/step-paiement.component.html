@@ -31,10 +31,7 @@
   <app-alert [error]="errorMessage" [success]="successMessage"></app-alert>
 
   @if (loading) {
-    <div class="flex flex-col items-center justify-center py-16 text-oas-muted">
-      <div class="w-9 h-9 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin mb-3"></div>
-      <p class="text-sm font-medium">Chargement de l'état de facturation...</p>
-    </div>
+    <app-skeleton variant="detail" [rows]="6" label="Chargement de l'état de facturation..." />
   } @else if (data) {
 
     <!-- CAS 1 : UNE FACTURE EXISTE -->
@@ -761,7 +758,7 @@
           <div class="px-3.5 py-2.5 bg-oas-bg/60 font-bold text-oas-ink">Paiements déjà enregistrés</div>
           <p class="px-3.5 py-2 text-oas-muted">Ce versement couvre d’abord les impayés les plus anciens du client.</p>
           @if (factureRecusLoading) {
-            <p class="p-3 text-oas-muted">Chargement de l’historique…</p>
+            <app-skeleton variant="list" [rows]="2" label="Chargement de l’historique…" />
           } @else if (factureRecusError) {
             <p class="p-3 border-t border-oas-line text-oas-bad">Impossible de charger l’historique. Ferme puis rouvre la fiche pour réessayer.</p>
           } @else if (factureRecus.length === 0) {
@@ -869,7 +866,7 @@
         <div class="rounded-xl border border-oas-line overflow-hidden">
           <div class="px-3.5 py-2.5 bg-oas-bg/60 font-bold text-oas-ink">Paiements déjà enregistrés</div>
           @if (notePaiementsLoading) {
-            <p class="p-3 text-oas-muted">Chargement de l’historique…</p>
+            <app-skeleton variant="list" [rows]="2" label="Chargement de l’historique…" />
           } @else if (notePaiementsError) {
             <p class="p-3 border-t border-oas-line text-oas-bad">Impossible de charger l’historique. Ferme puis rouvre la fiche pour réessayer.</p>
           } @else {

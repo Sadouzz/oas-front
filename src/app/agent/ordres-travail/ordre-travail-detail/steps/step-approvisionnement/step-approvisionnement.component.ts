@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -44,7 +45,7 @@ export interface ReceptionLigneItem {
 @Component({
   selector: 'app-step-approvisionnement',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, AlertComponent, SearchableSelectComponent],
+  imports: [SkeletonComponent, CommonModule, FormsModule, RouterLink, AlertComponent, SearchableSelectComponent],
   templateUrl: './step-approvisionnement.component.html'
 })
 export class StepApprovisionnementComponent implements OnInit {

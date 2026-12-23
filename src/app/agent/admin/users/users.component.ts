@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { GaragePermissionOption } from '../../../shared/models/user.model';
 import { passwordPolicyValidators } from '../../../shared/validators/password-policy.validator';
 import { ConfirmationService } from '../../../shared/components/confirmation/confirmation.service';
@@ -10,7 +11,7 @@ import { AlertComponent } from '../../../shared/components/alert/alert.component
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { BasePaginatedComponent } from '../../../shared/components/base-paginated.component';
 import { PhoneInputComponent } from '../../../shared/components/phone-input/phone-input.component';
-import { LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideX, LucideUser, LucideCheck, LucideArchive, LucideLoader2, LucideArchiveRestore, LucideUsers, LucideEye, LucideEyeOff } from '@lucide/angular';
+import { LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideX, LucideUser, LucideCheck, LucideArchive, LucideArchiveRestore, LucideUsers, LucideEye, LucideEyeOff } from '@lucide/angular';
 import { AuthService } from '../../../core/services/auth.service';
 
 const ROLES = ['SUPER_AGENT', 'MASTER', 'AGENT', 'CHEF_ATELIER', 'AGENT_MAGASIN'] as const;
@@ -26,7 +27,7 @@ const ROLE_PREFIX: Record<string, string> = {
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, AlertComponent, PaginationComponent, PhoneInputComponent, LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideX, LucideArchive, LucideLoader2, LucideArchiveRestore, LucideUsers, LucideEye, LucideEyeOff],
+  imports: [SkeletonComponent, FormsModule, ReactiveFormsModule, AlertComponent, PaginationComponent, PhoneInputComponent, LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideX, LucideArchive, LucideArchiveRestore, LucideUsers, LucideEye, LucideEyeOff],
   templateUrl: './users.component.html',
 })
 export class UsersComponent extends BasePaginatedComponent implements OnInit {

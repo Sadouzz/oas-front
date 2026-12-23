@@ -31,10 +31,7 @@
     <app-alert [success]="successMessage" [error]="errorMessage" />
 
     @if (loading && templates.length === 0) {
-      <div class="flex flex-col items-center justify-center rounded-xl border border-oas-line bg-white py-20 text-oas-muted shadow-sm">
-        <span class="mb-3 h-8 w-8 animate-spin rounded-full border-4 border-oas-accent/25 border-t-oas-accent"></span>
-        <p class="text-sm font-medium">Chargement des modèles...</p>
-      </div>
+      <app-skeleton variant="cards" [rows]="4" label="Chargement des modèles..." />
     } @else {
       <div class="grid gap-5 xl:grid-cols-[360px_minmax(0,1fr)]">
         <!-- Colonne gauche : Filtres + liste des modèles -->

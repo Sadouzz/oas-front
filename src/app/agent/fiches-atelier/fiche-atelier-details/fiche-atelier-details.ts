@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { ConfirmationService } from '../../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -20,7 +21,7 @@ import { AuthService } from '../../../core/services/auth.service';
 @Component({
   selector: 'app-fiche-atelier-details',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideArrowLeft, LucideCheck],
+  imports: [SkeletonComponent, CommonModule, FormsModule, LucideArrowLeft, LucideCheck],
   templateUrl: './fiche-atelier-details.html'
 })
 export class FicheAtelierDetails implements OnInit {

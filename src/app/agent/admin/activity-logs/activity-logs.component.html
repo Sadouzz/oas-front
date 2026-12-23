@@ -150,10 +150,7 @@
         <tbody>
           @if (loading && logs.length === 0) {
             <tr>
-              <td [attr.colspan]="isSuperAgent ? 8 : 7" class="text-center py-14 text-oas-muted">
-                <svg lucideLoader2 class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent"></svg>
-                Chargement...
-              </td>
+              <td [attr.colspan]="isSuperAgent ? 8 : 7" class="!p-0"><app-skeleton variant="table" [columns]="isSuperAgent ? 8 : 7" /></td>
             </tr>
           } @else {
             @for (log of logs; track log.id) {

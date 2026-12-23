@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ClientNotificationService } from './client-notification.service';
@@ -7,7 +8,7 @@ import { AlertComponent } from '../../shared/components/alert/alert.component';
 @Component({
   selector: 'app-client-notifications',
   standalone: true,
-  imports: [CommonModule, AlertComponent],
+  imports: [SkeletonComponent, CommonModule, AlertComponent],
   templateUrl: './client-notifications.component.html',
 })
 export class ClientNotificationsComponent implements OnInit {

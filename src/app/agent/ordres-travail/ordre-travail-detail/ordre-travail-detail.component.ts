@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, NgClass } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet, NavigationEnd } from '@angular/router';
@@ -18,7 +19,7 @@ import { AlertComponent } from '../../../shared/components/alert/alert.component
 @Component({
   selector: 'app-ordre-travail-detail',
   standalone: true,
-  imports: [CommonModule, NgClass, RouterLink, RouterOutlet, AlertComponent],
+  imports: [SkeletonComponent, CommonModule, NgClass, RouterLink, RouterOutlet, AlertComponent],
   templateUrl: './ordre-travail-detail.component.html'
 })
 export class OrdreTravailDetailComponent implements OnInit, OnDestroy {

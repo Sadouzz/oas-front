@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
@@ -57,6 +58,7 @@ export interface LigneDetailStockValidation {
   selector: 'app-bons-de-sortie',
   standalone: true,
   imports: [
+    SkeletonComponent,
     CommonModule,
     ReactiveFormsModule,
     FormsModule,

@@ -16,9 +16,7 @@
   }
 
   @if (loading) {
-    <div class="flex items-center justify-center py-16">
-      <div class="w-6 h-6 border-2 border-oas-accent border-t-transparent rounded-full animate-spin"></div>
-    </div>
+    <div class="overflow-hidden rounded-xl border border-oas-line bg-white shadow-sm"><app-skeleton variant="detail" [rows]="6" /></div>
   } @else if (forbidden) {
     <div class="bg-white border border-oas-line rounded-lg shadow-sm px-5 py-8 text-center">
       <p class="text-oas-bad font-semibold">Vous n'êtes pas assigné à cet ordre de réparation.</p>

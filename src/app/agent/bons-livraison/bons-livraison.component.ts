@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, ChangeDetectorRef, NgZone } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -7,7 +8,7 @@ import { BasePaginatedComponent } from '../../shared/components/base-paginated.c
 import { extractContent } from '../../shared/models/api-response.model';
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
 import { SearchableSelectComponent } from '../../shared/components/searchable-select/searchable-select.component';
-import { LucideEye, LucideLoader2, LucidePlus, LucideDownload, LucideSearch, LucideX } from '@lucide/angular';
+import { LucideEye, LucidePlus, LucideDownload, LucideSearch, LucideX } from '@lucide/angular';
 import { AuthService } from '../../core/services/auth.service';
 import { OrdreReparationService } from '../ordres-reparation/ordre-reparation.service';
 import { BonDeLivraison, BonDeLivraisonOrdreContext, BonDeLivraisonService, BonDeSortieDisponible } from './bon-de-livraison.service';
@@ -18,8 +19,8 @@ import { FiscalConfigurationService } from '../gestion-tva/fiscal-configuration.
 
 @Component({
   selector: 'app-bons-livraison', standalone: true,
-  imports: [CommonModule, FormsModule, AlertComponent, PaginationComponent, SearchableSelectComponent,
-    LucideEye, LucideLoader2, LucidePlus, LucideDownload, LucideSearch, LucideX],
+  imports: [SkeletonComponent, CommonModule, FormsModule, AlertComponent, PaginationComponent, SearchableSelectComponent,
+    LucideEye, LucidePlus, LucideDownload, LucideSearch, LucideX],
   templateUrl: './bons-livraison.component.html',
 })
 export class BonsLivraisonComponent extends BasePaginatedComponent implements OnInit {

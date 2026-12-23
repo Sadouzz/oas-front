@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -29,7 +30,7 @@ import {
 @Component({
   selector: 'app-step-pret-a-livrer',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, AlertComponent],
+  imports: [SkeletonComponent, CommonModule, FormsModule, RouterLink, AlertComponent],
   templateUrl: './step-pret-a-livrer.component.html'
 })
 export class StepPretALivrerComponent implements OnInit {

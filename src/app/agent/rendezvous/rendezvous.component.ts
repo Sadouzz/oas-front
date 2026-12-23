@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { Component, inject, OnInit, ChangeDetectorRef, HostListener } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -23,6 +24,7 @@ import {
   selector: 'app-rendezvous',
   standalone: true,
   imports: [
+    SkeletonComponent,
     DatePipe,
     ReactiveFormsModule, AlertComponent, PaginationComponent, SearchableSelectComponent, PhoneInputComponent,
     LucideSearch, LucideX, LucideCalendar, LucideCheck, LucideFileText, LucidePlus, LucideUser, LucideLock
