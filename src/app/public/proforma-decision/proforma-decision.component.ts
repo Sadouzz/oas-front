@@ -37,7 +37,9 @@ export class ProformaDecisionComponent implements OnInit {
         next: info => { this.info = info; this.loading = false; this.cdr.markForCheck(); },
         error: err => {
           this.loading = false;
-          this.errorMessage = err.error?.message || 'Ce lien est invalide ou a expiré. Contactez votre atelier.';
+          this.errorMessage = err.status === 400 || err.status === 404
+            ? (err.error?.message || 'Ce lien est invalide ou a expiré. Contactez votre atelier.')
+            : 'Impossible de vérifier ce lien pour le moment. Réessayez ou contactez votre atelier.';
           this.cdr.markForCheck();
         },
       });

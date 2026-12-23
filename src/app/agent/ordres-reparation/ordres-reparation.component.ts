@@ -13,8 +13,6 @@ import { PieceDetacheeService } from '../pieces-detachees/piece-detachee.service
 import { MainDoeuvreService } from '../main-doeuvre/main-doeuvre.service';
 import { DevisPrevisionnelService } from '../devis-previsionnels/devis-previsionnel.service';
 import { DevisPrevisionnelRequest } from '../devis-previsionnels/models/devis-previsionnel.model';
-import { VehiculeService } from '../vehicules/vehicule.service';
-import { ClientService } from '../clients/client.service';
 import { AlertComponent } from '../../shared/components/alert/alert.component';
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
 import { BasePaginatedComponent } from '../../shared/components/base-paginated.component';
@@ -71,8 +69,6 @@ export class OrdresReparationComponent extends BasePaginatedComponent implements
   private pieceService = inject(PieceDetacheeService);
   private moService = inject(MainDoeuvreService);
   private devisPrevisionnelService = inject(DevisPrevisionnelService);
-  private vehiculeService = inject(VehiculeService);
-  private clientService = inject(ClientService);
 
   allPieces: PieceDetache[] = [];
   allMO: MainDoeuvreModel[] = [];
@@ -662,88 +658,24 @@ export class OrdresReparationComponent extends BasePaginatedComponent implements
     this.devisModalError = '';
     this.cdr.markForCheck();
 
-    let vehiculeId: number = Number(
-      o.vehicule?.id || (o as any).vehiculeId || (o.vehicule as any)?.vehiculeId || 0
-    );
-    let clientId: number = Number(
-      o.vehicule?.client?.id ||
-      (o.vehicule as any)?.clientId ||
-      (o.vehicule?.client as any)?.userId ||
-      (o.vehicule?.client as any)?.clientId ||
-      (o as any).clientId ||
-      0
-    );
+    let vehiculeId = o.vehicule?.id ?? 0;
+    let clientId = o.vehicule?.client?.id ?? 0;
 
-    // 1) Si vehiculeId ou clientId manque, charger l'ordre complet par getById
+    // Les anciennes réponses peuvent ne pas contenir les identifiants.
     if (!vehiculeId || !clientId) {
       try {
         const full = await firstValueFrom(this.service.getById(o.id));
         if (full) {
           o = full;
           this.selectedOrdreForDevis = full;
-          vehiculeId = vehiculeId || Number(full.vehicule?.id || (full as any).vehiculeId || 0);
-          clientId = clientId || Number(
-            full.vehicule?.client?.id ||
-            (full.vehicule as any)?.clientId ||
-            (full.vehicule?.client as any)?.userId ||
-            (full.vehicule?.client as any)?.clientId ||
-            (full as any).clientId ||
-            0
-          );
+          vehiculeId = full.vehicule?.id ?? 0;
+          clientId = full.vehicule?.client?.id ?? 0;
         }
-      } catch (e) {
-        console.warn('Erreur chargement ordre complet', e);
-      }
-    }
-
-    // 2) Si vehiculeId est présent mais clientId manque, charger le véhicule complet
-    if (vehiculeId && !clientId) {
-      try {
-        const v = await firstValueFrom(this.vehiculeService.getById(vehiculeId));
-        if (v) {
-          clientId = Number(v.client?.id || (v as any).clientId || (v.client as any)?.userId || 0);
-        }
-      } catch (e) {
-        console.warn('Erreur chargement véhicule', e);
-      }
-    }
-
-    // 3) Si le clientId est toujours 0 mais qu'on a le prénom/nom du client, faire une correspondance avec la liste clients
-    if (!clientId && (o.vehicule?.client?.firstName || o.vehicule?.client?.lastName)) {
-      try {
-        const clients = await firstValueFrom(this.clientService.getAll());
-        if (clients && clients.length) {
-          const fn = (o.vehicule?.client?.firstName || '').trim().toLowerCase();
-          const ln = (o.vehicule?.client?.lastName || '').trim().toLowerCase();
-          const found = clients.find(c =>
-            (c.firstName?.trim().toLowerCase() === fn && c.lastName?.trim().toLowerCase() === ln) ||
-            (c.firstName?.trim().toLowerCase() === ln && c.lastName?.trim().toLowerCase() === fn) ||
-            (c.phone && o.vehicule?.client?.phone && c.phone.trim() === o.vehicule.client.phone.trim())
-          );
-          if (found) {
-            clientId = found.id;
-          }
-        }
-      } catch (e) {
-        console.warn('Erreur correspondance client', e);
-      }
-    }
-
-    // 4) Si le vehiculeId est toujours 0 mais qu'on a l'immatriculation, chercher dans la liste des véhicules
-    if (!vehiculeId && o.vehicule?.immatriculation) {
-      try {
-        const immat = o.vehicule.immatriculation.trim().toLowerCase();
-        const vRes = await firstValueFrom(this.vehiculeService.getAll({ size: 100 }));
-        const vList = extractContent<any>(vRes);
-        const foundV = vList.find((v: any) => v.immatriculation?.trim().toLowerCase() === immat);
-        if (foundV) {
-          vehiculeId = foundV.id;
-          if (!clientId) {
-            clientId = Number(foundV.client?.id || foundV.clientId || 0);
-          }
-        }
-      } catch (e) {
-        console.warn('Erreur correspondance véhicule', e);
+      } catch (error) {
+        this.creatingDevis = false;
+        this.devisModalError = "Impossible de charger les informations de cet ordre.";
+        this.cdr.markForCheck();
+        return;
       }
     }
 

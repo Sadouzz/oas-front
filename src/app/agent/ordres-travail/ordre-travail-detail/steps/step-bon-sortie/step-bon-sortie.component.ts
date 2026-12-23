@@ -19,6 +19,7 @@ import { AlertComponent } from '../../../../../shared/components/alert/alert.com
 import { SearchableSelectComponent } from '../../../../../shared/components/searchable-select/searchable-select.component';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { PieceDetache, MainDoeuvreModel, extractContent } from '../../../../../shared/models';
+import { lignesProformaPourMainDoeuvre } from '../../../../../shared/utils/main-doeuvre-proforma.util';
 
 export interface LignePieceBSItem {
   existingLineId?: number;
@@ -916,33 +917,12 @@ export class StepBonSortieComponent implements OnInit, OnDestroy {
     ];
     if (fromProforma.length === 0) return null;
 
-    if (rawM && rawM.proformaLineId != null) {
-      const byId = fromProforma.find((l: any) => Number(l.id) === Number(rawM.proformaLineId));
+    const matches = lignesProformaPourMainDoeuvre(fromProforma, mo ?? rawM?.mo ?? rawM?.mainDoeuvre);
+    if (rawM?.proformaLineId != null) {
+      const byId = matches.find((l: any) => Number(l.id ?? l.ligneId) === Number(rawM.proformaLineId));
       if (byId) return byId;
     }
-
-    const rawMoId = Number(rawM?.mainDoeuvreId ?? rawM?.mainDoeuvre?.id ?? rawM?.mo?.id ?? mo?.id ?? 0);
-    if (rawMoId) {
-      const byMoId = fromProforma.find((l: any) => Number(l.mainDoeuvreId ?? l.mainDoeuvre?.id ?? 0) === rawMoId);
-      if (byMoId) return byMoId;
-    }
-
-    const moId = Number(mo?.id ?? rawMoId ?? 0);
-    const moDesc = String(mo?.description ?? rawM?.descriptionMainDoeuvre ?? rawM?.designation ?? rawM?.nom ?? rawM?.mo?.description ?? '')
-      .replace(/\s+/g, ' ').trim().toLocaleLowerCase();
-    const moCatNom = String(mo?.categorie?.nom ?? rawM?.mo?.categorie?.nom ?? '')
-      .replace(/\s+/g, ' ').trim().toLocaleLowerCase();
-
-    return fromProforma.find((l: any) => {
-      const id = Number(l.mainDoeuvreId ?? l.mainDoeuvre?.id ?? 0);
-      if (id && moId && id === moId) return true;
-      if (Number(l.id) === moId) return true;
-      const desc = String(l.descriptionMainDoeuvre ?? l.designation ?? l.nom ?? l.mainDoeuvre?.description ?? '')
-        .replace(/\s+/g, ' ').trim().toLocaleLowerCase();
-      if (moDesc && desc && (desc === moDesc || moDesc.includes(desc) || desc.includes(moDesc))) return true;
-      if (moCatNom && desc && (desc === moCatNom || moCatNom.includes(desc) || desc.includes(moCatNom))) return true;
-      return false;
-    }) || null;
+    return matches[0] ?? null;
   }
 
   getDocumentPiecePrice(piece?: PieceDetache | null, type: 'PDP' | 'PDG' = 'PDP'): number | null {

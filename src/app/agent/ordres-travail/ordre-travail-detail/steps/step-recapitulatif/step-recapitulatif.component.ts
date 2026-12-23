@@ -3,7 +3,10 @@ import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { PdfViewerService } from '../../../../../shared/components/pdf-viewer/pdf-viewer.service';
+import { PUBLIC_REQUEST } from '../../../../../core/interceptors/auth.interceptor';
+import { environment } from '../../../../../../environments/environment';
 import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { OrdreTravailService } from '../../../ordre-travail.service';
@@ -47,12 +50,14 @@ export class StepRecapitulatifComponent implements OnInit {
   private diagnosticService = inject(DiagnosticService);
   private ficheAtelierService = inject(FicheAtelierService);
   private technicienService = inject(TechnicienService);
-  private sanitizer = inject(DomSanitizer);
+  private http = inject(HttpClient);
+  private pdfViewer = inject(PdfViewerService);
   private cdr = inject(ChangeDetectorRef);
 
   // Options d'export / téléchargement / impression de la fiche
   downloadLayoutKey: 'AVEC_ENTETE' | 'SANS_ENTETE' = 'AVEC_ENTETE';
   downloadPrixMode: 'SANS_PRIX' | 'AVEC_PRIX' = 'SANS_PRIX';
+  fichePdfEnCours = false;
 
   // Techniciens affectés & gestion de l'équipe
   techniciensAffectes: TechnicienSummary[] = [];
@@ -80,7 +85,6 @@ export class StepRecapitulatifComponent implements OnInit {
   loadingOrData = false;
 
   // Prévisualisation document (Lightbox modal)
-  selectedDocPreview: PieceJointeDiagnostic | null = null;
   autoPrint = false;
 
   // Modal de confirmation en cas de pièces manquantes (rupture)
@@ -413,31 +417,39 @@ export class StepRecapitulatifComponent implements OnInit {
 
   // ─── Visualiseur / Modal Document ───────────────────────────────
 
-  openDocPreview(doc: PieceJointeDiagnostic): void {
-    this.selectedDocPreview = doc;
-    this.cdr.markForCheck();
-  }
-
-  closeDocPreview(): void {
-    this.selectedDocPreview = null;
-    this.cdr.markForCheck();
-  }
-
   isImageDoc(doc?: PieceJointeDiagnostic | null): boolean {
-    if (!doc) return false;
-    if (doc.type === 'PHOTO') return true;
-    const url = (doc.url || '').toLowerCase();
-    return url.endsWith('.png') || url.endsWith('.jpg') || url.endsWith('.jpeg') || url.endsWith('.webp') || url.endsWith('.gif');
+    return doc?.type === 'PHOTO' || /\.(png|jpe?g|webp|gif)(\?|$)/i.test(doc?.url || '');
   }
 
-  // ─── Impression de l'Ordre de Travail ───────────────────────────
-
-  getSafeUrl(url: string): SafeResourceUrl {
-    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  openDocPreview(doc: PieceJointeDiagnostic): void {
+    let url: URL;
+    try {
+      url = new URL(doc.url, window.location.origin);
+    } catch {
+      this.errorMessage = 'Adresse du document invalide.';
+      this.cdr.markForCheck();
+      return;
+    }
+    const apiOrigin = new URL(environment.apiUrl, window.location.origin).origin;
+    const isApi = url.origin === apiOrigin;
+    if ((!isApi && url.protocol !== 'https:') || !['http:', 'https:'].includes(url.protocol)) {
+      this.errorMessage = 'Adresse du document invalide.';
+      this.cdr.markForCheck();
+      return;
+    }
+    const context = new HttpContext().set(PUBLIC_REQUEST, !isApi);
+    const source$ = this.http.get(url.href, { responseType: 'blob', context });
+    void this.pdfViewer.openFromObservable(source$, {
+      title: doc.remarque || 'Document du diagnostic',
+      fileName: url.pathname.split('/').pop() || (doc.type === 'PHOTO' ? 'photo.jpg' : 'document.pdf')
+    }).catch(() => {
+      this.errorMessage = 'Impossible d’ouvrir le document.';
+      this.cdr.markForCheck();
+    });
   }
 
   imprimer(): void {
-    window.print();
+    this.imprimerFiche();
   }
 
   get dateImpression(): Date {
@@ -762,14 +774,20 @@ export class StepRecapitulatifComponent implements OnInit {
   // ─── Téléchargement & Impression de la Fiche de Travail (PDF) ─────
 
   imprimerFiche(): void {
-    const originalTitle = document.title;
+    if (this.fichePdfEnCours || !this.data) return;
+    this.fichePdfEnCours = true;
     const otNumero = this.data?.numero || `OT-${this.otId}`;
     const enteteSuffix = this.downloadLayoutKey === 'AVEC_ENTETE' ? 'avec-entete' : 'sans-entete';
     const prixSuffix = this.downloadPrixMode === 'AVEC_PRIX' ? 'avec-prix' : 'sans-prix';
-    document.title = `Fiche_OT_${otNumero}_${enteteSuffix}_${prixSuffix}`;
-    window.print();
-    setTimeout(() => {
-      document.title = originalTitle;
-    }, 1000);
+    const source$ = this.otService.getFicheRecapitulativePdf(this.otId, this.downloadLayoutKey, this.downloadPrixMode);
+    void this.pdfViewer.openFromObservable(source$, {
+      title: `Fiche récapitulative OT ${otNumero}`,
+      fileName: `Fiche_OT_${otNumero}_${enteteSuffix}_${prixSuffix}.pdf`
+    }).catch(() => {
+      this.errorMessage = 'Impossible de visualiser la fiche récapitulative.';
+    }).finally(() => {
+      this.fichePdfEnCours = false;
+      this.cdr.markForCheck();
+    });
   }
 }

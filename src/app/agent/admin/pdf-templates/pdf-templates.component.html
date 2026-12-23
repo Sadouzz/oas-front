@@ -72,9 +72,7 @@
       <div class="mt-6 flex flex-wrap justify-end gap-2">@if (permissionAuth.hasPermission('PDF_TEMPLATE_PREVIEW')) {
 <button type="button" (click)="preview()" [disabled]="previewBusy" class="rounded-xl border border-oas-line px-5 py-2.5 text-sm font-bold disabled:opacity-50">{{ previewBusy ? 'Génération…' : 'Aperçu PDF' }}</button>
 }<button type="button" (click)="save()" [disabled]="busy" class="rounded-xl bg-oas-accent px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{{ busy ? 'Enregistrement…' : selectedId ? 'Enregistrer une nouvelle version' : 'Enregistrer le modèle' }}</button></div>
-      @if (previewUrl) { <section class="mt-5 overflow-hidden rounded-xl border border-oas-line"><div class="flex items-center justify-between gap-3 bg-oas-bg px-4 py-2"><h3 class="text-sm font-bold">Aperçu du document</h3>@if (permissionAuth.hasPermission('PDF_TEMPLATE_PREVIEW')) {
-<button type="button" (click)="openPreview()" class="rounded-lg border border-oas-line bg-white px-3 py-1.5 text-xs font-semibold">Ouvrir le PDF</button>
-}</div><iframe [src]="previewUrl" title="Aperçu PDF du modèle" class="h-[700px] w-full bg-white"></iframe></section> }
+
     </main>
   </div>
 </div>

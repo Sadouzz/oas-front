@@ -21,6 +21,7 @@ import { PaginationComponent } from '../../shared/components/pagination/paginati
 import { BasePaginatedComponent } from '../../shared/components/base-paginated.component';
 import { SearchableSelectComponent } from '../../shared/components/searchable-select/searchable-select.component';
 import { UserModel, VehiculeModel, PieceDetache, MainDoeuvreModel, extractContent } from '../../shared/models';
+import { lignesProformaPourMainDoeuvre } from '../../shared/utils/main-doeuvre-proforma.util';
 import { LucidePlus, LucideSearch, LucideTrash2, LucideX, LucideCheck, LucideCheckCircle, LucideLoader2, LucideUser, LucideCar, LucideClock, LucidePackage, LucideFileText } from '@lucide/angular';
 
 export interface LignePieceBS {
@@ -293,16 +294,7 @@ export class BonsDeSortieComponent extends BasePaginatedComponent implements OnI
       ...((this.proformaContexte as any)?.lignesMainDoeuvre ?? []),
       ...this.mainDoeuvresProformaContexte
     ];
-    const moId = Number(mo.id);
-    const moDesc = String(mo.description ?? '').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
-    return fromProforma.filter((ligne: any) => {
-      const id = Number(ligne.mainDoeuvreId ?? ligne.mainDoeuvre?.id ?? 0);
-      if (id && moId && id === moId) return true;
-      const desc = String(
-        ligne.descriptionMainDoeuvre ?? ligne.designation ?? ligne.mainDoeuvre?.description ?? ''
-      ).replace(/\s+/g, ' ').trim().toLocaleLowerCase();
-      return !!moDesc && desc === moDesc;
-    });
+    return lignesProformaPourMainDoeuvre(fromProforma, mo);
   }
 
   onMainDoeuvreSelected(id: any): void {

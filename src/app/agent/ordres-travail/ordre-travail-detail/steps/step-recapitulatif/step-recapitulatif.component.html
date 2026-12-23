@@ -99,14 +99,14 @@
         <option value="AVEC_PRIX">Avec prix (Chiffrée)</option>
       </select>
 
-      <!-- Bouton Télécharger la fiche -->
-      <button type="button" (click)="imprimerFiche()"
-        title="Télécharger / Imprimer la fiche Ordre de Travail (PDF)"
-        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-xs cursor-pointer">
+      <!-- Aperçu, téléchargement et impression depuis le visualiseur PDF commun -->
+      <button type="button" (click)="imprimerFiche()" [disabled]="fichePdfEnCours || loading"
+        title="Visualiser la fiche récapitulative de l'ordre de travail"
+        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50">
         <svg class="w-4 h-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
-        <span>Télécharger la fiche</span>
+        <span>{{ fichePdfEnCours ? 'Ouverture…' : 'Visualiser la fiche PDF' }}</span>
       </button>
     </div>
   </div>
@@ -121,9 +121,9 @@
     <!-- ========================================== -->
     <!-- 1. CARTES RESUME VEHICULE & CLIENT         -->
     <!-- ========================================== -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 document-print-card">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 document-print-card">
       <!-- Véhicule -->
-      <div class="p-4 rounded-xl border border-oas-line bg-gradient-to-br from-white to-slate-50/50 shadow-xs">
+      <div class="p-5 rounded-2xl border border-oas-line bg-white shadow-2xs">
         <div class="flex items-center justify-between mb-3">
           <span class="text-xs font-bold uppercase tracking-wider text-oas-muted flex items-center gap-1.5">
             <svg class="w-4 h-4 text-oas-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -155,7 +155,7 @@
       </div>
 
       <!-- Client -->
-      <div class="p-4 rounded-xl border border-oas-line bg-gradient-to-br from-white to-slate-50/50 shadow-xs">
+      <div class="p-5 rounded-2xl border border-oas-line bg-white shadow-2xs">
         <div class="flex items-center justify-between mb-3">
           <span class="text-xs font-bold uppercase tracking-wider text-oas-muted flex items-center gap-1.5">
             <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -852,74 +852,6 @@
 <!-- ========================================================================= -->
 <!-- MODAL VISIONNEUSE / LIGHTBOX DOCUMENT DIAGNOSTIC                         -->
 <!-- ========================================================================= -->
-@if (selectedDocPreview) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-150 print:hidden"
-    (click)="closeDocPreview()">
-    
-    <div class="relative max-w-4xl w-full max-h-[90vh] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col"
-      (click)="$event.stopPropagation()">
-      
-      <!-- En-tête du modal -->
-      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
-        <div class="flex items-center gap-2.5">
-          <span class="w-7 h-7 rounded-lg bg-teal-500/20 text-teal-400 flex items-center justify-center text-xs font-bold">
-            {{ isImageDoc(selectedDocPreview) ? 'IMG' : 'DOC' }}
-          </span>
-          <div>
-            <h4 class="text-xs font-bold leading-tight">
-              {{ selectedDocPreview.remarque || 'Document du diagnostic' }}
-            </h4>
-            <p class="text-[10px] text-slate-400">
-              Ajouté par {{ selectedDocPreview.technicienNom || 'Technicien diagnostic' }}
-              @if (selectedDocPreview.createdAt) {
-                · {{ selectedDocPreview.createdAt | date:'dd/MM/yyyy HH:mm' }}
-              }
-            </p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <a [href]="selectedDocPreview.url" target="_blank" rel="noopener"
-            title="Ouvrir dans un nouvel onglet"
-            class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-            </svg>
-          </a>
-          <button type="button" (click)="closeDocPreview()"
-            class="p-2 rounded-lg bg-slate-800 hover:bg-red-600 text-slate-300 hover:text-white transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Corps du modal (Aperçu grand format) -->
-      <div class="p-4 overflow-auto flex items-center justify-center bg-slate-900/5 max-h-[75vh]">
-        @if (isImageDoc(selectedDocPreview)) {
-          <img [src]="selectedDocPreview.url"
-            [alt]="selectedDocPreview.remarque || 'Aperçu document'"
-            class="max-w-full max-h-[70vh] object-contain rounded-xl shadow-md border border-slate-200" />
-        } @else {
-          <iframe [src]="getSafeUrl(selectedDocPreview.url)"
-            class="w-full h-[65vh] rounded-xl border border-slate-200"
-            title="Aperçu PDF"></iframe>
-        }
-      </div>
-
-      <!-- Pied du modal -->
-      <div class="px-5 py-3 bg-slate-50 border-t border-oas-line flex items-center justify-between text-xs">
-        <span class="text-oas-muted">{{ selectedDocPreview.remarque || 'Document issu du diagnostic atelier' }}</span>
-        <button type="button" (click)="closeDocPreview()"
-          class="px-4 py-1.5 rounded-lg bg-slate-900 text-white font-bold hover:bg-slate-800 transition cursor-pointer">
-          Fermer
-        </button>
-      </div>
-
-    </div>
-  </div>
-}
 
 <!-- ========================================================================= -->
 <!-- MODAL DE CONFIRMATION DE RUPTURE DE STOCK (PIECES MANQUANTES)             -->

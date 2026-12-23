@@ -1,11 +1,11 @@
 import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../../core/services/auth.service';
-import { Component, ChangeDetectorRef, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, ChangeDetectorRef, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PdfBlock, PdfBlockKind, PdfTemplate, PdfTemplatePayload, PdfTemplateService } from './pdf-template.service';
 import { MediaUploaderComponent } from '../../../shared/components/media-uploader/media-uploader.component';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { PdfViewerService } from '../../../shared/components/pdf-viewer/pdf-viewer.service';
 
 @Component({
   selector: 'app-pdf-templates',
@@ -13,16 +13,17 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
   imports: [SkeletonComponent, CommonModule, FormsModule, MediaUploaderComponent],
   templateUrl: './pdf-templates.component.html'
 })
-export class PdfTemplatesComponent implements OnInit, OnDestroy {
+export class PdfTemplatesComponent implements OnInit {
   readonly permissionAuth = inject(AuthService);
   private readonly service = inject(PdfTemplateService);
   private readonly cdr = inject(ChangeDetectorRef);
-  private readonly sanitizer = inject(DomSanitizer);
+  private readonly pdfViewer = inject(PdfViewerService);
   readonly documentTypes = [
     { id: 'FACTURE', label: 'Facture' }, { id: 'PROFORMA', label: 'Proforma' },
     { id: 'DEVIS_PREVISIONNEL', label: 'Devis prévisionnel' }, { id: 'BON_COMMANDE', label: 'Bon de commande' },
     { id: 'BON_RECEPTION', label: 'Bon de réception' }, { id: 'AVOIR_HT', label: 'Avoir HT' },
-    { id: 'AVOIR_TTC', label: 'Avoir TTC' }, { id: 'DIAGNOSTIC', label: 'Diagnostic' }
+    { id: 'AVOIR_TTC', label: 'Avoir TTC' }, { id: 'DIAGNOSTIC', label: 'Diagnostic' },
+    { id: 'ORDRE_TRAVAIL', label: 'Ordre de travail' }
   ];
   readonly tokenHelp: Record<string, string[]> = {
     FACTURE: ['numero', 'date', 'dateEcheance', 'agentNom', 'clientNom', 'immatriculation', 'marque', 'modele', 'annee', 'chassis', 'kilometrage', 'numeroBonDeCommande', 'montantHT', 'montantRemiseGenerale', 'tauxRemiseClient', 'montantRemiseClient', 'montantTVA', 'montantTimbre', 'montantAutre', 'montantTTC', 'montantTotal', 'montantPaye', 'resteAPayer', 'remarque'],
@@ -32,7 +33,8 @@ export class PdfTemplatesComponent implements OnInit, OnDestroy {
     BON_RECEPTION: ['numero', 'date', 'statut', 'montantHT', 'montantTTC', 'remarque'],
     AVOIR_HT: ['numero', 'date', 'clientNom', 'immatriculation', 'marque', 'modele', 'montantHT', 'montantTotal', 'remarque'],
     AVOIR_TTC: ['numero', 'date', 'clientNom', 'immatriculation', 'marque', 'modele', 'montantHT', 'montantTTC', 'montantTotal', 'remarque'],
-    DIAGNOSTIC: ['numero', 'date', 'statut', 'immatriculation', 'marque', 'modele', 'observations', 'pannes', 'recommandations']
+    DIAGNOSTIC: ['numero', 'date', 'statut', 'immatriculation', 'marque', 'modele', 'observations', 'pannes', 'recommandations'],
+    ORDRE_TRAVAIL: ['numero', 'clientNom', 'immatriculation', 'ordreReparationNumero', 'proformaNumero']
   };
   readonly blockTypes: { id: PdfBlockKind; label: string }[] = [
     { id: 'heading', label: 'Titre' }, { id: 'text', label: 'Texte' }, { id: 'table', label: 'Tableau' },
@@ -54,14 +56,10 @@ export class PdfTemplatesComponent implements OnInit, OnDestroy {
   busy = false;
   notice = '';
   error = '';
-  previewUrl: SafeResourceUrl | null = null;
-  previewOpenUrl: string | null = null;
-  private previewObjectUrl: string | null = null;
   previewBusy = false;
   loading = true;
 
   ngOnInit(): void { this.load(); }
-  ngOnDestroy(): void { if (this.previewObjectUrl) URL.revokeObjectURL(this.previewObjectUrl); }
   load(): void {
     this.service.list().subscribe({
       next: templates => { this.templates = templates; this.loading = false; this.cdr.markForCheck(); },
@@ -122,20 +120,21 @@ export class PdfTemplatesComponent implements OnInit, OnDestroy {
     this.previewBusy = true;
     this.service.preview(this.payload()).subscribe({
       next: blob => {
-        if (this.previewObjectUrl) URL.revokeObjectURL(this.previewObjectUrl);
         if (blob.size < 5 || blob.type && blob.type !== 'application/pdf') {
-          this.previewUrl = null; this.previewOpenUrl = null; this.previewBusy = false;
+          this.previewBusy = false;
           this.error = 'Le serveur n’a pas renvoyé un PDF valide. Vérifiez la génération du document.'; this.cdr.markForCheck(); return;
         }
-        this.previewObjectUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
-        this.previewOpenUrl = this.previewObjectUrl;
-        this.previewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.previewObjectUrl);
+        void this.pdfViewer.openBlob(new Blob([blob], { type: 'application/pdf' }), {
+          title: 'Aperçu du modèle', fileName: 'modele.pdf'
+        }).catch(() => {
+          this.error = 'Impossible d’ouvrir l’aperçu PDF.';
+          this.cdr.markForCheck();
+        });
         this.previewBusy = false; this.error = ''; this.cdr.markForCheck();
       },
       error: () => { this.previewBusy = false; this.error = 'Impossible de générer l’aperçu PDF.'; this.cdr.markForCheck(); }
     });
   }
-  openPreview(): void { if (this.previewOpenUrl) window.open(this.previewOpenUrl, '_blank', 'noopener'); }
   save(): void {
     if (!this.name.trim() || this.busy) { this.error = 'Indiquez un nom pour le modèle.'; return; }
     const payload = this.payload();
@@ -166,7 +165,7 @@ export class PdfTemplatesComponent implements OnInit, OnDestroy {
   tableSourcesForType() { return this.documentType === 'FACTURE' ? this.tableSources : [this.tableSources[0]]; }
   supportsLayout(template?: PdfTemplate): boolean {
     const types = template ? (template.documentTypes?.length ? template.documentTypes : [template.documentType]) : this.assignedDocumentTypes;
-    return types.every(type => ['FACTURE', 'PROFORMA', 'DEVIS_PREVISIONNEL', 'BON_COMMANDE', 'BON_RECEPTION', 'AVOIR_HT', 'AVOIR_TTC', 'DIAGNOSTIC'].includes(type));
+    return types.every(type => ['FACTURE', 'PROFORMA', 'DEVIS_PREVISIONNEL', 'BON_COMMANDE', 'BON_RECEPTION', 'AVOIR_HT', 'AVOIR_TTC', 'DIAGNOSTIC', 'ORDRE_TRAVAIL'].includes(type));
   }
   private payload(): PdfTemplatePayload { return { name: this.name.trim() || 'Aperçu', documentType: this.assignedDocumentTypes.includes('FACTURE') ? 'FACTURE' : this.documentType, documentTypes: [...this.assignedDocumentTypes], layoutKey: this.supportsLayout() ? this.layoutKey : 'STANDARD', active: this.active, blocks: this.blocks.map((block, index) => ({ ...block, id: block.id || `block-${index}` })) }; }
 }

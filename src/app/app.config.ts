@@ -2,6 +2,7 @@ import { ApplicationConfig, provideZoneChangeDetection, provideAppInitializer, i
 import { provideRouter, withInMemoryScrolling, withDebugTracing, TitleStrategy } from '@angular/router';
 import { AppTitleStrategy } from './core/services/app-title.strategy';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { userErrorInterceptor } from './core/interceptors/user-error.interceptor';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { apiResponseInterceptor } from './core/interceptors/api-response.interceptor';
 import { AuthService } from './core/services/auth.service';
@@ -83,7 +84,7 @@ export const appConfig: ApplicationConfig = {
     }),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
     { provide: TitleStrategy, useClass: AppTitleStrategy },
-    provideHttpClient(withInterceptors([authInterceptor, apiResponseInterceptor])),
+    provideHttpClient(withInterceptors([userErrorInterceptor, authInterceptor, apiResponseInterceptor])),
     provideLucideIcons(
       LucideHouse,
       LucideUsers,

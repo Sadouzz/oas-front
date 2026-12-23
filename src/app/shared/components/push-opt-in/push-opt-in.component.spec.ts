@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -11,9 +12,10 @@ describe('PushOptInComponent', () => {
   const initialProduction = environment.production;
   let existing: object | null;
   let permission: NotificationPermission;
-  let subscription: { toJSON: () => object; unsubscribe: jasmine.Spy };
-  let subscribe: jasmine.Spy;
+  let subscription: { toJSON: () => object; unsubscribe: ReturnType<typeof vi.fn> };
+  let subscribe: ReturnType<typeof vi.fn>;
   let http: HttpTestingController;
+  const serviceWorkerDescriptor = Object.getOwnPropertyDescriptor(navigator, 'serviceWorker');
 
   const settle = () => new Promise(resolve => setTimeout(resolve, 20));
 
@@ -35,14 +37,23 @@ describe('PushOptInComponent', () => {
     permission = 'default';
     subscription = {
       toJSON: () => ({ endpoint: 'https://push.test/1', keys: { p256dh: 'a', auth: 'b' } }),
-      unsubscribe: jasmine.createSpy().and.resolveTo(true),
+      unsubscribe: vi.fn().mockResolvedValue(true),
     };
-    subscribe = jasmine.createSpy().and.callFake(async () => subscription);
-    spyOnProperty(navigator.serviceWorker, 'ready').and.returnValue(Promise.resolve({
-      pushManager: { getSubscription: async () => existing, subscribe },
-    } as unknown as ServiceWorkerRegistration));
-    spyOnProperty(Notification, 'permission').and.callFake(() => permission);
-    spyOn(Notification, 'requestPermission').and.callFake(async () => (permission = 'granted'));
+    subscribe = vi.fn(async () => subscription);
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: {
+        ready: Promise.resolve({
+          pushManager: { getSubscription: async () => existing, subscribe },
+        } as unknown as ServiceWorkerRegistration),
+      },
+    });
+    vi.stubGlobal('Notification', {
+      get permission() { return permission; },
+      requestPermission: vi.fn(async () => (permission = 'granted')),
+    });
+    vi.stubGlobal('PushManager', class {});
+    vi.stubGlobal('isSecureContext', true);
     TestBed.configureTestingModule({
       imports: [PushOptInComponent],
       providers: [
@@ -55,28 +66,34 @@ describe('PushOptInComponent', () => {
 
   afterEach(() => {
     http.verify();
+    vi.unstubAllGlobals();
+    if (serviceWorkerDescriptor) {
+      Object.defineProperty(navigator, 'serviceWorker', serviceWorkerDescriptor);
+    } else {
+      Reflect.deleteProperty(navigator, 'serviceWorker');
+    }
     environment.production = initialProduction;
     localStorage.removeItem('oas_push_choice');
   });
 
   it('proposes notifications while no choice was made', async () => {
-    expect(banner(await open())).toBeTrue();
+    expect(banner(await open())).toBe(true);
   });
 
   it('stays hidden on later visits once dismissed', async () => {
     const fixture = await open();
     fixture.componentInstance.dismiss();
     fixture.detectChanges();
-    expect(banner(fixture)).toBeFalse();
-    expect(banner(await open())).toBeFalse();
+    expect(banner(fixture)).toBe(false);
+    expect(banner(await open())).toBe(false);
   });
 
   it('stays hidden when already subscribed or blocked by the browser', async () => {
     permission = 'denied';
-    expect(banner(await open())).toBeFalse();
+    expect(banner(await open())).toBe(false);
     permission = 'granted';
     existing = {};
-    expect(banner(await open())).toBeFalse();
+    expect(banner(await open())).toBe(false);
   });
 
   it('remembers activation and restores a lost subscription without asking', async () => {
@@ -88,10 +105,10 @@ describe('PushOptInComponent', () => {
     http.expectOne(`${api}/subscription`).flush({});
     await enabling;
     fixture.detectChanges();
-    expect(banner(fixture)).toBeFalse();
+    expect(banner(fixture)).toBe(false);
 
     const next = await open();
-    expect(banner(next)).toBeFalse();
+    expect(banner(next)).toBe(false);
     http.expectOne(`${api}/public-key`).flush('AAAA');
     await settle();
     http.expectOne(`${api}/subscription`).flush({});

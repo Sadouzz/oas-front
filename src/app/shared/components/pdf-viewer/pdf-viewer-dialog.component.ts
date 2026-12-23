@@ -122,6 +122,9 @@ export interface PdfViewerDialogData {
               </button>
             </div>
           </div>
+        } @else if (isImage && objectUrl) {
+          <img [src]="objectUrl" [alt]="data.title || data.fileName"
+            class="mx-auto h-full w-full object-contain" />
         } @else if (safeUrl) {
           <iframe
             #pdfFrame
@@ -147,6 +150,7 @@ export class PdfViewerDialogComponent implements OnInit, OnDestroy {
   error = '';
   objectUrl: string | null = null;
   safeUrl: SafeResourceUrl | null = null;
+  isImage = false;
 
   ngOnInit(): void {
     if (this.data.blob) {
@@ -192,7 +196,13 @@ export class PdfViewerDialogComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const pdfBlob = new Blob([blob], { type: 'application/pdf' });
+    const imageType = /^image\/(png|jpeg|webp|gif|avif|bmp)$/i.test(blob.type);
+    const imageExtension = /\.(png|jpe?g|webp|gif|avif|bmp)$/i.exec(this.data.fileName)?.[1]?.toLowerCase();
+    this.isImage = imageType || ((!blob.type || blob.type === 'application/octet-stream') && !!imageExtension);
+    const fallbackImageType = imageExtension === 'jpg' ? 'jpeg' : imageExtension;
+    const pdfBlob = imageType ? blob : this.isImage
+      ? new Blob([blob], { type: `image/${fallbackImageType}` })
+      : new Blob([blob], { type: 'application/pdf' });
     this.revokeUrl();
     this.objectUrl = URL.createObjectURL(pdfBlob);
     this.safeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.objectUrl);
@@ -210,6 +220,14 @@ export class PdfViewerDialogComponent implements OnInit, OnDestroy {
 
   print(): void {
     if (!this.objectUrl) return;
+    if (this.isImage) {
+      const printWindow = window.open(this.objectUrl, '_blank');
+      printWindow?.addEventListener('load', () => {
+        printWindow.focus();
+        printWindow.print();
+      }, { once: true });
+      return;
+    }
     try {
       const win = this.pdfFrame?.nativeElement?.contentWindow;
       if (win) {

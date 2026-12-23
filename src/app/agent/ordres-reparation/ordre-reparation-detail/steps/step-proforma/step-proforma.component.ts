@@ -1,6 +1,7 @@
 import { SkeletonComponent } from '../../../../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../../../../core/services/auth.service';
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PdfLayoutDialogService } from '../../../../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
 import { PdfViewerService } from '../../../../../shared/components/pdf-viewer/pdf-viewer.service';
 import { CommonModule } from '@angular/common';
@@ -29,7 +30,7 @@ import { StepProformaResponseDto } from '../../../models/responses';
   imports: [SkeletonComponent, CommonModule, FormsModule, AlertComponent, RouterLink],
   templateUrl: './step-proforma.component.html'
 })
-export class StepProformaComponent implements OnInit {
+export class StepProformaComponent implements OnInit, OnDestroy {
   readonly permissionAuth = inject(AuthService);
   private pdfLayoutDialog = inject(PdfLayoutDialogService);
   private pdfViewer = inject(PdfViewerService);
@@ -40,6 +41,7 @@ export class StepProformaComponent implements OnInit {
   private fiscalConfigurationService = inject(FiscalConfigurationService);
   private otService = inject(OrdreTravailService);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   ordreId!: number;
   loadedOrdre: StepProformaResponseDto | null = null;
@@ -47,6 +49,9 @@ export class StepProformaComponent implements OnInit {
   private defaultTvaRate = 18;
   private defaultTimbreFiscalRate = 1;
   existingOT: OrdreTravail | null = null;
+  onProformaUpdated?: () => void;
+  private refreshingProforma = false;
+  private proformaStatusInterval?: ReturnType<typeof setInterval>;
 
   loading = true;
   saving = false;
@@ -56,6 +61,7 @@ export class StepProformaComponent implements OnInit {
 
   showModalEnvoi = false;
   showModalValider = false;
+  showConfirmOTModal = false;
   envoiEnCours = false;
   validationEnCours = false;
   destinataireWhatsapp = '';
@@ -73,9 +79,35 @@ export class StepProformaComponent implements OnInit {
     }
     this.ordreId = +idParam;
     this.loadData();
+    this.proformaStatusInterval = setInterval(() => this.refreshProformaStatus(), 8000);
+  }
+
+  ngOnDestroy(): void {
+    if (this.proformaStatusInterval) clearInterval(this.proformaStatusInterval);
   }
 
   ordrePiecesMoLines: any[] = [];
+
+  refreshProformaStatus(): void {
+    if (!this.ordreId || this.loading || this.validationEnCours || this.creationOTEnCours ||
+        this.refreshingProforma || this.isPassedToOT) return;
+
+    this.refreshingProforma = true;
+    this.ordreService.getStepProforma(this.ordreId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: step => {
+        const previousStatus = this.proformaChargee?.statut;
+        const previouslyPassedToOT = this.isPassedToOT;
+        this.loadedOrdre = step;
+        this.proformaChargee = step.proforma || null;
+        this.refreshingProforma = false;
+        if (previousStatus !== this.proformaChargee?.statut || previouslyPassedToOT !== this.isPassedToOT) {
+          this.onProformaUpdated?.();
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => { this.refreshingProforma = false; }
+    });
+  }
 
   loadData(): void {
     this.loading = true;
@@ -234,11 +266,8 @@ export class StepProformaComponent implements OnInit {
   telechargementEnCours = false;
 
   get lignesPiecesAffichees(): any[] {
-    if (this.proformaChargee?.lignesPieces && this.proformaChargee.lignesPieces.length > 0) {
-      return this.proformaChargee.lignesPieces;
-    }
-    if (this.proformaChargee?.lignesPiece && this.proformaChargee.lignesPiece.length > 0) {
-      return this.proformaChargee.lignesPiece;
+    if (this.proformaChargee) {
+      return this.proformaChargee.lignesPieces ?? this.proformaChargee.lignesPiece ?? [];
     }
     // Tolérance si le backend renvoie les lignes à la racine du DTO
     if ((this.loadedOrdre as any)?.lignesPieces && (this.loadedOrdre as any).lignesPieces.length > 0) {
@@ -248,11 +277,8 @@ export class StepProformaComponent implements OnInit {
   }
 
   get lignesMainDoeuvreAffichees(): any[] {
-    if (this.proformaChargee?.lignesMainDoeuvres && this.proformaChargee.lignesMainDoeuvres.length > 0) {
-      return this.proformaChargee.lignesMainDoeuvres;
-    }
-    if (this.proformaChargee?.lignesMainDoeuvre && this.proformaChargee.lignesMainDoeuvre.length > 0) {
-      return this.proformaChargee.lignesMainDoeuvre;
+    if (this.proformaChargee) {
+      return this.proformaChargee.lignesMainDoeuvres ?? this.proformaChargee.lignesMainDoeuvre ?? [];
     }
     // Tolérance si le backend renvoie les lignes à la racine du DTO
     if ((this.loadedOrdre as any)?.lignesMainDoeuvres && (this.loadedOrdre as any).lignesMainDoeuvres.length > 0) {
@@ -639,18 +665,22 @@ export class StepProformaComponent implements OnInit {
         if (this.proformaChargee) {
           this.proformaChargee.statut = res?.statut || 'ACCEPTE';
         }
-        this.successMessage = 'Devis proforma validé avec succès. Création de l\'ordre de travail...';
+        this.onProformaUpdated?.();
+        this.validationEnCours = false;
+        this.successMessage = 'Devis proforma validé avec succès.';
         this.cdr.detectChanges();
-        this.creerOTEtOuvrir();
+        this.ouvrirConfirmationOT();
       },
       error: (err) => {
         if (err.status === 200 || err.status === 201) {
           if (this.proformaChargee) {
             this.proformaChargee.statut = 'ACCEPTE';
           }
-          this.successMessage = 'Devis proforma validé avec succès. Création de l\'ordre de travail...';
+          this.onProformaUpdated?.();
+          this.validationEnCours = false;
+          this.successMessage = 'Devis proforma validé avec succès.';
           this.cdr.detectChanges();
-          this.creerOTEtOuvrir();
+          this.ouvrirConfirmationOT();
         } else {
           this.validationEnCours = false;
           this.errorMessage = err.error?.message || err.message || 'Erreur lors de la validation du proforma.';
@@ -669,7 +699,7 @@ export class StepProformaComponent implements OnInit {
       this.validationEnCours = false;
       this.creationOTEnCours = false;
       this.existingOT = ot;
-      this.ordreService.updateStatut(this.ordreId, 'ORDRE_DE_TRAVAIL').subscribe({ next: () => {}, error: () => {} });
+      this.onProformaUpdated?.();
       this.successMessage = `Ordre de Travail ${ot.numero} prêt. Ouverture...`;
       this.cdr.markForCheck();
       this.router.navigate(['/app/ordres-travail', ot.id, this.getOtPath(ot)]);
@@ -677,6 +707,14 @@ export class StepProformaComponent implements OnInit {
 
     if (this.existingOT) {
       ouvrir(this.existingOT);
+      return;
+    }
+
+    if (this.creationOTEnCours) return;
+    if (!this.permissionAuth.hasPermission('WORK_ORDER_CREATE')) {
+      this.validationEnCours = false;
+      this.errorMessage = "Le proforma est accepté. Un agent autorisé doit créer l'ordre de travail.";
+      this.cdr.markForCheck();
       return;
     }
 
@@ -691,7 +729,7 @@ export class StepProformaComponent implements OnInit {
             if (otId) {
               this.validationEnCours = false;
               this.creationOTEnCours = false;
-              this.ordreService.updateStatut(this.ordreId, 'ORDRE_DE_TRAVAIL').subscribe({ next: () => {}, error: () => {} });
+              this.onProformaUpdated?.();
               this.router.navigate(['/app/ordres-travail', otId, 'recapitulatif']);
             } else {
               this.validationEnCours = false;
@@ -757,11 +795,15 @@ export class StepProformaComponent implements OnInit {
     });
   }
 
-  showConfirmOTModal = false;
-
   ouvrirConfirmationOT(): void {
-    if (!this.isProformaValide) {
-      this.errorMessage = 'Veuillez d\'abord valider la facture proforma pour créer un ordre de travail.';
+    if (!this.isProformaValide || this.creationOTEnCours) return;
+    if (!this.permissionAuth.hasPermission('WORK_ORDER_CREATE')) {
+      this.errorMessage = "Un agent autorisé doit créer l'ordre de travail.";
+      this.cdr.markForCheck();
+      return;
+    }
+    if (this.existingOT) {
+      this.creerOTEtOuvrir();
       return;
     }
     this.showConfirmOTModal = true;
@@ -773,35 +815,15 @@ export class StepProformaComponent implements OnInit {
     this.cdr.markForCheck();
   }
 
+  confirmerCreationOT(): void {
+    if (!this.showConfirmOTModal || this.creationOTEnCours) return;
+    this.showConfirmOTModal = false;
+    this.creerOTEtOuvrir();
+  }
+
   getOtPath(ot: any): string {
     if (!ot) return 'recapitulatif';
     const etape = ot.etape || getEtapeFromStatutOT(ot.statut);
     return getPathFromEtapeOT(etape);
-  }
-
-  confirmerCreationOT(): void {
-    this.showConfirmOTModal = false;
-    this.creationOTEnCours = true;
-    this.errorMessage = '';
-    this.successMessage = '';
-
-    this.otService.createFromOrdreReparation(this.ordreId).subscribe({
-      next: (ot) => {
-        this.creationOTEnCours = false;
-        this.existingOT = ot;
-        this.ordreService.updateStatut(this.ordreId, 'ORDRE_DE_TRAVAIL').subscribe({ next: () => {}, error: () => {} });
-        this.successMessage = `Ordre de Travail ${ot.numero} créé avec succès. Redirection vers l'atelier...`;
-        this.cdr.markForCheck();
-        setTimeout(() => {
-          const path = this.getOtPath(ot);
-          this.router.navigate(['/app/ordres-travail', ot.id, path]);
-        }, 600);
-      },
-      error: (err) => {
-        this.creationOTEnCours = false;
-        this.errorMessage = err.error?.message || 'Erreur lors de la création de l\'ordre de travail.';
-        this.cdr.markForCheck();
-      }
-    });
   }
 }

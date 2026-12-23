@@ -93,6 +93,13 @@ export class OrdreTravailService {
     );
   }
 
+  getFicheRecapitulativePdf(id: number, layoutKey: 'AVEC_ENTETE' | 'SANS_ENTETE',
+    prixMode: 'SANS_PRIX' | 'AVEC_PRIX'): Observable<Blob> {
+    return this.http.get(`${this.api}/${id}/fiche-recapitulative/pdf`, {
+      params: { layoutKey, prixMode }, responseType: 'blob'
+    });
+  }
+
   getSummaryByOrdreReparationId(ordreReparationId: number): Observable<OrdreTravailSummaryDto> {
     return this.http.get<any>(`${this.api}/ordre-reparation/${ordreReparationId}/summary`).pipe(
       map((res: any) => (res && res.data !== undefined ? res.data : res)),

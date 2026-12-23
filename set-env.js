@@ -61,7 +61,6 @@ const devApiUrl = (
 const prodApiUrl = (
   process.env.API_URL_PROD ||
   process.env.OAS_API_URL_PROD ||
-  (process.env.NODE_ENV === 'production' ? process.env.API_URL : null) ||
   existingProdUrl ||
   ''
 ).replace(/\/+$/, '');

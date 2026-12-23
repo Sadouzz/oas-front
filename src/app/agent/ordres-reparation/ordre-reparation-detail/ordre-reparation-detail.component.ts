@@ -69,6 +69,9 @@ export class OrdreReparationDetailComponent implements OnInit, OnDestroy {
 
   onActivate(componentRef: any): void {
     this.activeChild = componentRef;
+    if (typeof componentRef?.refreshProformaStatus === 'function') {
+      componentRef.onProformaUpdated = () => this.loadOrdreSilently();
+    }
     if (typeof componentRef?.saveStep2ThenGoNext === 'function') {
       componentRef.onStepCompleted = () => {
         if (this.loadedOrdre) this.loadedOrdre.statut = 'PIECES_MO';
