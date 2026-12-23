@@ -145,7 +145,7 @@ html, body {
     color: #0c2742;
   }
   .oas-sidebar-panels .oas-subpanel button.oas-sub-current {
-    color: #ef6c1a;
+    color: var(--color-oas-accent);
     font-weight: 700;
   }
   .oas-sidebar-panels nav > button[aria-expanded="true"] {
@@ -176,16 +176,16 @@ html, body {
   from { opacity: 0; }
 }
 
-/* Lien actif sidebar : gradient orange */
+/* Lien actif sidebar : dégradé de la couleur d'accent */
 .oas-nav-active {
-  background: linear-gradient(90deg, #ef6c1a 0%, #f0853f 100%) !important;
+  background: linear-gradient(90deg, var(--color-oas-accent) 0%, color-mix(in srgb, var(--color-oas-accent) 82%, #fff) 100%) !important;
   color: #fff !important;
-  box-shadow: 0 8px 20px rgba(239,108,26,.32);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--color-oas-accent) 32%, transparent);
 }
 
 /* Sous-item actif */
 .oas-sub-active {
-  color: #ef6c1a !important;
+  color: var(--color-oas-accent) !important;
   font-weight: 700;
 }
 

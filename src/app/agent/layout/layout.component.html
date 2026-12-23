@@ -34,7 +34,7 @@
         </div>
         <div class="oas-sidebar-label min-w-0 flex-1 whitespace-nowrap">
           <p class="font-extrabold text-base leading-tight tracking-wide">OAS</p>
-          <p class="text-[10px] font-medium tracking-wider uppercase truncate" style="color:#ef6c1a;">Orient Auto Service</p>
+          <p class="text-[10px] font-medium tracking-wider uppercase truncate" style="color:var(--color-oas-accent);">Orient Auto Service</p>
         </div>
         @if (!isCollapsed) {
           <button type="button" (click)="toggleSidebarLock()" [attr.aria-pressed]="sidebarLocked"
@@ -1021,7 +1021,7 @@
           title="Consulter mon profil">
           <div
             class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0 group-hover:scale-105 transition-transform"
-            style="background:#13355c; border:2px solid #ef6c1a;">
+            style="background:#13355c; border:2px solid var(--color-oas-accent);">
             {{ initials }}
           </div>
           <div class="hidden md:block leading-tight text-left max-w-[160px]">
