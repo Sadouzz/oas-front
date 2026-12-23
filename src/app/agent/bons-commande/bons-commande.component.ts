@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef, signal } from '@angular/core';
@@ -24,7 +25,7 @@ import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.
 @Component({
   selector: 'app-bons-commande',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, DatePipe, NgClass, PaginationComponent, SearchableSelectComponent],
+  imports: [SkeletonComponent, ReactiveFormsModule, FormsModule, DatePipe, NgClass, PaginationComponent, SearchableSelectComponent],
   templateUrl: './bons-commande.component.html',
 })
 export class BonsCommandeComponent extends BasePaginatedComponent implements OnInit, OnDestroy {

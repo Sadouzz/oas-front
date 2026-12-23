@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
 import { StockService, PieceMouvementListResponse } from '../../inventaire/inventaire.service';
@@ -13,7 +14,7 @@ type ModalType = 'entree' | 'sortie' | 'ajustement' | null;
 @Component({
   selector: 'app-historique-stock',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, AlertComponent, PaginationComponent, LucideSearch],
+  imports: [SkeletonComponent, ReactiveFormsModule, FormsModule, AlertComponent, PaginationComponent, LucideSearch],
   templateUrl: './historique.component.html',
 })
 export class HistoriqueComponent implements OnInit {

@@ -1,4 +1,5 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FiscalConfigurationService } from './fiscal-configuration.service';
 import { FiscalConfiguration } from './fiscal-configuration.model';
@@ -6,7 +7,7 @@ import { FiscalConfiguration } from './fiscal-configuration.model';
 @Component({
   selector: 'app-gestion-tva',
   standalone: true,
-  imports: [FormsModule],
+  imports: [SkeletonComponent, FormsModule],
   template: `
     <div class="mx-auto max-w-3xl space-y-6">
       <header class="rounded-xl border border-oas-line bg-white p-6 shadow-sm">
@@ -14,7 +15,9 @@ import { FiscalConfiguration } from './fiscal-configuration.model';
         <p class="mt-2 text-sm text-oas-muted">Ces paramètres s’appliquent aux nouvelles émissions dans tous les garages. Les documents déjà émis conservent leurs montants.</p>
       </header>
       @if (error) { <div role="alert" class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{{ error }}</div> }
-      @if (loading) { <div role="status" class="rounded-lg border border-oas-line bg-white p-4 text-sm text-oas-muted">Chargement de la configuration…</div> }
+      @if (loading) {
+        <div class="overflow-hidden rounded-xl border border-oas-line bg-white shadow-sm"><app-skeleton variant="detail" [rows]="2" label="Chargement de la configuration…" /></div>
+      }
       @if (success) { <div role="status" class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">{{ success }}</div> }
       <form class="space-y-5 rounded-xl border border-oas-line bg-white p-6 shadow-sm" (ngSubmit)="save()">
         <label class="block space-y-2"><span class="text-sm font-semibold text-oas-ink">Taux de TVA (%)</span>
@@ -30,6 +33,7 @@ import { FiscalConfiguration } from './fiscal-configuration.model';
 })
 export class GestionTvaComponent implements OnInit {
   private service = inject(FiscalConfigurationService);
+  private cdr = inject(ChangeDetectorRef);
   config: FiscalConfiguration = { id: 1, tvaRate: 18, timbreFiscalRate: 1 };
   loading = true;
   saving = false;
@@ -38,10 +42,10 @@ export class GestionTvaComponent implements OnInit {
 
   ngOnInit(): void {
     this.service.getCurrent().subscribe({
-      next: value => { this.config = value; this.loading = false; },
+      next: value => { this.config = value; this.loading = false; this.cdr.markForCheck(); },
       error: err => {
         this.error = err?.error?.message ?? 'Impossible de charger la configuration fiscale. Vous pouvez saisir les valeurs et réessayer l’enregistrement.';
-        this.loading = false;
+        this.loading = false; this.cdr.markForCheck();
       },
     });
   }
@@ -55,7 +59,7 @@ export class GestionTvaComponent implements OnInit {
     }
     this.saving = true;
     this.service.update(this.config).subscribe({
-      next: value => { this.config = value; this.success = 'Configuration fiscale enregistrée.'; this.error = ''; this.saving = false; },
+      next: value => { this.config = value; this.success = 'Configuration fiscale enregistrée.'; this.error = ''; this.saving = false; this.cdr.markForCheck(); },
       error: err => {
         const status = err?.status;
         this.error = err?.error?.message ?? (status === 403
@@ -63,7 +67,7 @@ export class GestionTvaComponent implements OnInit {
           : status === 401
             ? 'Votre session a expiré. Reconnectez-vous puis réessayez.'
             : 'Impossible d’enregistrer la configuration. Vérifiez votre connexion et réessayez.');
-        this.saving = false;
+        this.saving = false; this.cdr.markForCheck();
       },
     });
   }

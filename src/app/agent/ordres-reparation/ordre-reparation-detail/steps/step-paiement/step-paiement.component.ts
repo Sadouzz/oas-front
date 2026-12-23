@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule, DecimalPipe, DatePipe } from '@angular/common';
@@ -20,7 +21,7 @@ import { FiscalConfigurationService } from '../../../../gestion-tva/fiscal-confi
 @Component({
   selector: 'app-step-paiement',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, AlertComponent, DecimalPipe, DatePipe],
+  imports: [SkeletonComponent, CommonModule, FormsModule, RouterLink, AlertComponent, DecimalPipe, DatePipe],
   templateUrl: './step-paiement.component.html'
 })
 export class StepPaiementComponent implements OnInit {

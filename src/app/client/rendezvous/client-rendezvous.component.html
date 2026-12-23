@@ -16,12 +16,7 @@
   <app-alert [success]="successMessage" [error]="errorMessage"></app-alert>
 
   @if (loading) {
-  <div class="flex items-center justify-center py-10">
-    <svg class="animate-spin h-6 w-6 text-oas-accent" fill="none" viewBox="0 0 24 24">
-      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-    </svg>
-  </div>
+    <div class="overflow-hidden rounded-xl border border-oas-line bg-white shadow-sm"><app-skeleton variant="list" [rows]="5" /></div>
   } @else if (rendezvous.length === 0) {
   <div class="bg-white border border-oas-line rounded-2xl p-8 sm:p-12 text-center shadow-xs">
     <svg class="w-12 h-12 mx-auto text-oas-faint mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"
@@ -199,9 +194,7 @@
   <app-modal title="Prendre rendez-vous" (close)="closeCreate()">
     <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4">
       @if (loadingBookingContext) {
-        <div class="rounded-xl border border-oas-line bg-oas-bg px-4 py-3 text-sm text-oas-muted" role="status">
-          Vérification des conditions de réservation…
-        </div>
+        <app-skeleton variant="list" [rows]="2" label="Vérification des conditions de réservation…" />
       } @else if (bookingContextError) {
         <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
           <p>{{ bookingContextError }}</p>

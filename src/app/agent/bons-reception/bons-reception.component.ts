@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
@@ -12,7 +13,7 @@ import { PdfViewerService } from '../../shared/components/pdf-viewer/pdf-viewer.
 
 @Component({
   selector: 'app-bons-reception',
-  imports: [DatePipe, NgClass, PaginationComponent],
+  imports: [SkeletonComponent, DatePipe, NgClass, PaginationComponent],
   templateUrl: './bons-reception.component.html',
 })
 export class BonsReceptionComponent extends BasePaginatedComponent implements OnInit {

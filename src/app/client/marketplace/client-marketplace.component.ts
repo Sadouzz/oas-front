@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,7 +10,7 @@ import { ModalComponent } from '../ui/modal/modal.component';
 @Component({
   selector: 'app-client-marketplace',
   standalone: true,
-  imports: [ReactiveFormsModule, AlertComponent, ModalComponent],
+  imports: [SkeletonComponent, ReactiveFormsModule, AlertComponent, ModalComponent],
   templateUrl: './client-marketplace.component.html',
 })
 export class ClientMarketplaceComponent implements OnInit {

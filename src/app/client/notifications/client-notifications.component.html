@@ -14,12 +14,7 @@
   <app-alert [error]="errorMessage"></app-alert>
 
   @if (loading) {
-    <div class="flex items-center justify-center py-10">
-      <svg class="animate-spin h-6 w-6 text-oas-accent" fill="none" viewBox="0 0 24 24">
-        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-      </svg>
-    </div>
+    <app-skeleton variant="list" [rows]="6" />
   } @else if (notifications.length === 0) {
     <div class="bg-white border border-oas-line rounded-xl p-10 text-center">
       <svg class="w-10 h-10 mx-auto text-oas-faint mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">

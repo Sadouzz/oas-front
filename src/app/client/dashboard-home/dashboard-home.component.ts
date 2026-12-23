@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -27,7 +28,7 @@ const ICON_FACTURE = 'M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2
 @Component({
   selector: 'app-dashboard-home',
   standalone: true,
-  imports: [CommonModule, RouterLink, StatusBadgeComponent, VehicleAvatarComponent, ProgressStepperComponent],
+  imports: [SkeletonComponent, CommonModule, RouterLink, StatusBadgeComponent, VehicleAvatarComponent, ProgressStepperComponent],
   templateUrl: './dashboard-home.component.html',
 })
 export class DashboardHomeComponent implements OnInit {

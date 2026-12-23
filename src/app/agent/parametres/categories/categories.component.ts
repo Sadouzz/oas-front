@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../../core/services/auth.service';
 import { ConfirmationService } from '../../../shared/components/confirmation/confirmation.service';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
@@ -12,7 +13,7 @@ import { SearchableSelectComponent } from '../../../shared/components/searchable
 @Component({
   selector: 'app-categories',
   standalone: true,
-  imports: [CommonModule, FormsModule, PaginationComponent, SearchableSelectComponent],
+  imports: [SkeletonComponent, CommonModule, FormsModule, PaginationComponent, SearchableSelectComponent],
   templateUrl: './categories.component.html'
 })
 export class CategoriesComponent implements OnInit {

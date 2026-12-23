@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { PdfLayoutDialogService } from '../../../../../shared/components/pdf-layout-dialog/pdf-layout-dialog.service';
@@ -25,7 +26,7 @@ import { StepProformaResponseDto } from '../../../models/responses';
 @Component({
   selector: 'app-step-proforma',
   standalone: true,
-  imports: [CommonModule, FormsModule, AlertComponent, RouterLink],
+  imports: [SkeletonComponent, CommonModule, FormsModule, AlertComponent, RouterLink],
   templateUrl: './step-proforma.component.html'
 })
 export class StepProformaComponent implements OnInit {

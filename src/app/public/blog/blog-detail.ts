@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
@@ -16,7 +17,7 @@ interface Comment {
 @Component({
   selector: 'app-blog-detail',
   standalone: true,
-  imports: [FormsModule, RouterLink, BoltCornersComponent, PaginationComponent],
+  imports: [SkeletonComponent, FormsModule, RouterLink, BoltCornersComponent, PaginationComponent],
   templateUrl: './blog-detail.html',
   styleUrl: './blog-detail.css'
 })
@@ -79,14 +80,17 @@ export class BlogDetailComponent implements OnInit {
           this.article = data;
           this.loadInteractiveData();
           this.isLoading = false;
+          this.cdr.markForCheck();
         },
         error: (err) => {
           console.error('Erreur lors du chargement de l\'article:', err);
           this.isLoading = false;
+          this.cdr.markForCheck();
         }
       });
     } else {
       this.isLoading = false;
+      this.cdr.markForCheck();
     }
   }
 

@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { passwordPolicyValidators } from '../../shared/validators/password-policy.validator';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
@@ -47,7 +48,7 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-client-profile',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, AlertComponent, StatusBadgeComponent, PhoneInputComponent],
+  imports: [SkeletonComponent, CommonModule, RouterLink, ReactiveFormsModule, AlertComponent, StatusBadgeComponent, PhoneInputComponent],
   templateUrl: './client-profile.component.html',
 })
 export class ClientProfileComponent implements OnInit {

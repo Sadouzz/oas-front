@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { passwordPolicyValidators } from '../../shared/validators/password-policy.validator';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
@@ -24,7 +25,7 @@ const SPECIALITES: { value: Specialite; label: string }[] = [
 @Component({
   selector: 'app-techniciens',
   standalone: true,
-  imports: [ReactiveFormsModule, AlertComponent, PaginationComponent, PhoneInputComponent, LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideX],
+  imports: [SkeletonComponent, ReactiveFormsModule, AlertComponent, PaginationComponent, PhoneInputComponent, LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideX],
   templateUrl: './techniciens.component.html',
 })
 export class TechniciensComponent implements OnInit {

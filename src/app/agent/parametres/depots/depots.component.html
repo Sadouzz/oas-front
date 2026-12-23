@@ -60,7 +60,7 @@
         <tbody class="divide-y divide-slate-100">
           @if (isLoading) {
             <tr>
-              <td colspan="3" class="py-8 text-center text-slate-400">Chargement des dépôts...</td>
+              <td colspan="3" class="!p-0"><app-skeleton variant="table" [columns]="3" label="Chargement des dépôts..." /></td>
             </tr>
           } @else if (depots.length === 0) {
             <tr>

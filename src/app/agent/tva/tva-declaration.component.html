@@ -30,9 +30,7 @@
   <app-alert [error]="errorMessage" [success]="successMessage" />
 
   @if (loading && !data) {
-    <div class="bg-white rounded-xl border border-oas-line p-12 text-center text-sm text-oas-muted shadow-card">
-      Chargement de la déclaration TVA...
-    </div>
+    <div class="overflow-hidden rounded-xl border border-oas-line bg-white shadow-sm"><app-skeleton variant="detail" [rows]="6" label="Chargement de la déclaration TVA..." /></div>
   } @else if (data) {
     <!-- Ligne 1 : Factures vendues & Avoirs sur ventes côte à côte -->
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">

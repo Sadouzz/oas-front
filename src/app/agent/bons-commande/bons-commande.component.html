@@ -90,9 +90,7 @@
     <div class="bg-white rounded-lg border border-oas-line shadow-card overflow-hidden" [class.flex-1]="selectedBon"
       [class.w-full]="!selectedBon">
       @if (loading) {
-      <div class="flex items-center justify-center py-16">
-        <div class="w-6 h-6 border-2 border-oas-accent border-t-transparent rounded-full animate-spin"></div>
-      </div>
+        <app-skeleton variant="table" [header]="true" [columns]="7" [rows]="6" />
       } @else if (paged.length === 0) {
       <div class="text-center py-16 text-oas-muted text-sm">Aucun bon de commande.</div>
       } @else {
@@ -240,10 +238,7 @@
 
         <!-- Indicateur de chargement du détail -->
         @if (detailLoading) {
-          <div class="py-4 flex items-center justify-center gap-2 text-xs text-oas-muted">
-            <div class="w-4 h-4 border-2 border-oas-accent border-t-transparent rounded-full animate-spin"></div>
-            <span>Chargement des détails...</span>
-          </div>
+          <app-skeleton variant="table" [header]="true" [columns]="4" [rows]="3" label="Chargement des détails..." />
         }
 
         <!-- Lignes -->
@@ -395,10 +390,7 @@
     }
 
     @if (loadingEdit) {
-    <div class="px-6 py-14 flex flex-col items-center justify-center gap-3 text-oas-muted">
-      <div class="w-7 h-7 border-2 border-oas-accent border-t-transparent rounded-full animate-spin"></div>
-      <p class="text-sm">Chargement du bon de commande...</p>
-    </div>
+      <app-skeleton variant="detail" [rows]="6" label="Chargement du bon de commande..." />
     } @else {
     <div class="px-6 py-5">
       <form [formGroup]="form" (ngSubmit)="save()" class="space-y-5">
@@ -488,7 +480,7 @@
                 class="absolute top-full left-0 right-0 mt-1 bg-white border border-oas-line rounded-lg shadow-xl z-[10] max-h-52 overflow-y-auto"
                 (click)="$event.stopPropagation()">
                 @if (clientsLoading) {
-                <div class="px-3 py-3 text-sm text-oas-muted text-center">Recherche des clients...</div>
+                  <app-skeleton variant="list" [rows]="3" label="Recherche des clients..." />
                 } @else {
                 <div (click)="selectClient(null)"
                   class="px-3 py-2.5 hover:bg-oas-bg cursor-pointer text-sm text-oas-muted border-b border-oas-line">
@@ -522,7 +514,7 @@
                 class="absolute top-full left-0 right-0 mt-1 bg-white border border-oas-line rounded-lg shadow-xl z-[10] max-h-52 overflow-y-auto"
                 (click)="$event.stopPropagation()">
                 @if (vehiculesLoading) {
-                <div class="px-3 py-3 text-sm text-oas-muted text-center">Chargement des véhicules...</div>
+                  <app-skeleton variant="list" [rows]="3" label="Chargement des véhicules..." />
                 } @else {
                 <div (click)="selectVehicule(null)"
                   class="px-3 py-2.5 hover:bg-oas-bg cursor-pointer text-sm text-oas-muted border-b border-oas-line">
@@ -588,7 +580,9 @@
                     (search)="onPieceSearch($event)"
                     placeholder="Rechercher une pièce ou un dépôt...">
                   </app-searchable-select>
-                  @if (piecesLoading) { <span class="mt-1 block text-[11px] text-oas-muted">Recherche des pièces...</span> }
+                  @if (piecesLoading) {
+                    <app-skeleton variant="line" label="Recherche des pièces..." />
+                  }
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-oas-muted mb-1 text-center">Qté.</label>

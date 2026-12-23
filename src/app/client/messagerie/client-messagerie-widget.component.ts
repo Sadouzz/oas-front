@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +12,7 @@ const POLL_INTERVAL_MS = 15000;
 @Component({
   selector: 'app-client-messagerie-widget',
   standalone: true,
-  imports: [CommonModule, FormsModule, AlertComponent],
+  imports: [SkeletonComponent, CommonModule, FormsModule, AlertComponent],
   templateUrl: './client-messagerie-widget.component.html',
 })
 export class ClientMessagerieWidgetComponent implements OnInit, OnDestroy {

@@ -60,9 +60,9 @@
         </tr></thead>
         <tbody>
           @if (loading) {
-            <tr><td colspan="9" class="text-center py-14 text-oas-muted">
-              <svg lucideLoader2 class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent"></svg>Chargement...
-            </td></tr>
+            <tr>
+              <td colspan="9" class="!p-0"><app-skeleton variant="table" [columns]="9" /></td>
+            </tr>
           } @else {
             @for (bon of bons; track bon.id) {
               <tr class="hover:bg-oas-bg transition border-b border-oas-line">
@@ -150,7 +150,7 @@
             </div>
           </div>
           @if (loadingBs) {
-            <div class="text-center py-8 text-oas-muted text-sm"><svg lucideLoader2 class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent"></svg>Chargement des bons de sortie...</div>
+            <app-skeleton variant="list" [rows]="3" label="Chargement des bons de sortie..." />
           } @else if (contexteOrdre?.bonDeLivraison; as bonExistant) {
             <div class="rounded-xl border border-blue-200 bg-blue-50 p-4 space-y-3">
               <div>
@@ -229,7 +229,7 @@
           <div class="border border-oas-line rounded-xl divide-y divide-oas-line">@for (ref of selectedBon.bonsDeSortieReferences || []; track ref) { <div class="px-4 py-3 font-mono text-xs font-bold text-oas-accent">{{ ref }}</div> }</div>
         </div>
         @if (loadingDetail) {
-          <p class="text-sm text-oas-muted text-center py-4">Chargement des lignes du bon…</p>
+          <app-skeleton variant="table" [header]="true" [columns]="4" [rows]="3" label="Chargement des lignes du bon…" />
         } @else if (selectedBon.lignesPieces?.length || selectedBon.lignesMainDoeuvres?.length) {
           <section class="space-y-2">
             <h4 class="text-sm font-bold text-oas-ink">Pièces et main-d’œuvre</h4>

@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { ConfirmationService } from '../../../shared/components/confirmation/confirmation.service';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -9,7 +10,7 @@ import { PaginationComponent } from '../../../shared/components/pagination/pagin
 @Component({
   selector: 'app-categories-main-doeuvre',
   standalone: true,
-  imports: [CommonModule, FormsModule, PaginationComponent],
+  imports: [SkeletonComponent, CommonModule, FormsModule, PaginationComponent],
   templateUrl: './categories-main-doeuvre.component.html'
 })
 export class CategoriesMainDoeuvreComponent implements OnInit {

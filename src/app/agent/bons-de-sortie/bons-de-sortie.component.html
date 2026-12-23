@@ -87,11 +87,9 @@
         </thead>
         <tbody>
           @if (loading) {
-          <tr>
-            <td colspan="8" class="text-center py-14 text-oas-muted">
-              <svg lucideLoader2 class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent"></svg>Chargement...
-            </td>
-          </tr>
+            <tr>
+              <td colspan="8" class="!p-0"><app-skeleton variant="table" [columns]="8" /></td>
+            </tr>
           } @else {
           @for (bon of paged; track bon.id) {
           <tr class="hover:bg-oas-bg transition border-b border-oas-line">
@@ -244,10 +242,7 @@
               class="absolute top-full left-0 right-0 mt-1 bg-white border border-oas-line rounded-lg shadow-xl z-40 max-h-60 overflow-y-auto"
               (click)="$event.stopPropagation()">
               @if (loadingClients) {
-              <div class="px-3 py-3 text-xs text-oas-muted text-center flex items-center justify-center gap-2">
-                <svg lucideLoader2 class="animate-spin h-4 w-4 text-oas-accent"></svg>
-                Recherche en cours...
-              </div>
+                <app-skeleton variant="list" [rows]="3" label="Recherche en cours..." />
               } @else {
                 @for (c of clients; track c.id) {
                 <div (click)="selectClient(c)"
@@ -287,10 +282,7 @@
               class="absolute top-full left-0 right-0 mt-1 bg-white border border-oas-line rounded-lg shadow-xl z-40 max-h-60 overflow-y-auto"
               (click)="$event.stopPropagation()">
               @if (loadingVehicules) {
-              <div class="px-3 py-3 text-xs text-oas-muted text-center flex items-center justify-center gap-2">
-                <svg lucideLoader2 class="animate-spin h-4 w-4 text-oas-accent"></svg>
-                Chargement des véhicules...
-              </div>
+                <app-skeleton variant="list" [rows]="3" label="Chargement des véhicules..." />
               } @else {
                 @for (v of filteredVehicules; track v.id) {
                 <div (click)="selectVehicule(v)"
@@ -319,9 +311,7 @@
               <span class="text-xs text-oas-muted font-normal">(Optionnel)</span>
             </span>
             @if (loadingOrdresTravail) {
-              <span class="text-xs text-oas-muted flex items-center gap-1 font-normal">
-                <svg lucideLoader2 class="w-3 h-3 animate-spin"></svg> Recherche...
-              </span>
+              <app-skeleton variant="line" label="Recherche..." />
             } @else if (form.get('vehiculeId')?.value && ordresTravailFiltres.length > 0) {
               <span class="text-xs text-emerald-600 font-semibold">{{ ordresTravailFiltres.length }} OT disponible{{ ordresTravailFiltres.length > 1 ? 's' : '' }}</span>
             }
@@ -1211,10 +1201,7 @@
             <span>Historique & Mouvements</span>
           </h4>
           @if (loadingHistorique) {
-          <span class="text-xs text-oas-muted flex items-center gap-1.5">
-            <svg lucideLoader2 class="animate-spin h-3.5 w-3.5 text-oas-accent"></svg>
-            Chargement...
-          </span>
+            <app-skeleton variant="line" />
           }
         </div>
 
@@ -1349,10 +1336,7 @@
         <div class="flex items-center justify-between">
           <h4 class="font-bold text-xs text-oas-ink uppercase tracking-wide">Détail des pièces et impact stocks</h4>
           @if (loadingValidationDetails) {
-            <span class="text-xs text-oas-muted flex items-center gap-1.5">
-              <svg lucideLoader2 class="animate-spin h-3.5 w-3.5 text-oas-accent"></svg>
-              Calcul des stocks...
-            </span>
+            <app-skeleton variant="line" label="Calcul des stocks..." />
           }
         </div>
 

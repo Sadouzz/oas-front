@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { DecimalPipe, NgClass } from '@angular/common';
@@ -21,7 +22,7 @@ import { ExcelImportComponent } from '../../shared/components/excel-import/excel
 @Component({
   selector: 'app-pieces-detachees',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, DecimalPipe, NgClass, AlertComponent, PaginationComponent, SearchableSelectComponent, ExcelImportComponent],
+  imports: [SkeletonComponent, ReactiveFormsModule, FormsModule, DecimalPipe, NgClass, AlertComponent, PaginationComponent, SearchableSelectComponent, ExcelImportComponent],
   templateUrl: './pieces-detachees.component.html',
 })
 export class PiecesDetacheesComponent extends BasePaginatedComponent implements OnInit {

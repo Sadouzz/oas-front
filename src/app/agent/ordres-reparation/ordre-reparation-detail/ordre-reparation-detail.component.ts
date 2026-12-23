@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../../core/services/auth.service';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, NgClass } from '@angular/common';
@@ -23,6 +24,7 @@ export const STEP_ROUTES: { step: number; path: string; statut: StatutOrdre; lab
   selector: 'app-ordre-reparation-detail',
   standalone: true,
   imports: [
+    SkeletonComponent,
     CommonModule,
     NgClass,
     RouterLink,

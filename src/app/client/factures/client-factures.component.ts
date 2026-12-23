@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ClientFactureService } from './client-facture.service';
@@ -25,7 +26,7 @@ const STATUT_TONES: Record<FactureListModel['statutPaiement'], BadgeTone> = {
 @Component({
   selector: 'app-client-factures',
   standalone: true,
-  imports: [CommonModule, AlertComponent, StatusBadgeComponent, VehicleAvatarComponent],
+  imports: [SkeletonComponent, CommonModule, AlertComponent, StatusBadgeComponent, VehicleAvatarComponent],
   templateUrl: './client-factures.component.html',
 })
 export class ClientFacturesComponent implements OnInit {

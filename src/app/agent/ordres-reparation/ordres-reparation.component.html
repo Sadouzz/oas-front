@@ -94,13 +94,7 @@
     <div class="bg-white rounded-2xl border border-oas-line shadow-sm overflow-hidden flex flex-col"
       [class.flex-1]="selectedOrdre" [class.w-full]="!selectedOrdre">
       @if (loading) {
-      <div class="flex flex-col items-center justify-center py-20 flex-1 text-oas-muted">
-        <svg class="animate-spin h-8 w-8 mx-auto mb-3 text-oas-accent" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-        </svg>
-        Chargement...
-      </div>
+        <app-skeleton variant="table" [header]="true" [columns]="7" [rows]="6" />
       } @else if (ordres.length === 0) {
       <div class="text-center py-16 text-oas-muted text-sm flex-1 flex flex-col items-center justify-center gap-2 px-4">
         <div class="w-12 h-12 rounded-2xl bg-oas-bg flex items-center justify-center text-oas-muted mb-1">

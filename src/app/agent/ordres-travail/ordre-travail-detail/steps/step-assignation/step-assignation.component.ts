@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef, HostListener, NgZone } from '@angular/core';
 import { CommonModule, NgClass } from '@angular/common';
@@ -22,7 +23,7 @@ export const SPECIALITES_TECHNICIEN: { value: Specialite; label: string }[] = [
 @Component({
   selector: 'app-step-assignation',
   standalone: true,
-  imports: [CommonModule, NgClass, FormsModule, RouterLink, AlertComponent],
+  imports: [SkeletonComponent, CommonModule, NgClass, FormsModule, RouterLink, AlertComponent],
   templateUrl: './step-assignation.component.html'
 })
 export class StepAssignationComponent implements OnInit {

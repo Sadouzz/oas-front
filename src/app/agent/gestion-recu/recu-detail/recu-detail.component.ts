@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -17,7 +18,7 @@ import { ConfirmationService } from '../../../shared/components/confirmation/con
 @Component({
   selector: 'app-recu-detail',
   standalone: true,
-  imports: [NgClass, FormsModule, RouterLink, AlertComponent, PaginationComponent, LucideArrowLeft, LucideCheck, LucideReceipt, LucideLoader2, LucidePrinter, LucideTrash2],
+  imports: [SkeletonComponent, NgClass, FormsModule, RouterLink, AlertComponent, PaginationComponent, LucideArrowLeft, LucideCheck, LucideReceipt, LucideLoader2, LucidePrinter, LucideTrash2],
   templateUrl: './recu-detail.component.html'
 })
 export class RecuDetailComponent implements OnInit {

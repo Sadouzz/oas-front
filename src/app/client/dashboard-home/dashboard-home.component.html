@@ -6,12 +6,7 @@
 
   <!-- Chiffres clés -->
   @if (loadingStats) {
-    <div class="flex items-center justify-center py-10">
-      <svg class="animate-spin h-6 w-6 text-oas-accent" fill="none" viewBox="0 0 24 24">
-        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-      </svg>
-    </div>
+    <div class="mb-6 sm:mb-8"><app-skeleton variant="stats" [rows]="4" /></div>
   } @else {
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
       @for (stat of stats; track stat.label) {
@@ -52,12 +47,7 @@
         </div>
 
         @if (loadingVehicules) {
-          <div class="flex items-center justify-center py-14">
-            <svg class="animate-spin h-6 w-6 text-oas-accent" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-            </svg>
-          </div>
+          <app-skeleton variant="list" [rows]="3" />
         } @else if (vehicules.length === 0) {
           <div class="p-10 text-center">
             <p class="text-oas-muted text-sm mb-3">Aucun véhicule enregistré pour le moment.</p>
@@ -179,12 +169,7 @@
       <h2 class="text-sm font-bold uppercase tracking-wide text-oas-muted mb-3">Activité en réparation</h2>
       <div class="bg-white border border-oas-line rounded-xl overflow-hidden">
         @if (loadingVehicules) {
-          <div class="flex items-center justify-center py-10">
-            <svg class="animate-spin h-6 w-6 text-oas-accent" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-            </svg>
-          </div>
+          <app-skeleton variant="list" [rows]="3" />
         } @else if (activeRepairs.length === 0) {
           <div class="p-8 text-center">
             <p class="text-oas-muted text-sm">Aucun véhicule en réparation actuellement.</p>

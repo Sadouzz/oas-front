@@ -13,15 +13,7 @@
 
 <!-- Loader de chargement mécanique -->
 @if (isLoading) {
-  <div class="loader-container">
-    <div class="gear-spinner">
-      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <path d="M50 25c-13.8 0-25 11.2-25 25s11.2 25 25 25 25-11.2 25-25-11.2-25-25-25zm0 40c-8.3 0-15-6.7-15-15s6.7-15 15-15 15 6.7 15 15-6.7 15-15 15z" fill="var(--color-oas-accent)"/>
-        <path d="M50 5c-3 0-5.5 2.5-5.5 5.5v4c0 3 2.5 5.5 5.5 5.5s5.5-2.5 5.5-5.5v-4C55.5 7.5 53 5 50 5zm0 70c-3 0-5.5 2.5-5.5 5.5v4c0 3 2.5 5.5 5.5 5.5s5.5-2.5 5.5-5.5v-4c0-3-2.5-5.5-5.5-5.5zM10.5 44.5h4c3 0 5.5-2.5 5.5-5.5s-2.5-5.5-5.5-5.5h-4c-3 0-5.5 2.5-5.5 5.5s2.5 5.5 5.5 5.5zm70 0h4c3 0 5.5-2.5 5.5-5.5s-2.5-5.5-5.5-5.5h-4c-3 0-5.5 2.5-5.5 5.5s2.5 5.5 5.5 5.5z" fill="var(--color-oas-accent)" />
-      </svg>
-    </div>
-    <p class="loader-text">DÉCODAGE DES DONNÉES...</p>
-  </div>
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8"><app-skeleton variant="cards" [rows]="6" [image]="true" label="Chargement des articles…" /></div>
 }
 
 @if (!isLoading) {

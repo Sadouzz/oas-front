@@ -23,10 +23,7 @@
   <app-alert [error]="errorMessage" [success]="successMessage"></app-alert>
 
   @if (loading) {
-    <div class="flex flex-col items-center justify-center py-12 text-oas-muted">
-      <div class="w-8 h-8 border-3 border-emerald-600 border-t-transparent rounded-full animate-spin mb-3"></div>
-      <p class="text-sm font-medium">Chargement des données de livraison...</p>
-    </div>
+    <app-skeleton variant="detail" [rows]="6" label="Chargement des données de livraison..." />
   } @else if (data) {
 
     <!-- Bannière Succès si déjà livré -->

@@ -444,7 +444,7 @@
             <tbody class="divide-y divide-slate-100">
               @if (isLoading) {
                 <tr>
-                  <td colspan="5" class="py-8 text-center text-slate-400">Chargement de la configuration...</td>
+                  <td colspan="5" class="!p-0"><app-skeleton variant="table" [columns]="5" label="Chargement de la configuration..." /></td>
                 </tr>
               } @else if (configs.length === 0) {
                 <tr>

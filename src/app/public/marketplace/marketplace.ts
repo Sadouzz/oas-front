@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, HostListener, inject, ChangeDetectorRef } from '@angular/core';
 import { passwordPolicyValidators } from '../../shared/validators/password-policy.validator';
 import { CommonModule } from '@angular/common';
@@ -26,7 +27,7 @@ register();
 @Component({
   selector: 'app-marketplace',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, SectionTitle, IconComponent, PhoneInputComponent],
+  imports: [SkeletonComponent, CommonModule, ReactiveFormsModule, SectionTitle, IconComponent, PhoneInputComponent],
   templateUrl: './marketplace.html',
   styleUrl: './marketplace.css',
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
@@ -54,6 +55,7 @@ export class Marketplace implements OnInit {
   }
 
   // Modal state
+  isLoading = true;
   showModal = false;
   activeTab: OngletAuth = 'login.component';
   loginForm!: FormGroup;
@@ -75,6 +77,8 @@ export class Marketplace implements OnInit {
     this.marketplaceService.getAll().subscribe({
       next: (data) => {
         this.products = data;
+        this.isLoading = false;
+        this.cdr.markForCheck();
         // Si aucun produit n'est en vedette, mettons les 2 premiers ou les véhicules en vedette pour le carrousel
         const hasVedette = this.products.some(p => p.isVedette);
         if (!hasVedette && this.products.length > 0) {
@@ -87,6 +91,8 @@ export class Marketplace implements OnInit {
         }
       },
       error: (err) => {
+        this.isLoading = false;
+        this.cdr.markForCheck();
         console.error('Erreur lors du chargement des produits de la marketplace:', err);
       }
     });

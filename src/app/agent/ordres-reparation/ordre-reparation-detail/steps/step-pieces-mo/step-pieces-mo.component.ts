@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -55,7 +56,7 @@ export interface LigneMO {
 @Component({
   selector: 'app-step-pieces-mo',
   standalone: true,
-  imports: [CommonModule, FormsModule, AlertComponent, MediaUploaderComponent, SearchableSelectComponent],
+  imports: [SkeletonComponent, CommonModule, FormsModule, AlertComponent, MediaUploaderComponent, SearchableSelectComponent],
   templateUrl: './step-pieces-mo.component.html'
 })
 export class StepPiecesMoComponent implements OnInit, OnDestroy {

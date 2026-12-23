@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../../../shared/components/skeleton/skeleton.component';
 import { Component, inject, OnInit, ChangeDetectorRef, HostListener } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -36,7 +37,7 @@ export const SPECIALITES_TECHNICIEN: { value: Specialite; label: string }[] = [
 @Component({
   selector: 'app-step-diagnostic',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, NgClass, AlertComponent, PhoneInputComponent],
+  imports: [SkeletonComponent, CommonModule, FormsModule, ReactiveFormsModule, NgClass, AlertComponent, PhoneInputComponent],
   templateUrl: './step-diagnostic.component.html'
 })
 export class StepDiagnosticComponent implements OnInit {

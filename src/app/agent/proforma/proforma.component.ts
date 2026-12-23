@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
@@ -52,6 +53,7 @@ export interface LigneMOFormItem {
   selector: 'app-proforma',
   standalone: true,
   imports: [
+    SkeletonComponent,
     CommonModule,
     ReactiveFormsModule,
     FormsModule,

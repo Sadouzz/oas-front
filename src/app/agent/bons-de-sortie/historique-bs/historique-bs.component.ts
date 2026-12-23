@@ -1,16 +1,17 @@
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { BonDeSortieService } from '../bon-de-sortie.service';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { BasePaginatedComponent } from '../../../shared/components/base-paginated.component';
-import { LucideSearch, LucideLoader2 } from '@lucide/angular';
+import { LucideSearch } from '@lucide/angular';
 import { BonDeSortieHistorique } from '../models/bon-de-sortie.model';
 
 @Component({
   selector: 'app-historique-bs',
   standalone: true,
-  imports: [FormsModule, RouterLink, PaginationComponent, LucideSearch, LucideLoader2],
+  imports: [SkeletonComponent, FormsModule, RouterLink, PaginationComponent, LucideSearch],
   templateUrl: './historique-bs.component.html',
 })
 export class HistoriqueBsComponent extends BasePaginatedComponent implements OnInit {

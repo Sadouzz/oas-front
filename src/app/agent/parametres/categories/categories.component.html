@@ -78,7 +78,7 @@
         <tbody class="divide-y divide-slate-100">
           @if (isLoading) {
             <tr>
-              <td colspan="3" class="py-8 text-center text-slate-400">Chargement des catégories...</td>
+              <td colspan="3" class="!p-0"><app-skeleton variant="table" [columns]="3" label="Chargement des catégories..." /></td>
             </tr>
           } @else if (categories.length === 0) {
             <tr>

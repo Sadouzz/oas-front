@@ -130,13 +130,7 @@
 
   <!-- ── Loading State ── -->
   @if (loading) {
-    <div class="bg-white rounded-2xl border border-oas-line p-16 flex flex-col items-center justify-center text-center space-y-4 shadow-xs">
-      <svg class="w-8 h-8 animate-spin text-oas-accent" fill="none" viewBox="0 0 24 24">
-        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-      </svg>
-      <p class="text-sm font-medium text-oas-muted">Chargement de votre profil en cours…</p>
-    </div>
+    <div class="overflow-hidden rounded-xl border border-oas-line bg-white shadow-sm"><app-skeleton variant="detail" [rows]="6" label="Chargement de votre profil en cours…" /></div>
   } @else {
 
     <!-- Alerte globale si erreur initiale -->
@@ -453,12 +447,7 @@
           </div>
 
           @if (commandesLoading) {
-            <div class="p-8 flex items-center justify-center">
-              <svg class="animate-spin h-5 w-5 text-oas-accent" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-              </svg>
-            </div>
+            <app-skeleton variant="list" [rows]="3" />
           } @else if (commandesFiltrees.length === 0) {
             <div class="p-8 text-center text-oas-muted text-sm">
               @if (commandes.length === 0) {

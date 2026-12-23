@@ -11,7 +11,7 @@
 
     <div class="p-7 sm:p-9">
       @if (loading) {
-        <p class="text-sm text-slate-600">Vérification du lien…</p>
+        <app-skeleton variant="detail" [rows]="4" label="Vérification du lien…" />
       } @else if (successMessage) {
         <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900" role="status">
           <h1 class="text-xl font-bold">Choix enregistré</h1>

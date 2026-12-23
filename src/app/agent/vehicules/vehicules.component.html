@@ -25,7 +25,7 @@
   <section class="bg-white rounded-lg border border-oas-line p-4 mb-5 shadow-sm">
     <h2 class="font-bold text-oas-ink mb-3">Demandes de transfert de véhicule</h2>
     @if (loadingTransfers) {
-      <p class="text-sm text-oas-muted" role="status">Chargement des demandes…</p>
+      <app-skeleton variant="list" [rows]="2" label="Chargement des demandes…" />
     } @else if (transferRequestsError) {
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-sm text-oas-bad" role="alert">{{ transferRequestsError }}</p>
@@ -109,13 +109,7 @@
         <tbody>
           @if (loading) {
             <tr>
-              <td colspan="6" class="text-center py-14 text-oas-muted">
-                <svg class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
-                </svg>
-                Chargement...
-              </td>
+              <td colspan="6" class="!p-0"><app-skeleton variant="table" [columns]="6" /></td>
             </tr>
           } @else {
             @for (v of paged; track v.id) {
@@ -237,13 +231,7 @@
                 <div class="absolute top-full left-0 right-0 mt-1 bg-white border border-oas-line rounded-lg shadow-xl z-[30] max-h-52 overflow-y-auto"
                      (click)="$event.stopPropagation()">
                   @if (loadingClients) {
-                    <div class="px-3 py-4 text-sm text-oas-muted text-center flex items-center justify-center gap-2">
-                      <svg class="animate-spin h-4 w-4 text-oas-accent" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
-                      </svg>
-                      Chargement des clients...
-                    </div>
+                    <app-skeleton variant="list" [rows]="3" label="Chargement des clients..." />
                   } @else {
                     @for (c of filteredClients; track c.id) {
                       <div (click)="selectClient(c)"

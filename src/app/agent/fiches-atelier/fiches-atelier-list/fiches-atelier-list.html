@@ -40,10 +40,7 @@
 
   <!-- Loading State -->
   @if (loading) {
-    <div class="flex-1 flex flex-col items-center justify-center p-12 space-y-4">
-      <div class="w-10 h-10 border-4 border-oas-line border-t-oas-accent rounded-full animate-spin"></div>
-      <p class="text-oas-faint font-medium animate-pulse">Chargement des fiches atelier...</p>
-    </div>
+    <app-skeleton variant="table" [header]="true" [columns]="6" [rows]="6" label="Chargement des fiches atelier..." />
   }
 
   <!-- Table -->
@@ -228,10 +225,7 @@
       <!-- Liste des RDVs -->
       <div class="p-6 overflow-y-auto flex-1 space-y-3">
         @if (loadingRdv) {
-          <div class="flex flex-col items-center justify-center py-12 text-oas-muted">
-            <div class="w-8 h-8 border-3 border-oas-accent border-t-transparent rounded-full animate-spin mb-3"></div>
-            <p class="text-xs">Chargement des rendez-vous...</p>
-          </div>
+          <app-skeleton variant="list" [rows]="4" label="Chargement des rendez-vous..." />
         } @else if (filteredRendezVous.length === 0) {
           <div class="text-center py-10 space-y-3">
             <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto text-slate-400">

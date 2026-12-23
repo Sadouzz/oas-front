@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, NgClass } from '@angular/common';
@@ -10,7 +11,7 @@ import { OrdreReparation, Technicien, extractContent } from '../../../../../shar
 @Component({
   selector: 'app-step-assignation',
   standalone: true,
-  imports: [CommonModule, NgClass, AlertComponent],
+  imports: [SkeletonComponent, CommonModule, NgClass, AlertComponent],
   templateUrl: './step-assignation.component.html'
 })
 export class StepAssignationComponent implements OnInit {

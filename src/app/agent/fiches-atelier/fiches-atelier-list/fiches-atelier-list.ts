@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -14,7 +15,7 @@ import { PaginationComponent } from '../../../shared/components/pagination/pagin
 @Component({
   selector: 'app-fiches-atelier-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LucideEye, LucideWrench, LucidePlus, LucideX, LucideCalendar, LucideLock, PaginationComponent],
+  imports: [SkeletonComponent, CommonModule, FormsModule, RouterLink, LucideEye, LucideWrench, LucidePlus, LucideX, LucideCalendar, LucideLock, PaginationComponent],
   templateUrl: './fiches-atelier-list.html'
 })
 export class FichesAtelierList extends BasePaginatedComponent implements OnInit, OnDestroy {

@@ -104,13 +104,7 @@
   <div class="bg-white rounded-lg border border-oas-line shadow-card overflow-hidden">
     <div class="overflow-x-auto">
       @if (loading) {
-        <div class="flex flex-col items-center justify-center py-20 text-oas-muted">
-          <svg class="animate-spin h-6 w-6 text-oas-accent mb-4" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
-          </svg>
-          <p class="text-sm">Chargement des reçus...</p>
-        </div>
+        <app-skeleton variant="table" [header]="true" [columns]="7" [rows]="6" label="Chargement des reçus..." />
       } @else if (recus.length === 0) {
         <div class="flex flex-col items-center justify-center py-20 text-center">
           <div class="w-16 h-16 bg-oas-bg rounded-full flex items-center justify-center mb-4">

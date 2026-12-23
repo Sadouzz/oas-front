@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -6,7 +7,7 @@ import { ProformaEmailDecisionService, ProformaEmailDecisionInfo } from '../../s
 @Component({
   selector: 'app-proforma-decision',
   standalone: true,
-  imports: [CommonModule],
+  imports: [SkeletonComponent, CommonModule],
   templateUrl: './proforma-decision.component.html',
 })
 export class ProformaDecisionComponent implements OnInit {

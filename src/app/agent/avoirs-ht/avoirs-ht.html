@@ -44,12 +44,9 @@
         </thead>
         <tbody class="divide-y divide-oas-line">
           @if (loading) {
-          <tr>
-            <td colspan="8" class="text-center py-12 text-oas-muted">
-              <svg lucideLoader2 class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent"></svg>
-              Chargement des avoirs...
-            </td>
-          </tr>
+            <tr>
+              <td colspan="8" class="!p-0"><app-skeleton variant="table" [columns]="8" label="Chargement des avoirs..." /></td>
+            </tr>
           } @else {
           @for (avoir of paged; track avoir.id) {
           <tr class="hover:bg-oas-bg/60 transition">
@@ -144,10 +141,7 @@
       }
 
       @if (loadingRetournables) {
-        <div class="py-12 text-center text-sm text-oas-muted">
-          <svg lucideLoader2 class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent"></svg>
-          Chargement des lignes retournables de la note de prix...
-        </div>
+        <app-skeleton variant="table" [header]="true" [columns]="5" [rows]="4" label="Chargement des lignes retournables de la note de prix..." />
       } @else if (!retournablesCtx) {
         <!-- ÉTAPE 1 : Sélection Note de prix -->
         <div class="space-y-3">
@@ -161,7 +155,7 @@
 
           <div class="border border-oas-line rounded-xl overflow-hidden max-h-[380px] overflow-y-auto divide-y divide-oas-line">
             @if (loadingNotes) {
-              <div class="py-8 text-center text-xs text-oas-muted">Recherche des notes de prix...</div>
+              <app-skeleton variant="list" [rows]="3" label="Recherche des notes de prix..." />
             } @else if (noteCandidates.length === 0) {
               <div class="py-8 text-center text-xs text-oas-muted">Aucune note de prix trouvée.</div>
             } @else {
@@ -390,10 +384,7 @@
     <!-- Body -->
     <div class="overflow-y-auto flex-1 px-6 py-5 space-y-4 text-sm">
       @if (detailLoading) {
-        <div class="text-xs text-oas-muted flex items-center gap-2">
-          <svg lucideLoader2 class="animate-spin w-4 h-4 text-oas-accent"></svg>
-          Chargement du détail complet...
-        </div>
+        <app-skeleton variant="line" label="Chargement du détail complet..." />
       }
 
       <div class="grid grid-cols-2 gap-4 bg-oas-bg p-4 rounded-xl border border-oas-line text-xs">

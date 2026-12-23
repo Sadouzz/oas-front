@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../core/services/auth.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,7 +11,7 @@ import { extractContent } from '../../shared/models';
 @Component({
   selector: 'app-inventaire',
   standalone: true,
-  imports: [ReactiveFormsModule, AlertComponent, PaginationComponent, LucideSearch, LucideAlertTriangle, LucideX],
+  imports: [SkeletonComponent, ReactiveFormsModule, AlertComponent, PaginationComponent, LucideSearch, LucideAlertTriangle, LucideX],
   templateUrl: './inventaire.component.html',
 })
 export class InventaireComponent implements OnInit {

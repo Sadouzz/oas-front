@@ -31,7 +31,7 @@
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-oas-ink">Véhicules ({{ totalElements }})</h2>
           @if (loadingVehicules) {
-            <span class="text-xs text-oas-muted">Chargement…</span>
+            <app-skeleton variant="line" />
           }
         </div>
         <div class="relative">
@@ -48,7 +48,7 @@
 
       <div class="divide-y divide-oas-line max-h-[620px] overflow-y-auto">
         @if (loadingVehicules && vehicules.length === 0) {
-          <div class="py-10 text-center text-xs text-oas-muted">Chargement des véhicules...</div>
+          <app-skeleton variant="list" [rows]="5" label="Chargement des véhicules..." />
         } @else if (vehicules.length === 0) {
           <div class="py-10 text-center text-xs text-oas-muted">Aucun véhicule trouvé.</div>
         } @else {
@@ -198,13 +198,7 @@
         <!-- Tableau des opérations -->
         <div class="bg-white rounded-xl border border-oas-line shadow-card overflow-hidden">
           @if (loadingHistory) {
-            <div class="py-14 text-center text-sm text-oas-muted">
-              <svg class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-              </svg>
-              Chargement de l'historique du véhicule…
-            </div>
+            <app-skeleton variant="list" [rows]="5" label="Chargement de l'historique du véhicule…" />
           } @else if (historyRows.length === 0) {
             <div class="py-14 text-center text-sm text-oas-muted">
               Aucun événement trouvé pour ce véhicule@if (hasHistoryFilters) { avec les filtres actifs}.

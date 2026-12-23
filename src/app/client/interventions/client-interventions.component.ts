@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ClientPortalService } from '../layout/client-portal.service';
@@ -11,7 +12,7 @@ type SortOrder = 'recent' | 'ancien';
 @Component({
   selector: 'app-client-interventions',
   standalone: true,
-  imports: [CommonModule, AlertComponent, StatusBadgeComponent, VehicleAvatarComponent],
+  imports: [SkeletonComponent, CommonModule, AlertComponent, StatusBadgeComponent, VehicleAvatarComponent],
   templateUrl: './client-interventions.component.html',
 })
 export class ClientInterventionsComponent implements OnInit {

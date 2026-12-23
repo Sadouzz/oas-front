@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { AuthService } from '../../core/services/auth.service';
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, NgClass } from '@angular/common';
@@ -20,7 +21,7 @@ import { ConfirmationService } from '../../shared/components/confirmation/confir
 @Component({
   selector: 'app-ordres-travail',
   standalone: true,
-  imports: [CommonModule, NgClass, FormsModule, AlertComponent, PaginationComponent],
+  imports: [SkeletonComponent, CommonModule, NgClass, FormsModule, AlertComponent, PaginationComponent],
   templateUrl: './ordres-travail.component.html'
 })
 export class OrdresTravailComponent implements OnInit, OnDestroy {

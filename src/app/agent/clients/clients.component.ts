@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { passwordPolicyValidators } from '../../shared/validators/password-policy.validator';
 import { AuthService } from '../../core/services/auth.service';
@@ -26,7 +27,7 @@ import { ExcelImportComponent } from '../../shared/components/excel-import/excel
 @Component({
   selector: 'app-clients',
   standalone: true,
-  imports: [ReactiveFormsModule, NgClass, DatePipe, DecimalPipe, RouterLink, AlertComponent, PaginationComponent, PhoneInputComponent, LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideArchive, LucideArchiveRestore, LucideX, LucideCheck, LucideUser, LucideEye, LucideEyeOff, ExcelImportComponent],
+  imports: [SkeletonComponent, ReactiveFormsModule, NgClass, DatePipe, DecimalPipe, RouterLink, AlertComponent, PaginationComponent, PhoneInputComponent, LucideSearch, LucidePlus, LucidePencil, LucideTrash2, LucideArchive, LucideArchiveRestore, LucideX, LucideCheck, LucideUser, LucideEye, LucideEyeOff, ExcelImportComponent],
   templateUrl: './clients.component.html',
 })
 export class ClientsComponent extends BasePaginatedComponent implements OnInit {

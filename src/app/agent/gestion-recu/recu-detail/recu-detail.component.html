@@ -6,10 +6,7 @@
   </button>
 
   @if (loading) {
-    <div class="bg-white rounded-lg border border-oas-line shadow-sm flex flex-col items-center justify-center py-20 text-oas-muted">
-      <svg lucideLoader2 class="animate-spin h-6 w-6 text-oas-accent mb-4"></svg>
-      <p class="text-sm">Chargement du reçu...</p>
-    </div>
+    <div class="overflow-hidden rounded-xl border border-oas-line bg-white shadow-sm"><app-skeleton variant="detail" [rows]="8" label="Chargement du reçu..." /></div>
   } @else if (loadError) {
     <div class="bg-white rounded-lg border border-oas-line shadow-sm flex flex-col items-center justify-center py-16 px-6 text-center">
       <div class="w-16 h-16 bg-oas-bad-bg rounded-full flex items-center justify-center mb-4">

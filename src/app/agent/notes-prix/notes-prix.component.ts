@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { DocumentWhatsappComponent } from '../../shared/components/document-whatsapp.component';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
@@ -30,7 +31,7 @@ import {
 @Component({
   selector: 'app-notes-prix',
   standalone: true,
-  imports: [DocumentWhatsappComponent, CommonModule, ReactiveFormsModule, FormsModule, RouterLink, NgClass, PaginationComponent, LucideSearch, LucidePlus, LucideX, LucideDownload, LucideEye, LucideBadgeCheck],
+  imports: [SkeletonComponent, DocumentWhatsappComponent, CommonModule, ReactiveFormsModule, FormsModule, RouterLink, NgClass, PaginationComponent, LucideSearch, LucidePlus, LucideX, LucideDownload, LucideEye, LucideBadgeCheck],
   templateUrl: './notes-prix.component.html',
 })
 export class NotesPrixComponent extends BasePaginatedComponent implements OnInit, OnDestroy {

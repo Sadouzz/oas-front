@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { ConfirmationService } from '../../shared/components/confirmation/confirmation.service';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -15,7 +16,7 @@ import { SearchableSelectComponent } from '../../shared/components/searchable-se
 @Component({
   selector: 'app-technicien-ordre-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MediaUploaderComponent, SearchableSelectComponent],
+  imports: [SkeletonComponent, CommonModule, FormsModule, RouterLink, MediaUploaderComponent, SearchableSelectComponent],
   templateUrl: './technicien-ordre-detail.component.html',
 })
 export class TechnicienOrdreDetailComponent implements OnInit {

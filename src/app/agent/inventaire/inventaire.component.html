@@ -39,10 +39,7 @@
         <tbody>
           @if (loading) {
             <tr>
-              <td colspan="8" class="text-center py-14 text-oas-muted">
-                <svg lucideLoader2 class="animate-spin h-5 w-5 mx-auto mb-2 text-oas-accent"></svg>
-                Chargement...
-              </td>
+              <td colspan="8" class="!p-0"><app-skeleton variant="table" [columns]="8" /></td>
             </tr>
           } @else {
             @for (p of paged; track p.id) {

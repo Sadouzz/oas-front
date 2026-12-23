@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -15,6 +16,7 @@ type AlertTab = 'ALL' | 'RUPTURE' | 'STOCK_FAIBLE';
   selector: 'app-seuil-alertes',
   standalone: true,
   imports: [
+    SkeletonComponent,
     CommonModule,
     FormsModule,
     LucideShoppingCart,
